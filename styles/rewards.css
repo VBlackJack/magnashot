@@ -1,0 +1,314 @@
+/*
+ * Copyright 2026 Julien Bombled
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Reasons to come back: chapter chests on the campaign map, the skipped-level mark, the daily
+ * reminder dot, and the compact Arcade header of the Play hub on phones.
+ */
+
+/* Chapter chests: the star meter is the track, each chest sits at its threshold. */
+.levels-chapter-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  /* Clear of the ready chest halo, so the bulk button never touches a chest. */
+  row-gap: 10px;
+}
+
+/* The bulk claim shares the line of the star count, so the level grid keeps its height. */
+.levels-chapter-summary .chest-track {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+.levels-chapter-summary .chest-claim-all {
+  grid-area: 1 / 2;
+}
+.chest-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.chest-track .levels-chapter-meter {
+  flex: 1 1 auto;
+}
+
+.chest-slots {
+  position: absolute;
+  inset: 0;
+}
+
+.chest {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  transform: translateX(-50%);
+  font-family: inherit;
+  line-height: 1.1;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.chest-glyph {
+  font-size: 1.05rem;
+}
+
+.chest-threshold {
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+/* Locked: dashed and dim. Ready: solid amber, pulsing. Opened: solid emerald with a check mark. */
+.chest--locked {
+  background: var(--surface-sunken);
+  border: 2px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.chest--ready {
+  background: var(--accent-amber);
+  border: 3px double var(--text-bright);
+  color: var(--text-on-accent);
+  animation: chest-pulse 1.8s ease-in-out infinite;
+}
+
+.chest--opened {
+  background: var(--surface-raised);
+  border: 2px solid var(--accent-emerald);
+  color: var(--accent-emerald);
+  cursor: default;
+}
+
+/* The halo moves, not the button: the tap target stays still. */
+@keyframes chest-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent-amber);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+.chest-claim-all {
+  min-height: var(--touch-target);
+}
+
+.chest-badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: var(--text-on-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 20px;
+  vertical-align: middle;
+}
+
+.level-tile-skip {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-info-soft);
+}
+
+/* Daily reminder: a dot on the Play and menu buttons, larger and marked when a streak is at stake. */
+.daily-dot-host {
+  position: relative;
+}
+
+.daily-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  border: 2px solid var(--bg-dark);
+  box-sizing: content-box;
+  pointer-events: none;
+}
+
+.daily-dot.is-streak {
+  width: 14px;
+  height: 14px;
+  background: var(--text-gold);
+  color: var(--text-on-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 14px;
+  text-align: center;
+}
+
+.daily-dot.hidden,
+.chest-badge.hidden,
+.chest-claim-all.hidden,
+.victory-chest-line.hidden {
+  display: none;
+}
+
+.victory-chest-line {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: var(--caption-font-size);
+  font-weight: 700;
+  color: var(--text-gold);
+  background: var(--surface-sunken);
+  border: 1px solid var(--accent-amber);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Short landscape: the star count sits beside the track, so the level grid keeps its height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .levels-chapter-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .levels-chapter-summary .chest-track {
+    flex: 1 1 auto;
+  }
+}
+
+/*
+ * Short portrait phones: the map gives its height to the level grid. The title holds on one line,
+ * the detail panel keeps the level name, its stars, its record and Play, and one full row of
+ * levels always shows: the dialog scrolls before the grid shrinks below it.
+ */
+@media (orientation: portrait) and (max-height: 700px) {
+  #modal-levels-title {
+    font-size: 1.15rem;
+  }
+
+  #modal-levels .levels-map-body {
+    flex: 1 0 auto;
+  }
+
+  #modal-levels #levels-grid {
+    /* Square tiles grow with the column, up to about 71px on the narrowest screens, plus padding. */
+    --level-row-height: calc(var(--level-tile-size) + 24px);
+    flex: 1 1 var(--level-row-height);
+    min-height: var(--level-row-height);
+  }
+
+  #modal-levels #levels-detail-header,
+  #modal-levels #levels-detail-desc {
+    display: none;
+  }
+}
+
+/* Short landscape: the chest line gives back a few pixels so the victory dialog needs no scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .victory-chest-line {
+    margin-block: -2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .chest,
+  .chest-badge,
+  .victory-chest-line,
+  .daily-dot {
+    border-color: CanvasText;
+  }
+
+  .chest--ready {
+    border-color: Highlight;
+  }
+}
+
+/*
+ * Phones: the Arcade header holds on two rows, so the first cards show without scrolling. The
+ * tab already names the pane, so its heading stays for screen readers only.
+ */
+@media (max-width: 680px) {
+  #play-section-arcade-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .play-hub-arcade-head .play-hub-head-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .play-hub-head-actions .play-hub-smart-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 8px;
+    line-height: 1.2;
+  }
+
+  /* The longer label, which names a mode, takes the wider share. */
+  .play-hub-head-actions #btn-play-next-unmastered {
+    flex-grow: 1.6;
+  }
+
+  .play-hub-head-actions .play-hub-smart-btn.hidden {
+    display: none;
+  }
+
+  #play-hub-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 0;
+    /* Room for the focus ring, which the scroller would clip. */
+    padding: 5px 2px;
+    scrollbar-width: none;
+  }
+
+  #play-hub-filters .play-hub-filter-chip {
+    flex: 0 0 auto;
+    min-height: var(--touch-target);
+    white-space: nowrap;
+  }
+
+  /* A fading edge says that the row goes on in that direction. */
+  #play-hub-filters.has-more-right {
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  }
+
+  #play-hub-filters.has-more-left {
+    mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
+  }
+
+  #play-hub-filters.has-more-left.has-more-right {
+    mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+  }
+}

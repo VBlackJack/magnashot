@@ -114,6 +114,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Jouez le Défi du jour pour garder votre série",
         "openAria": "Ouvrir le menu",
         "closeAria": "Fermer le menu",
         "stats": "Mes statistiques",
@@ -218,12 +220,12 @@
         "aria": {
           "fuseCalibre": {
             "last": "Contrat : fusionner un calibre {{target}}, dernier lâcher en cours",
-            "one": "Contrat : fusionner un calibre {{target}}, {{count}} lâcher restant",
+          "one": "Contrat : fusionner un calibre {{target}}, {{count}} lâcher restant",
             "other": "Contrat : fusionner un calibre {{target}}, {{count}} lâchers restants"
           },
           "fusionCount": {
             "last": "Contrat, fusions : {{progress}} sur {{target}}, dernier lâcher en cours",
-            "one": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâcher restant",
+          "one": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâcher restant",
             "other": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâchers restants"
           }
         }
@@ -901,6 +903,7 @@
       },
       "starsTotal": "Étoiles de campagne : {{stars}} / {{maxStars}} ★",
       "card": {
+        "skipped": "Niveau passé : aucune étoile pour le moment",
         "locked": "Verrouillé : terminez le niveau {{previous}}",
         "ariaLocked": "Niveau {{id}} : {{name}}, verrouillé, terminez le niveau {{previous}}",
         "aria": "Niveau {{id}} : {{name}}, {{stars}} étoiles sur {{maxStars}}, {{best}}",
@@ -925,10 +928,37 @@
         "tutorial": "Apprentissage",
         "numbered": "Ch. {{chapter}} : {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Maîtrisé",
         "prev": "Chapitre précédent",
         "next": "Chapitre suivant",
         "optionLocked": "{{name}} (verrouillé)"
+      },
+      "chests": {
+        "group": "Coffres du chapitre",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Coffre {{index}} : verrouillé, {{stars}} étoiles requises, {{coins}} pièces",
+          "ready": "Coffre {{index}} : prêt à ouvrir, {{coins}} pièces",
+          "opened": "Coffre {{index}} : ouvert"
+        },
+        "lockedHint": {
+          "one": "Encore {{count}} étoile dans ce chapitre pour ouvrir ce coffre.",
+          "other": "Encore {{count}} étoiles dans ce chapitre pour ouvrir ce coffre."
+        },
+        "claimAll": "Tout ouvrir ({{count}})",
+        "opened": {
+          "one": "Coffre ouvert : +{{coins}} pièces.",
+          "other": "{{count}} coffres ouverts : +{{coins}} pièces."
+        },
+        "badge": {
+          "one": "{{count}} coffre à ouvrir",
+          "other": "{{count}} coffres à ouvrir"
+        },
+        "victory": "Un coffre de chapitre est prêt. Voir la carte"
       },
       "chapterLockedHint": "Terminez le niveau {{level}} pour débloquer ce chapitre.",
       "cardLockedHint": "Terminez le niveau {{level}} pour débloquer ce niveau.",
@@ -983,8 +1013,10 @@
         "aria": "Niveaux de {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, niveau passé",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -1713,6 +1745,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Niveau {{level}} passé. Le niveau {{next}} commence.",
       "title": {
         "main": "Rupture Magnétique !"
       },
@@ -1739,6 +1772,7 @@
         "mergeSummary": "Calibre atteint : {{tier}} (record : {{best}}) • Pièces : +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Passer ce niveau",
         "continueShots": "+{{shots}} tirs ({{cost}} ⬡)",
         "retry": "Réessayer",
         "sameSeed": "Même Graine (#{{seed}})",
@@ -2026,7 +2060,7 @@
         "emptyGeneric": "Aucun mode Arcade ne correspond à ce filtre."
       },
       "smartPick": {
-        "nextUnmastered": "Prochain à maîtriser : {{mode}}"
+        "nextUnmastered": "À maîtriser : {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2062,66 +2096,29 @@
         "done": "Fait ✓",
         "reward": "+{{coins}} ⬡",
         "items": {
-          "pinball_cores": {
-            "title": "Allumer {{target}} plots centraux en Flipper"
-          },
-          "convoy_snapbacks": {
-            "title": "Déclencher {{target}} jonctions en Convoi"
-          },
-          "orbital_catches": {
-            "title": "Capter {{target}} sphères dans les arcs orbitaux"
-          },
-          "merge_fusions": {
-            "title": "Fusionner {{target}} sphères en Bassin de Fusion"
-          },
-          "slingshot_cores": {
-            "title": "Briser {{target}} Noyaux Radiants en Fronde"
-          },
-          "hex_waves": {
-            "title": "Terminer {{target}} vagues en Grille Hexa"
-          },
-          "endless_waves": {
-            "title": "Terminer {{target}} vagues en Survie"
-          },
-          "flux_stages": {
-            "title": "Terminer {{target}} formes en Mode Flux"
-          },
-          "boss_rush_waves": {
-            "title": "Vaincre {{target}} vagues Boss en Boss Rush"
-          },
-          "campaign_levels": {
-            "title": "Terminer {{target}} niveaux de Campagne"
-          },
-          "classic_stages": {
-            "title": "Terminer {{target}} étapes en Puriste"
-          },
-          "puzzle_clears": {
-            "title": "Résoudre {{target}} niveaux en Puzzle"
-          },
-          "blitz_fevers": {
-            "title": "Déclencher {{target}} fois la Fièvre en Blitz 90s"
-          },
-          "cascade_shelves": {
-            "title": "Vider {{target}} paliers en Cascade"
-          },
-          "versus_wins": {
-            "title": "Gagner {{target}} Duel de polarité contre l'ordinateur"
-          },
-          "any_groups": {
-            "title": "Détruire {{target}} groupes magnétiques"
-          },
-          "any_avalanches": {
-            "title": "Faire tomber {{target}} sphères en avalanche"
-          },
-          "overcharge_bursts": {
-            "title": "Remplir la surcharge {{target}} fois"
-          },
-          "daily_clear": {
-            "title": "Terminer une partie du Défi du jour"
-          }
+          "pinball_cores": { "title": "Allumer {{target}} plots centraux en Flipper" },
+          "convoy_snapbacks": { "title": "Déclencher {{target}} jonctions en Convoi" },
+          "orbital_catches": { "title": "Capter {{target}} sphères dans les arcs orbitaux" },
+          "merge_fusions": { "title": "Fusionner {{target}} sphères en Bassin de Fusion" },
+          "slingshot_cores": { "title": "Briser {{target}} Noyaux Radiants en Fronde" },
+          "hex_waves": { "title": "Terminer {{target}} vagues en Grille Hexa" },
+          "endless_waves": { "title": "Terminer {{target}} vagues en Survie" },
+          "flux_stages": { "title": "Terminer {{target}} formes en Mode Flux" },
+          "boss_rush_waves": { "title": "Vaincre {{target}} vagues Boss en Boss Rush" },
+          "campaign_levels": { "title": "Terminer {{target}} niveaux de Campagne" },
+          "classic_stages": { "title": "Terminer {{target}} étapes en Puriste" },
+          "puzzle_clears": { "title": "Résoudre {{target}} niveaux en Puzzle" },
+          "blitz_fevers": { "title": "Déclencher {{target}} fois la Fièvre en Blitz 90s" },
+          "cascade_shelves": { "title": "Vider {{target}} paliers en Cascade" },
+          "versus_wins": { "title": "Gagner {{target}} Duel de polarité contre l'ordinateur" },
+          "any_groups": { "title": "Détruire {{target}} groupes magnétiques" },
+          "any_avalanches": { "title": "Faire tomber {{target}} sphères en avalanche" },
+          "overcharge_bursts": { "title": "Remplir la surcharge {{target}} fois" },
+          "daily_clear": { "title": "Terminer une partie du Défi du jour" }
         }
       },
       "arcade": {
+        "notPlayed": "Pas encore joué",
         "endlessDesc": "Vagues sans fin. Chaque raté rapproche l'amas.",
         "fluxDesc": "Formes générées, un bonus à choisir après chacune.",
         "fluxRecord": "Forme {{stage}} • Record : {{score}}"

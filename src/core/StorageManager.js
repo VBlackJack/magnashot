@@ -26,6 +26,10 @@ import { advanceBountiesState, normalizeBountiesState } from './BountiesStore.js
 import { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION, storageMigrationMethods } from './StorageMigrations.js';
 import { storageCosmeticsMethods } from './StorageCosmetics.js';
 import { storageRankMethods } from './StorageRank.js';
+import { storageChestMethods } from './StorageChests.js';
+import { storageLevelSkipMethods } from './StorageLevelSkip.js';
+import { highestClearedByUnlock } from './LevelSkip.js';
+import { storageReminderMethods } from './StorageReminder.js';
 
 export { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION };
 
@@ -66,6 +70,8 @@ export class StorageManager {
     this.weeklyFluxConfig = null;
     this.playerStatsConfig = null;
     this.playerRankConfig = null;
+    this.chapterChestsConfig = null;
+    this.levelSkipConfig = null;
     this.shotTimelineConfig = null;
     this.ghostDuelConfig = null;
     this.bountiesConfig = null;
@@ -95,6 +101,8 @@ export class StorageManager {
     this.weeklyFluxConfig = gameConfig.weeklyFlux || {};
     this.playerStatsConfig = gameConfig.playerStats || {};
     this.playerRankConfig = gameConfig.playerRank || null;
+    this.chapterChestsConfig = gameConfig.chapterChests || null;
+    this.levelSkipConfig = gameConfig.levelSkip || null;
     this.shotTimelineConfig = gameConfig.shotTimeline || {};
     this.ghostDuelConfig = gameConfig.ghostDuel || {};
     this.bountiesConfig = gameConfig.bounties || {};
@@ -192,15 +200,17 @@ export class StorageManager {
     return Number.isFinite(value) && value >= 0 ? value : 0;
   }
 
+  /** @returns {boolean} False when the browser storage refused the write (kept in memory only). */
   safeSetItem(shortKey, value) {
     const fullKey = this.buildKey(shortKey);
     const strValue = String(value);
     this.memoryFallback.set(fullKey, strValue);
     if (typeof localStorage === 'undefined') {
-      return;
+      return true;
     }
     try {
       localStorage.setItem(fullKey, strValue);
+      return true;
     } catch (error) {
       if (
         error?.name === 'QuotaExceededError'
@@ -212,6 +222,7 @@ export class StorageManager {
         this.quotaExceeded = true;
       }
       // Keep the write in memoryFallback when browser storage rejects it
+      return false;
     }
   }
 
@@ -1394,10 +1405,14 @@ export class StorageManager {
     return key ? StorageManager.sanitizeModeUnlocks(this.readJsonObject(key), this.modeUnlocksConfig) : {};
   }
 
-  /** @returns {number} Highest cleared campaign level, from the unlocked level and the level stats. */
+  /**
+   * @returns {number} Highest cleared campaign level, from the level stats and the unlocked level.
+   *   A skipped level opens the next one without counting as cleared.
+   */
   getClearedCampaignLevel() {
-    let cleared = this.getUnlockedLevel() - 1;
-    for (const [levelId, entry] of Object.entries(this.getLevelStats())) {
+    const stats = this.getLevelStats();
+    let cleared = highestClearedByUnlock(this.getUnlockedLevel(), this.getSkippedLevels(), stats);
+    for (const [levelId, entry] of Object.entries(stats)) {
       const level = Number.parseInt(levelId, 10);
       if (entry.stars > 0 && Number.isFinite(level)) {
         cleared = Math.max(cleared, level);
@@ -1876,3 +1891,6 @@ export class StorageManager {
 installMethods(StorageManager, storageMigrationMethods);
 installMethods(StorageManager, storageCosmeticsMethods);
 installMethods(StorageManager, storageRankMethods);
+installMethods(StorageManager, storageChestMethods);
+installMethods(StorageManager, storageLevelSkipMethods);
+installMethods(StorageManager, storageReminderMethods);

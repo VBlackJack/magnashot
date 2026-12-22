@@ -568,45 +568,62 @@ const STAGE_RECORD_CARDS = Object.freeze([
   ['arcadeBestSlingshot', 'modals.levelSelect.arcade.pinballRecord', 'getSlingshotBestStage', 'getSlingshotHighScore']
 ]);
 
-function refreshArcadeRecordLines(els, storage, gameConfig) {
+/**
+ * The record line of a card, or an invitation while the mode has no real record: a first
+ * stage, wave or tier without any score is noise, not a record.
+ */
+function writeRecordLine(element, { score, step = DEFAULT_STAGE }, formatRecord) {
+  const hasRecord = score > 0 || step > DEFAULT_STAGE;
+  setTextIfChanged(element, hasRecord ? formatRecord() : t('modals.play.arcade.notPlayed'));
+}
+
+function refreshPuzzleRecordLine(element, storage, gameConfig) {
   const totalPuzzles = Math.max(1, gameConfig?.puzzles?.length || 1);
-  const bestPuzzleStage = Math.min(totalPuzzles, Math.max(DEFAULT_STAGE, readStorageNumber(storage, 'getPuzzleBestStage', 1)));
-  const maxPuzzleStars = gameConfig?.scoring?.maxStars || 0;
+  const stage = Math.min(totalPuzzles, Math.max(DEFAULT_STAGE, readStorageNumber(storage, 'getPuzzleBestStage', 1)));
+  const stars = readStorageNumber(storage, 'getPuzzleTotalStars');
+  writeRecordLine(element, { score: stars, step: stage }, () => t('modals.levelSelect.arcade.puzzleRecord', {
+    stage: formatNumber(stage),
+    total: formatNumber(totalPuzzles),
+    stars: formatNumber(stars),
+    maxStars: formatNumber(totalPuzzles * (gameConfig?.scoring?.maxStars || 0))
+  }));
+}
+
+/** Cards whose record is a stage, wave or tier next to a score. */
+const STEP_RECORD_CARDS = Object.freeze([
+  ...STAGE_RECORD_CARDS.map(([elKey, key, stepGetter, scoreGetter]) => ({ elKey, key, param: 'stage', stepGetter, scoreGetter })),
+  ...WAVE_RECORD_CARDS.map(([elKey, stepGetter, scoreGetter]) => (
+    { elKey, key: 'modals.levelSelect.arcade.bossRushRecord', param: 'wave', stepGetter, scoreGetter }
+  )),
+  { elKey: 'arcadeBestMerge', key: 'modals.levelSelect.arcade.mergeRecord', param: 'tier', stepGetter: 'getMergeBestTier', scoreGetter: 'getMergeHighScore' }
+]);
+
+function refreshArcadeRecordLines(els, storage, gameConfig) {
   for (const [elKey, scoreGetter] of SCORE_RECORD_CARDS) {
-    setTextIfChanged(els[elKey], t('modals.levelSelect.card.bestScore', { score: formatNumber(readStorageNumber(storage, scoreGetter)) }));
+    const score = readStorageNumber(storage, scoreGetter);
+    writeRecordLine(els[elKey], { score }, () => t('modals.levelSelect.card.bestScore', { score: formatNumber(score) }));
   }
-  setTextIfChanged(
-    els.arcadeBestClassic,
-    t('modals.levelSelect.arcade.classicBest', { stage: formatNumber(Math.max(DEFAULT_STAGE, readStorageNumber(storage, 'getClassicBestStage', 1))) })
-  );
-  setTextIfChanged(
-    els.arcadeBestPuzzle,
-    t('modals.levelSelect.arcade.puzzleRecord', {
-      stage: formatNumber(bestPuzzleStage),
-      total: formatNumber(totalPuzzles),
-      stars: formatNumber(readStorageNumber(storage, 'getPuzzleTotalStars')),
-      maxStars: formatNumber(totalPuzzles * maxPuzzleStars)
-    })
-  );
-  for (const [elKey, key, stageGetter, scoreGetter] of STAGE_RECORD_CARDS) {
-    setTextIfChanged(els[elKey], t(key, {
-      stage: formatNumber(Math.max(DEFAULT_STAGE, readStorageNumber(storage, stageGetter, 1))),
-      score: formatNumber(readStorageNumber(storage, scoreGetter))
-    }));
+  const classicStage = Math.max(DEFAULT_STAGE, readStorageNumber(storage, 'getClassicBestStage', 1));
+  const classic = { score: readStorageNumber(storage, 'getClassicHighScore'), step: classicStage };
+  writeRecordLine(els.arcadeBestClassic, classic, () => (
+    t('modals.levelSelect.arcade.classicBest', { stage: formatNumber(classicStage) })
+  ));
+  refreshPuzzleRecordLine(els.arcadeBestPuzzle, storage, gameConfig);
+  for (const { elKey, key, param, stepGetter, scoreGetter } of STEP_RECORD_CARDS) {
+    const step = Math.max(DEFAULT_STAGE, readStorageNumber(storage, stepGetter, 1));
+    const score = readStorageNumber(storage, scoreGetter);
+    writeRecordLine(els[elKey], { score, step }, () => t(key, { [param]: formatNumber(step), score: formatNumber(score) }));
   }
-  for (const [elKey, waveGetter, scoreGetter] of WAVE_RECORD_CARDS) {
-    setTextIfChanged(els[elKey], t('modals.levelSelect.arcade.bossRushRecord', {
-      wave: formatNumber(Math.max(DEFAULT_STAGE, readStorageNumber(storage, waveGetter, 1))),
-      score: formatNumber(readStorageNumber(storage, scoreGetter))
-    }));
+}
+
+/** Marks which side of a sideways-scrolling row still hides something, for the edge fade. */
+export function syncScrollHint(row) {
+  if (!row?.classList) {
+    return;
   }
-  setTextIfChanged(
-    els.arcadeBestMerge,
-    t('modals.levelSelect.arcade.mergeRecord', {
-      tier: formatNumber(Math.max(DEFAULT_STAGE, readStorageNumber(storage, 'getMergeBestTier', 1))),
-      score: formatNumber(readStorageNumber(storage, 'getMergeHighScore'))
-    })
-  );
+  const hidden = row.scrollWidth - row.clientWidth;
+  row.classList.toggle('has-more-left', row.scrollLeft > 1);
+  row.classList.toggle('has-more-right', hidden - row.scrollLeft > 1);
 }
 
 export const PLAY_HUB_FILTERS = Object.freeze({
@@ -778,7 +795,7 @@ function findNextLockedModeHint(storage, gameConfig) {
   if (!unlocks || !storage) {
     return null;
   }
-  const cleared = Math.max(0, (storage.getUnlockedLevel?.() || 1) - 1);
+  const cleared = storage.getClearedCampaignLevel?.() ?? Math.max(0, (storage.getUnlockedLevel?.() || 1) - 1);
   let closest = null;
   for (const [mode, reqLevel] of Object.entries(unlocks)) {
     if (Number.isFinite(reqLevel) && cleared < reqLevel && (!closest || reqLevel < closest.reqLevel)) {
@@ -1087,6 +1104,7 @@ export const uiPlayHubMethods = {
     }
     setTextIfChanged(els.btnCampaignContinue, label);
     els.btnCampaignContinue?.closest?.('section')?.classList.toggle(ACTIVE_MODE_CLASS, this.isCampaignRunActive());
+    this.syncChestBadge?.();
     return target;
   },
 

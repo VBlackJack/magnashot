@@ -476,10 +476,13 @@
   font-weight: 700;
 }
 
-.modal-card > .stats-pane {
-  flex-shrink: 1;
-  min-height: 0;
-  overflow-y: auto;
+/* Below this height the pane would be a slit: the whole card scrolls instead. */
+@media (min-height: 501px) {
+  .modal-card > .stats-pane {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .stats-pane > * {

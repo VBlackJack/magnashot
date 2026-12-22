@@ -1278,6 +1278,10 @@ export const uiVersusMethods = {
       pulses: playerStats.pulsesSent,
       rankReport: this.buildRankReport?.(xpBefore) ?? null
     };
+    const { rankReport } = v.result;
+    if (rankReport) {
+      this.engine.excludeXpFromRun?.(rankReport.rank.xp - rankReport.fromXp);
+    }
     this.fillVersusResult(v.result);
     this.elements.versusResultShareFallback?.classList.add(HIDDEN_CLASS);
     setTextIfChanged(this.elements.btnVersusShare, t('modals.gameOver.button.share'));
@@ -1634,9 +1638,12 @@ export const uiVersusMethods = {
       (sum, entry) => ({ wins: sum.wins + entry.w, losses: sum.losses + entry.l }),
       { wins: 0, losses: 0 }
     );
+    const hasPlayed = totals.wins + totals.losses > 0;
     setTextIfChanged(
       this.elements.arcadeBestVersus,
-      t('versus.card.best', { wins: formatNumber(totals.wins), losses: formatNumber(totals.losses) })
+      hasPlayed
+        ? t('versus.card.best', { wins: formatNumber(totals.wins), losses: formatNumber(totals.losses) })
+        : t('modals.play.arcade.notPlayed')
     );
   }
 };

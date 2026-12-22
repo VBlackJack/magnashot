@@ -84,13 +84,57 @@ export const engineProgressMethods = {
     this.recordRunOutcome(OUTCOME_QUIT);
   },
 
+  /** @returns {boolean} True when the lost campaign level may be skipped. */
+  canSkipLevel() {
+    return !this.isVersusRole
+      && this.mode === GAME_MODES.CAMPAIGN
+      && this.state === GAME_STATES.GAME_OVER
+      && this.storageManager.canSkipLevel?.(this.currentLevelId) === true;
+  },
+
+  /** Skips the lost level and starts the next one; no reward and no event of a clear. */
+  skipLevel() {
+    if (!this.canSkipLevel() || !this.storageManager.skipLevel(this.currentLevelId)) {
+      return false;
+    }
+    this.startCampaignLevel(this.currentLevelId + 1);
+    return true;
+  },
+
   /** Notes the XP a run starts with, so its result screen can show what the run added. */
   captureRankBaseline() {
     if (this.isVersusRole) {
       return;
     }
-    this.flushPlayerStats();
-    this.runStartXp = this.storageManager.getPlayerRank?.()?.xp ?? null;
+    this.runStartXp = this.getLivePlayerRank()?.xp ?? null;
+  },
+
+  /** The rank as shown: stored statistics plus what is still buffered, without writing them. */
+  getLivePlayerRank() {
+    return this.storageManager.getPlayerRank?.({ shots: this.pendingShots, playMs: this.pendingPlayMs }) ?? null;
+  },
+
+  /**
+   * Puts back the XP a stored run started with. Ignored unless it is a count the profile has
+   * reached; the run then counts from now.
+   * @param {unknown} saved - Value from a run snapshot.
+   */
+  restoreRunStartXp(saved) {
+    if (Number.isSafeInteger(saved) && saved >= 0 && saved <= this.runStartXp) {
+      this.runStartXp = saved;
+    }
+  },
+
+  /**
+   * XP earned outside the held run (a duel) is not part of it: its start moves up by as much.
+   * @param {number} xp - XP gained elsewhere.
+   */
+  excludeXpFromRun(xp) {
+    if (this.runStartXp === null || !(xp > 0)) {
+      return;
+    }
+    this.runStartXp += xp;
+    this.saveRunSnapshot();
   },
 
   countShotForStats() {

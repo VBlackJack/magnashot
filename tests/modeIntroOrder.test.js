@@ -129,3 +129,55 @@ test('a later visit opens straight on the hint', () => {
   assert.ok(engine.activeDiscoveryId);
   assert.equal(isHintOnHold(engine), false);
 });
+
+test('a hint replay in the Campaign closes the level banner', () => {
+  const engine = createEngine();
+  engine.storageManager.markDiscovered(configs.gameConfig.onboarding.order);
+  engine.startCampaignLevel(1);
+  assert.ok(engine.levelIntro, 'a first play carries a level banner');
+  assert.equal(engine.replayLevelHints(), true);
+  assert.equal(engine.levelIntro, null);
+  assert.ok(engine.activeDiscoveryId, 'the replayed hint is up alone');
+});
+
+/** Frames a single shot may take to settle before the test gives up. */
+const SETTLE_FRAME_LIMIT = 6000;
+
+const EVERY_ARCADE_START = Object.freeze({
+  ...ARCADE_STARTS,
+  [GAME_MODES.CLASSIC]: (engine) => engine.startClassicMode(1),
+  [GAME_MODES.BLITZ]: (engine) => engine.startBlitzMode(),
+  [GAME_MODES.BOSS_RUSH]: (engine) => engine.startBossRushMode(1),
+  [GAME_MODES.HEX_GRID]: (engine) => engine.startHexGridMode(),
+  [GAME_MODES.MERGE]: (engine) => engine.startMergeMode(),
+  [GAME_MODES.SLINGSHOT]: (engine) => engine.startSlingshotMode(1)
+});
+
+for (const [mode, start] of Object.entries(EVERY_ARCADE_START)) {
+  test(`${mode}: the held hint is released when the first real shot settles`, () => {
+    const engine = createEngine();
+    start(engine);
+    for (let i = 0; i < SETTLE_FRAME_LIMIT && engine.isStageChanging(); i++) {
+      engine.update();
+    }
+    engine.shoot();
+    assert.equal(engine.levelIntro, null);
+    for (let i = 0; i < SETTLE_FRAME_LIMIT && (engine.physicsWorld.projectile || isHintOnHold(engine)); i++) {
+      engine.update();
+    }
+    assert.equal(engine.physicsWorld.projectile, null, 'the shot settled');
+    assert.equal(isHintOnHold(engine), false, 'the hint is free to show');
+  });
+}
+
+test('a hint replay in a Puzzle keeps the goal for after the hints', () => {
+  const engine = createEngine();
+  engine.startPuzzleMode(1);
+  const goal = engine.levelIntro;
+  assert.ok(goal?.puzzleStage);
+  assert.equal(engine.replayLevelHints(), true);
+  while (engine.activeDiscoveryId) {
+    engine.dismissDiscovery();
+  }
+  assert.equal(engine.levelIntro, goal);
+});

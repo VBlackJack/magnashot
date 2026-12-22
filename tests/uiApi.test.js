@@ -381,7 +381,26 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'renderStatsProfile',
   'requestPersistentStorage',
   'showRunRank',
-  'syncRunRank'
+  'syncRunRank',
+  'renderChapterChests',
+  'syncChestClaimAll',
+  'countReadyChests',
+  'syncChestBadge',
+  'handleChestClick',
+  'syncChests',
+  'claimAllChests',
+  'claimChests',
+  'showChestMessage',
+  'syncVictoryChestLine',
+  'bindChestEvents',
+  'openChestMap',
+  'syncSkipOffer',
+  'skipStuckLevel',
+  'bindLevelSkipEvents',
+  'syncDailyReminder',
+  'readScrollPane',
+  'enterStatsPane',
+  'resetStatsScroll'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {

@@ -43,6 +43,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-maskable-192.png" />
   <link rel="stylesheet" href="./styles/main.css" />
   <link rel="stylesheet" href="./styles/modals.css" />
+  <link rel="stylesheet" href="./styles/rewards.css" />
   <link rel="stylesheet" href="./styles/responsive.css" />
   <link rel="stylesheet" href="./styles/art.css" />
   <link rel="stylesheet" href="./styles/versus.css" />
@@ -231,7 +232,7 @@
             <div id="play-campaign-meter" class="star-meter play-campaign-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="play-campaign-summary"><span id="play-campaign-meter-fill" class="star-meter-fill"></span></div>
             <div class="play-hub-campaign-actions">
               <button id="btn-campaign-continue" type="button" class="modal-btn primary"></button>
-              <button id="btn-campaign-map" type="button" class="modal-btn" aria-haspopup="dialog" data-i18n="modals.play.campaign.map"></button>
+              <button id="btn-campaign-map" type="button" class="modal-btn" aria-haspopup="dialog"><span data-i18n="modals.play.campaign.map"></span> <span id="campaign-map-badge" class="chest-badge hidden" aria-hidden="true"></span><span id="campaign-map-badge-text" class="visually-hidden"></span></button>
             </div>
           </section>
           <section class="play-hub-section play-hub-challenges" aria-labelledby="play-section-challenges-title">
@@ -442,7 +443,11 @@
       </div>
       <div class="levels-chapter-summary">
         <p id="levels-chapter-progress" class="modal-stat-line gold-text"></p>
-        <div class="star-meter levels-chapter-meter" aria-hidden="true"><span id="levels-chapter-meter-fill" class="star-meter-fill"></span></div>
+        <div class="chest-track">
+          <div class="star-meter levels-chapter-meter" aria-hidden="true"><span id="levels-chapter-meter-fill" class="star-meter-fill"></span></div>
+          <div id="levels-chests" class="chest-slots" role="group" data-i18n-aria-label="modals.levelSelect.chests.group"></div>
+        </div>
+        <button id="btn-claim-all-chests" type="button" class="nav-btn gold chest-claim-all hidden"></button>
       </div>
       <div class="levels-toolbar">
         <button id="btn-levels-filter-incomplete" type="button" class="nav-btn badge-btn" aria-pressed="false" data-i18n="modals.levelSelect.filter.incomplete"></button>
@@ -566,6 +571,7 @@
         <div id="victory-stars" class="victory-stars-banner"></div>
         <p id="victory-next-star" class="modal-subtext hidden"></p>
         <p id="victory-unlock" class="modal-subtext hidden"></p>
+        <button id="btn-victory-chest" type="button" class="victory-chest-line hidden" aria-haspopup="dialog" data-i18n="modals.levelSelect.chests.victory"></button>
         <p id="victory-score" class="modal-stat-line"></p>
         <p id="victory-bonus" class="modal-stat-line muted"></p>
         <div id="victory-rank" class="rank-strip hidden"></div>
@@ -598,6 +604,7 @@
       <div class="modal-actions">
         <button id="btn-continue-gameover" type="button" class="modal-btn primary hidden"></button>
         <button id="btn-retry" type="button" class="modal-btn primary" data-i18n="modals.gameOver.button.retry"></button>
+        <button id="btn-skip-level" type="button" class="modal-btn hidden" data-i18n="modals.gameOver.button.skipLevel"></button>
         <button id="btn-edit-puzzle-gameover" type="button" class="modal-btn hidden" data-i18n="modals.puzzleBuilder.editButton"></button>
         <button id="btn-next-contract-gameover" type="button" class="modal-btn hidden"></button>
         <button id="btn-same-seed-gameover" type="button" class="modal-btn hidden"></button>
@@ -832,7 +839,7 @@
         <button id="tab-stats-overview" type="button" class="modal-tab active" role="tab" aria-selected="true" aria-controls="stats-overview-pane" tabindex="0" data-i18n="modals.stats.tabs.overview"></button>
         <button id="tab-stats-daily" type="button" class="modal-tab" role="tab" aria-selected="false" aria-controls="stats-daily-pane" tabindex="-1" data-i18n="modals.stats.tabs.daily"></button>
       </div>
-      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview" tabindex="0">
+      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview" tabindex="0" data-pad-scroll>
         <section id="stats-profile" class="stats-profile hidden" data-i18n-aria-label="rank.profile.label">
           <div id="stats-profile-rank" class="rank-strip rank-strip-plain rank-strip-large"></div>
           <p id="stats-profile-next" class="modal-subtext"></p>
@@ -857,7 +864,7 @@
         </section>
         <p class="modal-subtext" data-i18n="modals.stats.overview.privacy"></p>
       </div>
-      <div id="stats-daily-pane" class="stats-pane hidden" role="tabpanel" aria-labelledby="tab-stats-daily">
+      <div id="stats-daily-pane" class="stats-pane hidden" role="tabpanel" aria-labelledby="tab-stats-daily" tabindex="0" data-pad-scroll>
         <p id="stats-daily-summary" class="modal-subtext hidden"></p>
         <p id="stats-daily-empty" class="modal-subtext hidden" data-i18n="modals.stats.daily.empty"></p>
         <div id="stats-daily-wrap" class="stats-table-wrap">

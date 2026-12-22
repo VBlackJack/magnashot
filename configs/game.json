@@ -2967,6 +2967,7 @@
     "deadzoneOptions": [0.10, 0.18, 0.25],
     "deadzoneLabelKeys": ["small", "medium", "large"],
     "toastDurationMs": 2500,
+    "paneScrollFraction": 0.6,
     "defaultDeadzone": 0.18,
     "triggerPress": 0.5,
     "triggerRelease": 0.4,
@@ -3021,6 +3022,16 @@
     "ranksPerTitle": 5,
     "titleCount": 10
   },
+  "chapterChests": {
+    "rewards": [50, 100, 150],
+    "thresholds": {
+      "tutorial": [24, 45, 63],
+      "standard": [40, 75, 105]
+    }
+  },
+  "levelSkip": {
+    "lossesRequired": 5
+  },
   "storage": {
     "prefix": "magnashot_v1_",
     "progressBackup": {
@@ -3028,7 +3039,11 @@
       "version": 1,
       "maxBytes": 1048576,
       "journalKey": "progress_import_journal",
-      "derivedFields": ["playerRank"],
+      "derivedFields": {
+        "playerRank": ["coins", "levelStats"],
+        "chapterChests": ["coins", "levelStats"],
+        "skippedLevels": ["unlockedLevel"]
+      },
       "filename": "magnashot-progress.json",
       "fields": {
         "unlockedLevel": "integer",
@@ -3077,6 +3092,8 @@
         "weeklyFluxBest": "object",
         "playerStats": "object",
         "playerRank": "object",
+        "chapterChests": "object",
+        "skippedLevels": "array",
         "bounties": "object",
         "weeklyMastery": "object",
         "dailyPuzzlesCleared": "integer",
@@ -3176,6 +3193,8 @@
       "weeklyFluxClaimedWeek": "weekly_flux_claimed_week",
       "playerStats": "player_stats",
       "playerRank": "player_rank",
+      "chapterChests": "chapter_chests",
+      "skippedLevels": "skipped_levels",
       "storagePersistAsked": "storage_persist_asked",
       "ghostDuels": "ghost_duels",
       "ghostAlias": "ghost_alias",

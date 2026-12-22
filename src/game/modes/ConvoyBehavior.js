@@ -23,6 +23,7 @@ import {
 import { t } from '../../core/I18n.js';
 import { Ball } from '../../entities/Ball.js';
 import { ModeBehavior, registerModeBehavior } from './ModeBehavior.js';
+import { releaseHeldHint } from '../EngineDiscovery.js';
 import { reportBountyEvent } from '../Bounties.js';
 
 const INITIAL_SPAWNED_COUNT = 8;
@@ -612,6 +613,7 @@ export class ConvoyBehavior extends ModeBehavior {
     }
 
     engine.settleTurnResonance(madeMatch);
+    releaseHeldHint(engine);
     if (world.balls.length === 0 && engine.modeState.spawnRemaining <= 0) {
       this.completeConvoyWave(engine);
     } else {

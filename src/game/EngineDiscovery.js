@@ -80,6 +80,14 @@ export function closeLevelIntroForShot(engine) {
   engine.levelIntro = null;
 }
 
+/**
+ * Lets the held hint show, without counting a turn: for the modes that settle a shot
+ * themselves instead of going through the shared turn cleanup.
+ */
+export function releaseHeldHint(engine) {
+  engine.isHintHeldForShot = false;
+}
+
 /** Methods of GameEngine that belong to this domain, installed on its prototype. */
 export const engineDiscoveryMethods = {
   /**
@@ -322,8 +330,9 @@ export const engineDiscoveryMethods = {
       // The interrupted hint was not learned: let it come back once the replay is over.
       this.discoveryShownIds.delete(this.activeDiscoveryId);
     }
-    // One banner at a time: the replayed hints take over from the mode banner.
-    if (isModeIntroUp(this)) {
+    // One banner at a time: the replayed hints take over from any level or mode banner. A Puzzle
+    // goal stays: the UI hides it while a hint is up and shows it once the hints are closed.
+    if (!this.levelIntro?.puzzleStage) {
       this.levelIntro = null;
     }
     this.hintReplayQueue = queue;

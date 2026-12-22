@@ -114,6 +114,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Play the Daily today to keep your streak",
         "openAria": "Open menu",
         "closeAria": "Close menu",
         "stats": "My stats",
@@ -218,12 +220,12 @@
         "aria": {
           "fuseCalibre": {
             "last": "Contract: fuse a calibre {{target}}, last drop in play",
-            "one": "Contract: fuse a calibre {{target}}, {{count}} drop left",
+          "one": "Contract: fuse a calibre {{target}}, {{count}} drop left",
             "other": "Contract: fuse a calibre {{target}}, {{count}} drops left"
           },
           "fusionCount": {
             "last": "Contract: fusions {{progress}} of {{target}}, last drop in play",
-            "one": "Contract: fusions {{progress}} of {{target}}, {{count}} drop left",
+          "one": "Contract: fusions {{progress}} of {{target}}, {{count}} drop left",
             "other": "Contract: fusions {{progress}} of {{target}}, {{count}} drops left"
           }
         }
@@ -901,6 +903,7 @@
       },
       "starsTotal": "Campaign stars: {{stars}} / {{maxStars}} ★",
       "card": {
+        "skipped": "Skipped: no star yet",
         "locked": "Locked: clear level {{previous}}",
         "ariaLocked": "Level {{id}}: {{name}}, locked, clear level {{previous}}",
         "aria": "Level {{id}}: {{name}}, {{stars}} of {{maxStars}} stars, {{best}}",
@@ -925,10 +928,37 @@
         "tutorial": "Basics",
         "numbered": "Ch. {{chapter}}: {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Mastered",
         "prev": "Previous chapter",
         "next": "Next chapter",
         "optionLocked": "{{name}} (locked)"
+      },
+      "chests": {
+        "group": "Chapter chests",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Chest {{index}}: locked, {{stars}} stars needed, {{coins}} coins",
+          "ready": "Chest {{index}}: ready to open, {{coins}} coins",
+          "opened": "Chest {{index}}: opened"
+        },
+        "lockedHint": {
+          "one": "{{count}} more star in this chapter opens this chest.",
+          "other": "{{count}} more stars in this chapter open this chest."
+        },
+        "claimAll": "Open all ({{count}})",
+        "opened": {
+          "one": "Chest opened: +{{coins}} coins.",
+          "other": "{{count}} chests opened: +{{coins}} coins."
+        },
+        "badge": {
+          "one": "{{count}} chest to open",
+          "other": "{{count}} chests to open"
+        },
+        "victory": "A chapter chest is ready. Open the map"
       },
       "chapterLockedHint": "Complete level {{level}} to unlock this chapter.",
       "cardLockedHint": "Complete level {{level}} to unlock this level.",
@@ -983,8 +1013,10 @@
         "aria": "Levels of {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, skipped",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -1713,6 +1745,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Level {{level}} skipped. Level {{next}} starts.",
       "title": {
         "main": "Magnetic Breach!"
       },
@@ -1739,6 +1772,7 @@
         "mergeSummary": "Best Calibre: {{tier}} (best: {{best}}) • Coins: +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Skip this level",
         "continueShots": "+{{shots}} Shots ({{cost}} ⬡)",
         "retry": "Try Again",
         "sameSeed": "Same Seed (#{{seed}})",
@@ -2026,7 +2060,7 @@
         "emptyGeneric": "No arcade modes match this filter."
       },
       "smartPick": {
-        "nextUnmastered": "Next to master: {{mode}}"
+        "nextUnmastered": "To master: {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2062,66 +2096,29 @@
         "done": "Done ✓",
         "reward": "+{{coins}} ⬡",
         "items": {
-          "pinball_cores": {
-            "title": "Light {{target}} Core Pegs in Pinball"
-          },
-          "convoy_snapbacks": {
-            "title": "Trigger {{target}} Gap Snapbacks in Convoy"
-          },
-          "orbital_catches": {
-            "title": "Catch {{target}} Orbiters in Orbital Arcs"
-          },
-          "merge_fusions": {
-            "title": "Fuse {{target}} spheres in Merge Basin"
-          },
-          "slingshot_cores": {
-            "title": "Shatter {{target}} Radiant Cores in Slingshot"
-          },
-          "hex_waves": {
-            "title": "Clear {{target}} waves in Hex Grid"
-          },
-          "endless_waves": {
-            "title": "Clear {{target}} waves in Survival"
-          },
-          "flux_stages": {
-            "title": "Clear {{target}} shapes in Flux Mode"
-          },
-          "boss_rush_waves": {
-            "title": "Defeat {{target}} Boss Waves in Boss Rush"
-          },
-          "campaign_levels": {
-            "title": "Clear {{target}} Campaign levels"
-          },
-          "classic_stages": {
-            "title": "Clear {{target}} stages in Purist"
-          },
-          "puzzle_clears": {
-            "title": "Solve {{target}} Puzzle stages"
-          },
-          "blitz_fevers": {
-            "title": "Trigger Fever {{target}} times in Blitz 90s"
-          },
-          "cascade_shelves": {
-            "title": "Clear {{target}} shelves in Cascade"
-          },
-          "versus_wins": {
-            "title": "Win {{target}} Polarity Duel against CPU"
-          },
-          "any_groups": {
-            "title": "Clear {{target}} magnetic groups"
-          },
-          "any_avalanches": {
-            "title": "Drop {{target}} spheres in Avalanches"
-          },
-          "overcharge_bursts": {
-            "title": "Fill Overcharge {{target}} times"
-          },
-          "daily_clear": {
-            "title": "Complete a Daily Challenge run"
-          }
+          "pinball_cores": { "title": "Light {{target}} Core Pegs in Pinball" },
+          "convoy_snapbacks": { "title": "Trigger {{target}} Gap Snapbacks in Convoy" },
+          "orbital_catches": { "title": "Catch {{target}} Orbiters in Orbital Arcs" },
+          "merge_fusions": { "title": "Fuse {{target}} spheres in Merge Basin" },
+          "slingshot_cores": { "title": "Shatter {{target}} Radiant Cores in Slingshot" },
+          "hex_waves": { "title": "Clear {{target}} waves in Hex Grid" },
+          "endless_waves": { "title": "Clear {{target}} waves in Survival" },
+          "flux_stages": { "title": "Clear {{target}} shapes in Flux Mode" },
+          "boss_rush_waves": { "title": "Defeat {{target}} Boss Waves in Boss Rush" },
+          "campaign_levels": { "title": "Clear {{target}} Campaign levels" },
+          "classic_stages": { "title": "Clear {{target}} stages in Purist" },
+          "puzzle_clears": { "title": "Solve {{target}} Puzzle stages" },
+          "blitz_fevers": { "title": "Trigger Fever {{target}} times in Blitz 90s" },
+          "cascade_shelves": { "title": "Clear {{target}} shelves in Cascade" },
+          "versus_wins": { "title": "Win {{target}} Polarity Duel against CPU" },
+          "any_groups": { "title": "Clear {{target}} magnetic groups" },
+          "any_avalanches": { "title": "Drop {{target}} spheres in Avalanches" },
+          "overcharge_bursts": { "title": "Fill Overcharge {{target}} times" },
+          "daily_clear": { "title": "Complete a Daily Challenge run" }
         }
       },
       "arcade": {
+        "notPlayed": "Not played yet",
         "endlessDesc": "Endless waves. Every miss brings the cluster closer.",
         "fluxDesc": "Generated shapes, one bonus to pick after each.",
         "fluxRecord": "Shape {{stage}} • Best: {{score}}"

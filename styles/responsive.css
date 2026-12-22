@@ -975,7 +975,8 @@
  */
 @media (max-width: 680px) and (orientation: portrait) {
   :root {
-    --hud-badge-strip-height: 24px;
+    --hud-badge-strip-height: 20px;
+    --hud-top-gap: 4px;
     --hud-shots-width: 92px;
   }
   .hud-bar {
@@ -983,7 +984,12 @@
     grid-template-columns: auto minmax(0, 1fr) auto var(--hud-shots-width) auto;
     grid-template-rows: var(--touch-target) var(--hud-badge-strip-height);
     gap: 0 6px;
+    padding-top: var(--hud-top-gap);
     padding-bottom: 0;
+  }
+  /* No badge to show: the first row takes the middle of the bar. A translate moves nothing else. */
+  .hud-bar:not(:has(.hud-badges-row > :not(.hidden))) :is(.hud-menu-btn, .hud-hint-btn, .hud-fullscreen-btn, .hud-stat-box) {
+    translate: 0 calc((var(--hud-badge-strip-height) - var(--hud-top-gap)) / 2);
   }
   .hud-center-info,
   .hud-mode-row {
@@ -1103,11 +1109,32 @@
   .hud-badges-row .hud-badge.quota-warning {
     position: relative;
     min-height: 0;
+    /* The global rule hides overflow, which would clip the tap area below. */
+    overflow: visible;
   }
   .hud-badges-row .hud-badge.quota-warning::after {
     content: '';
     position: absolute;
-    inset: -12px 0;
+    inset: 50% 0 auto;
+    height: var(--touch-target);
+    transform: translateY(-50%);
+  }
+}
+
+/*
+ * Narrowest portrait phones: the score needs the room. The HUD fullscreen button goes (the
+ * Settings keep their own) and the shots column shrinks.
+ */
+@media (max-width: 340px) and (orientation: portrait) {
+  :root {
+    --hud-shots-width: 76px;
+  }
+  .hud-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto var(--hud-shots-width);
+    column-gap: 4px;
+  }
+  .hud-bar .hud-fullscreen-btn {
+    display: none;
   }
 }
 
@@ -1335,6 +1362,7 @@
   .overcharge-track,
   .star-meter,
   .sag-meter,
+  .rank-bar,
   .achievement-progress-track,
   .achievement-tier-badge,
   .hud-badge.quota-warning,
@@ -1380,6 +1408,7 @@
   }
   #play-campaign-meter-fill,
   .mode-mastery-fill,
+  .rank-bar-fill,
   #levels-chapter-meter-fill {
     background: Highlight;
   }

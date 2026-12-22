@@ -1284,13 +1284,28 @@ describe('end of round (desktop)', () => {
     const { context, page, errors } = await openGame(desktop);
     try {
       await startLevelOne(page);
-      await page.evaluate(() => {
+      const before = await page.evaluate(() => {
         const engine = window.__fluxEngine;
+        const storage = engine.storageManager;
+        const state = { coins: storage.getCoins(), achievements: Object.keys(storage.getUnlockedAchievements()) };
         engine.physicsWorld.balls.length = 0;
         engine.physicsWorld.ballMap.clear();
         engine.evaluateRoundEnd();
+        return state;
       });
       await waitShown(page, '#modal-victory');
+      const after = await page.evaluate((known) => {
+        const { storageManager: storage, victorySummary } = window.__fluxEngine;
+        const rewards = Object.keys(storage.getUnlockedAchievements())
+          .filter((id) => !known.includes(id))
+          .reduce((sum, id) => sum + (storage.achievementsConfig[id].rewardCoins || 0), 0);
+        return { coins: storage.getCoins(), earned: victorySummary.earnedCoins + rewards };
+      }, before.achievements);
+      assert.equal(
+        after.coins - before.coins,
+        after.earned + GAME_CONFIG.playerRank.coinsPerRank,
+        'the victory pays its own rewards and the one new rank'
+      );
       const victory = await readRankStrip(page, 'victory-rank');
       assert.equal(victory.shown, true);
       assert.equal(victory.rank, '2', 'the first cleared level reaches rank 2');
@@ -4424,6 +4439,430 @@ describe('Lot E and audit smoke checks', () => {
       await page.check('#input-pb-ghost');
       assert.equal(await page.locator('#input-pb-ghost').isChecked(), true);
       await page.click('#btn-close-settings');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+/** Level stats giving three stars to the first `count` levels, plus `extra` stars to the next one. */
+function starredLevels(count, extra = 0) {
+  const stats = {};
+  for (let id = 1; id <= count; id++) {
+    stats[id] = { stars: GAME_CONFIG.scoring.maxStars, bestScore: 1000 };
+  }
+  if (extra > 0) {
+    stats[count + 1] = { stars: extra, bestScore: 1000 };
+  }
+  return stats;
+}
+
+const saveWith = (entries) => Object.fromEntries(
+  Object.entries({ schemaVersion: '9', ...entries }).map(([name, value]) => [`${STORAGE_PREFIX}${STORAGE_KEYS[name]}`, value])
+);
+
+describe('reasons to come back (desktop)', () => {
+  const desktop = VIEWPORTS[0];
+  const [firstChestStars] = GAME_CONFIG.chapterChests.thresholds.tutorial;
+  const [firstChestCoins] = GAME_CONFIG.chapterChests.rewards;
+
+  test('a victory that readies a chest says so, and the chest opens once from the map', async () => {
+    const levelsBefore = Math.floor((firstChestStars - 1) / GAME_CONFIG.scoring.maxStars);
+    const stats = starredLevels(levelsBefore, firstChestStars - 1 - levelsBefore * GAME_CONFIG.scoring.maxStars);
+    const level = levelsBefore + 2;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: null
+    });
+    try {
+      await page.evaluate((entries) => {
+        for (const [key, value] of Object.entries(entries)) {
+          window.localStorage.setItem(key, value);
+        }
+      }, saveWith({ levelStats: JSON.stringify(stats), unlockedLevel: String(level) }));
+      await page.reload();
+      await captureEngine(page);
+      await startLevel(page, level);
+      await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        engine.physicsWorld.balls.length = 0;
+        engine.physicsWorld.ballMap.clear();
+        engine.evaluateRoundEnd();
+      });
+      await waitShown(page, '#modal-victory');
+      await waitShown(page, '#btn-victory-chest');
+      await page.click('#btn-victory-chest');
+      await waitShown(page, '#modal-levels');
+
+      const chest = page.locator('#levels-chests [data-chest="0"]');
+      assert.equal(await chest.getAttribute('class'), 'chest chest--ready');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.chest), '0', 'focus is on the chest');
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await chest.click();
+      assert.equal(await chest.getAttribute('class'), 'chest chest--opened');
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + firstChestCoins);
+      await page.waitForFunction((text) => document.querySelector('#levels-chapter-hint').textContent === text,
+        localeText('en', 'modals.levelSelect.chests.opened.one', { count: 1, coins: firstChestCoins }));
+      await chest.click({ force: true });
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + firstChestCoins);
+      await page.click('#btn-close-levels');
+      await waitShown(page, '#modal-victory');
+      assert.equal(await page.locator('#btn-victory-chest').isVisible(), false, 'no chest waits any more');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('several waiting chests are badged on the map button and opened all at once', async () => {
+    const thresholds = GAME_CONFIG.chapterChests.thresholds.tutorial;
+    const tutorialLevels = thresholds.at(-1) / GAME_CONFIG.scoring.maxStars;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(tutorialLevels)),
+        unlockedLevel: String(tutorialLevels + 1)
+      })
+    });
+    try {
+      await openPlayHub(page, desktop, '#tab-play-featured');
+      assert.equal(await textOf(page, '#campaign-map-badge'), String(thresholds.length));
+      await page.click('#btn-campaign-map');
+      await waitShown(page, '#modal-levels');
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await page.click('#btn-claim-all-chests');
+      const total = GAME_CONFIG.chapterChests.rewards.reduce((sum, reward) => sum + reward, 0);
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + total);
+      assert.equal(await page.locator('#btn-claim-all-chests').isVisible(), false);
+      assert.equal(await page.locator('#campaign-map-badge').getAttribute('class'), 'chest-badge hidden');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('after five losses the game over screen offers to skip, and the map marks the level', async () => {
+    const level = 3;
+    const losses = GAME_CONFIG.levelSkip.lossesRequired;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(level - 1)), unlockedLevel: String(level) })
+    });
+    try {
+      const lose = async () => {
+        await startLevel(page, level);
+        await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+        await waitShown(page, '#modal-gameover');
+      };
+      for (let i = 1; i < losses; i++) {
+        await lose();
+        assert.equal(await page.locator('#btn-skip-level').isVisible(), false);
+      }
+      await lose();
+      await waitShown(page, '#btn-skip-level');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-retry', 'Try Again stays the main action');
+      await page.click('#btn-skip-level');
+      await page.waitForFunction((next) => window.__fluxEngine.currentLevelId === next, level + 1);
+
+      await openCampaignMap(page, desktop);
+      const tile = page.locator(`#levels-grid [data-level-id="${level}"]`);
+      assert.equal(await tile.locator('.level-tile-skip').textContent(), '>>');
+      assert.ok((await tile.getAttribute('aria-label')).includes('skipped'));
+      await tile.click();
+      assert.equal(await textOf(page, '#levels-detail-best'), localeText('en', 'modals.levelSelect.card.skipped'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('the Play buttons carry a dot until the Daily is played, stronger when a streak is at stake', async () => {
+    const twoDaysAgo = new Date(Date.now() - 2 * MS_PER_DAY).toISOString().slice(0, 10);
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(1)),
+        unlockedLevel: '2',
+        dailyStreak: '3',
+        dailyStreakDate: twoDaysAgo,
+        dailyLastPlayedDate: twoDaysAgo
+      })
+    });
+    try {
+      for (const host of ['#btn-quick-play', '#btn-menu', '#btn-play']) {
+        assert.equal(await page.locator(`${host} .daily-dot`).getAttribute('class'), 'daily-dot is-streak', host);
+        const name = await page.locator(host).getAttribute('aria-label');
+        assert.ok(name.includes('streak'), `${host} says the streak is at stake: ${name}`);
+      }
+      await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        engine.startDailyChallenge();
+        engine.notifyUI();
+      });
+      await page.waitForFunction(() => document.querySelector('#btn-quick-play .daily-dot').classList.contains('hidden'));
+      assert.equal(await page.locator('#btn-menu').getAttribute('aria-label'), localeText('en', 'app.drawer.button.openAria'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('opening chests from the map after a defeat keeps the map usable', async () => {
+    const tutorialLevels = GAME_CONFIG.chapterChests.thresholds.tutorial.at(-1) / GAME_CONFIG.scoring.maxStars;
+    const level = tutorialLevels + 1;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(tutorialLevels)), unlockedLevel: String(level) })
+    });
+    try {
+      await startLevel(page, level);
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+      await waitShown(page, '#modal-gameover');
+      await page.click('#btn-levels-gameover');
+      await waitShown(page, '#modal-play');
+      await page.click('#tab-play-featured');
+      await page.click('#btn-campaign-map');
+      await waitShown(page, '#modal-levels');
+      await page.selectOption('#levels-chapter-select', '0');
+      const isGameOverHidden = () => page.locator('#modal-gameover').evaluate((el) => el.classList.contains('hidden'));
+      await page.click('#levels-chests [data-chest="0"]');
+      assert.equal(await isGameOverHidden(), true, 'the result stays under the map');
+      await page.click('#btn-claim-all-chests');
+      assert.equal(await isGameOverHidden(), true);
+      await page.click('#btn-levels-filter-incomplete');
+      await page.click('#btn-close-levels');
+      assert.equal(await isGameOverHidden(), true, 'the hub is not covered');
+      await page.click('#tab-play-arcade');
+      await page.click('#btn-close-play');
+      await waitShown(page, '#modal-gameover');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const [width, height] of [[360, 640], [320, 568]]) {
+    test(`at ${width}x${height} the map keeps a full row of levels while chests wait`, async () => {
+      const phone = { ...VIEWPORTS.find((entry) => entry.name === 'phone portrait'), width, height };
+      const tutorialLevels = GAME_CONFIG.chapterChests.thresholds.tutorial.at(-1) / GAME_CONFIG.scoring.maxStars;
+      const { context, page, errors } = await openGame(phone, {
+        initStorage: saveWith({
+          levelStats: JSON.stringify(starredLevels(tutorialLevels)),
+          unlockedLevel: String(tutorialLevels + 1)
+        })
+      });
+      try {
+        await openCampaignMap(page, phone);
+        await waitShown(page, '#btn-claim-all-chests');
+        const layout = await page.evaluate(() => {
+          const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+          return {
+            grid: document.querySelector('#levels-grid').clientHeight,
+            tile: box('#levels-grid .level-tile').height,
+            gap: box('#levels-chests [data-chest]').top - box('#btn-claim-all-chests').bottom
+          };
+        });
+        assert.ok(layout.grid >= layout.tile, JSON.stringify(layout));
+        assert.ok(layout.gap >= 8, JSON.stringify(layout));
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test('a level never cleared reads as not played on the map', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await openCampaignMap(page, desktop);
+      assert.equal(await textOf(page, '#levels-detail-best'), localeText('en', 'modals.play.arcade.notPlayed'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a new player sees no reminder dot', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      assert.equal(await page.locator('.daily-dot:not(.hidden)').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a mode never played invites to play instead of showing an empty record', async () => {
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ endlessHighScore: '8200' })
+    });
+    try {
+      await openPlayHub(page, desktop, '#tab-play-arcade');
+      const invitation = localeText('en', 'modals.play.arcade.notPlayed');
+      for (const id of ['classic', 'puzzle', 'blitz', 'boss-rush', 'cascade', 'hex-grid', 'merge', 'flux']) {
+        assert.equal(await textOf(page, `#arcade-best-${id}`), invitation, id);
+      }
+      assert.ok((await textOf(page, '#arcade-best-endless')).includes('8,200'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const [width, height] of [[390, 844], [360, 640]]) {
+    test(`at ${width}x${height} the first row of Arcade cards shows without scrolling`, async () => {
+      const phone = { ...VIEWPORTS.find((entry) => entry.name === 'phone portrait'), width, height };
+      const { context, page, errors } = await openGame(phone, {
+        initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(24)), unlockedLevel: '25' })
+      });
+      try {
+        await openPlayHub(page, phone, '#tab-play-arcade');
+        const layout = await page.evaluate(() => {
+          const card = document.querySelector('#modal-play .modal-card');
+          const boxes = (selector) => [...document.querySelectorAll(selector)]
+            .filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect());
+          return {
+            fold: card.getBoundingClientRect().bottom,
+            cards: boxes('#btn-endless, #btn-mode-classic').map((box) => box.bottom),
+            buttonTops: boxes('.play-hub-head-actions button').map((box) => Math.round(box.top)),
+            targets: boxes('.play-hub-head-actions button, #play-hub-filters button').map((box) => box.height),
+            filterTops: boxes('#play-hub-filters button').map((box) => Math.round(box.top)),
+            hint: document.querySelector('#play-hub-filters').classList.contains('has-more-right')
+          };
+        });
+        assert.ok(layout.cards.every((bottom) => bottom <= layout.fold), JSON.stringify(layout));
+        assert.equal(new Set(layout.buttonTops).size, 1, 'the two buttons share a line');
+        assert.equal(new Set(layout.filterTops).size, 1, 'the filters share a line');
+        assert.ok(layout.targets.every((size) => size >= 44), JSON.stringify(layout.targets));
+        assert.equal(layout.hint, true, 'the filter row shows that it scrolls');
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
+
+describe('player rank and stats reading', () => {
+  const desktop = VIEWPORTS[0];
+  const shortPhone = Object.freeze({ name: 'short phone', width: 390, height: 640, isTouch: true, hasDrawer: true });
+  const landscape = VIEWPORTS.find((v) => v.name === 'phone landscape');
+  /** Records in most modes, so the stats window is longer than any short screen. */
+  const LONG_STATS_STORAGE = Object.freeze(Object.fromEntries(
+    ['endlessHighScore', 'classicHighScore', 'blitzHighScore', 'fluxHighScore', 'cascadeHighScore',
+      'bossRushHighScore', 'hexGridHighScore', 'orbitalHighScore', 'pinballHighScore', 'convoyHighScore',
+      'mergeHighScore', 'slingshotHighScore']
+      .map((name) => [`${STORAGE_PREFIX}${STORAGE_KEYS[name]}`, '4200'])
+  ));
+  /** Upper bound of pad presses needed to read the window from top to bottom. */
+  const MAX_PRESSES = 30;
+
+  /** Scroll offsets of the pane and of the card around it: whichever scrolls at this size. */
+  const readScroll = (page) => page.evaluate(() => ({
+    pane: document.querySelector('#stats-overview-pane').scrollTop,
+    card: document.querySelector('#modal-stats .modal-card').scrollTop,
+    left: [document.querySelector('#stats-overview-pane'), document.querySelector('#modal-stats .modal-card')]
+      .reduce((sum, el) => sum + (getComputedStyle(el).overflowY === 'visible' ? 0
+        : el.scrollHeight - el.clientHeight - el.scrollTop), 0)
+  }));
+
+  async function openStats(page, viewport) {
+    await clickMenuButton(page, viewport, '#btn-stats');
+    await waitShown(page, '#modal-stats');
+  }
+
+  for (const viewport of [shortPhone, landscape]) {
+    test(`${viewport.name}: the d-pad reads My stats to the bottom, and it reopens at the top`, async () => {
+      const { context, page, errors } = await openGame(viewport, {
+        initScript: installPadStub,
+        initStorage: LONG_STATS_STORAGE
+      });
+      try {
+        await openStats(page, viewport);
+        await connectPad(page);
+        assert.equal(await focusedId(page), 'tab-stats-overview');
+        const overflow = await page.$eval('#stats-overview-pane', (el) => getComputedStyle(el).overflowY);
+        assert.equal(overflow, viewport === landscape ? 'visible' : 'auto', 'short landscape screens scroll the card');
+        await tapPad(page, PAD_BUTTONS.dpadDown);
+        assert.equal(await focusedId(page), 'stats-overview-pane', 'the first press goes into the pane');
+        await tapPad(page, PAD_BUTTONS.dpadDown);
+        const first = await readScroll(page);
+        assert.ok(first.pane + first.card > 0, 'the next press scrolls');
+        for (let i = 0; i < MAX_PRESSES && (await focusedId(page)) === 'stats-overview-pane'; i++) {
+          await tapPad(page, PAD_BUTTONS.dpadDown);
+        }
+        assert.notEqual(await focusedId(page), 'stats-overview-pane', 'focus moves on once the end is reached');
+        const end = await readScroll(page);
+        assert.ok(end.pane + end.card > first.pane + first.card);
+
+        await page.click('#btn-close-stats');
+        await openStats(page, viewport);
+        const reopened = await readScroll(page);
+        assert.deepEqual([reopened.pane, reopened.card], [0, 0]);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    test(`${viewport.name}: ArrowDown and PageDown from a stats tab scroll the window`, async () => {
+      const { context, page, errors } = await openGame(viewport, { initStorage: LONG_STATS_STORAGE });
+      try {
+        await openStats(page, viewport);
+        await page.focus('#tab-stats-overview');
+        await page.keyboard.press('PageDown');
+        assert.equal(await focusedId(page), 'stats-overview-pane');
+        const paged = await readScroll(page);
+        assert.ok(paged.pane + paged.card > 0, 'PageDown scrolls at the first press');
+        await page.focus('#tab-stats-overview');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await focusedId(page), 'stats-overview-pane');
+        const before = await readScroll(page);
+        await page.keyboard.press('ArrowDown');
+        await page.waitForFunction((top) => document.querySelector('#stats-overview-pane').scrollTop
+          + document.querySelector('#modal-stats .modal-card').scrollTop > top, before.pane + before.card);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test('a rank announced before Continue is not announced again at the next game over', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await startLevelOne(page);
+      await page.evaluate((reason) => {
+        const engine = window.__fluxEngine;
+        engine.storageManager.setCoins(10000);
+        engine.storageManager.applyPlayerStatsDelta({ shots: 100, playMs: 600000 });
+        engine.shotsRemaining = 0;
+        engine.triggerGameOver(reason);
+      }, GAME_OVER_REASONS.OUT_OF_SHOTS);
+      await waitShown(page, '#modal-gameover');
+      assert.notEqual(await textOf(page, '#gameover-rank .rank-note'), '');
+      await page.click('#btn-continue-gameover');
+      await page.waitForFunction((playing) => window.__fluxEngine.state === playing, GAME_STATES.PLAYING);
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+      await waitShown(page, '#modal-gameover');
+      assert.equal(await textOf(page, '#gameover-rank .rank-note'), '');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a duel won while a run is held is not counted again in that run', async () => {
+    const { context, page, errors } = await openGame(desktop, { initStorage: VERSUS_PLAYER_STORAGE });
+    try {
+      await captureVersusEngines(page);
+      const read = () => page.evaluate(() => ({
+        start: window.__fluxEngine.runStartXp,
+        xp: window.__fluxEngine.storageManager.getPlayerRank().xp
+      }));
+      const before = await read();
+      await startVersusMatch(page, desktop, 'easy');
+      await winVersusMatch(page);
+      await waitShown(page, '#modal-duel-result');
+      const after = await read();
+      assert.ok(after.xp > before.xp);
+      assert.equal(after.start - before.start, after.xp - before.xp);
       assert.deepEqual(errors, []);
     } finally {
       await context.close();

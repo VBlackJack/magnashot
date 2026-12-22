@@ -158,6 +158,7 @@ function evaluateCampaignRoundEnd(engine) {
     stars,
     earnedCoins,
     isNewRecord,
+    newlyEarnedStars,
     nextStarTarget,
     nextStarNumber: nextStarTarget !== null ? stars + 1 : null,
     pointsToNextStar: nextStarTarget !== null ? Math.max(1, nextStarTarget - engine.score) : 0,

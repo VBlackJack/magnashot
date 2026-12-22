@@ -159,6 +159,22 @@ export function recoverProgressImport(storage, config) {
 }
 
 /**
+ * The values an import writes, null meaning a removal. Each derived field names the fields it is
+ * built from: only a backup that carries all of them replaces or clears it, otherwise the local
+ * one stays.
+ */
+function plannedWrites(fields, { derivedFields = {} }) {
+  const has = (field) => Object.hasOwn(fields, field);
+  const isSettled = (field) => derivedFields[field].every(has);
+  const supplied = Object.entries(fields)
+    .filter(([field]) => !Object.hasOwn(derivedFields, field) || isSettled(field));
+  const cleared = Object.keys(derivedFields)
+    .filter((field) => !has(field) && isSettled(field))
+    .map((field) => [field, null]);
+  return [...supplied, ...cleared];
+}
+
+/**
  * Replaces supplied fields only, except the derived ones: a backup without them clears the stored
  * value, which is then built again from the imported progress. An import is committed when the journal is removed.
  * If restoration fails, the journal remains available for recovery on the next boot.
@@ -172,10 +188,7 @@ export function importProgress(storage, config, validated) {
     throw new Error('A previous progress import needs recovery');
   }
 
-  const cleared = (config.progressBackup.derivedFields ?? [])
-    .filter((field) => !Object.hasOwn(fields, field))
-    .map((field) => [field, null]);
-  const changes = [...Object.entries(fields), ...cleared].map(([field, value]) => {
+  const changes = plannedWrites(fields, config.progressBackup).map(([field, value]) => {
     const key = progressKey(config, field);
     return { field, key, value, previous: storage.getItem(key) };
   }).filter(({ value, previous }) => value !== previous);

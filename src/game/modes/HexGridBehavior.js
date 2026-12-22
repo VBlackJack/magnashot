@@ -23,6 +23,7 @@ import {
 import { t } from '../../core/I18n.js';
 import { Ball } from '../../entities/Ball.js';
 import { ModeBehavior, registerModeBehavior } from './ModeBehavior.js';
+import { releaseHeldHint } from '../EngineDiscovery.js';
 import { reportBountyEvent } from '../Bounties.js';
 
 const HEX_SIDES = 6;
@@ -483,6 +484,7 @@ export class HexGridBehavior extends ModeBehavior {
   }
 
   finishHexTurn(engine, madeMatch, prismsBefore = []) {
+    releaseHeldHint(engine);
     const dropped = engine.detachAndRewardAvalanche();
     const clearedPrisms = prismsBefore.filter((b) => !engine.physicsWorld.ballMap.has(b.id));
     engine.settleTurnResonance(madeMatch || dropped > 0);

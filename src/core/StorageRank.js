@@ -49,25 +49,28 @@ function syncRankState(storage, key, cfg, inputs) {
   return state;
 }
 
-function readRank(storage) {
+function readRank(storage, { shots = 0, playMs = 0 } = {}) {
   const cfg = storage.playerRankConfig;
   const key = storage.storageConfig?.keys?.playerRank;
   if (!cfg || !key) {
     return null;
   }
-  const inputs = readRankInputs(storage);
-  const state = syncRankState(storage, key, cfg, inputs);
+  const stored = readRankInputs(storage);
+  const state = syncRankState(storage, key, cfg, stored);
+  const inputs = { ...stored, shots: stored.shots + shots, playMs: stored.playMs + playMs };
   return { cfg, key, inputs, state, view: describeRank(computeXp({ ...inputs, base: state.base }, cfg), cfg) };
 }
 
 /** Player rank storage methods installed on StorageManager.prototype. */
 export const storageRankMethods = {
   /**
+   * Reading a rank never writes statistics: what the run has not stored yet is passed in.
+   * @param {{shots?: number, playMs?: number}} [buffered] - Shots and play time still in memory.
    * @returns {(ReturnType<typeof describeRank> & {stars: number, achievements: number,
    *   achievementTotal: number, shots: number, playMs: number})|null} The rank of the profile.
    */
-  getPlayerRank() {
-    const read = readRank(this);
+  getPlayerRank(buffered) {
+    const read = readRank(this, buffered);
     if (!read) {
       return null;
     }
@@ -92,12 +95,18 @@ export const storageRankMethods = {
       return null;
     }
     const { state, ranks, coins } = claimRankReward(read.state, read.view.rank, read.cfg);
+    let paidCoins = 0;
     if (coins > 0) {
-      // The mark is written first: an interrupted payment is lost rather than repeated.
-      this.safeSetItem(read.key, JSON.stringify(state));
-      this.addCoins(coins);
+      // The mark is written first, and coins follow only a mark that will survive a reload:
+      // a payment can be lost, never repeated. A refused mark is put back, to be paid later.
+      if (this.safeSetItem(read.key, JSON.stringify(state))) {
+        this.addCoins(coins);
+        paidCoins = coins;
+      } else {
+        this.safeSetItem(read.key, JSON.stringify(read.state));
+      }
     }
-    return { ...read.view, ranks, coins };
+    return { ...read.view, ranks, coins: paidCoins };
   },
 
   /** @returns {boolean} True the first time only: the moment to ask the browser to keep the profile. */
