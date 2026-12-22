@@ -2762,6 +2762,7 @@
     "deadzoneOptions": [0.10, 0.18, 0.25],
     "deadzoneLabelKeys": ["small", "medium", "large"],
     "toastDurationMs": 2500,
+    "paneScrollFraction": 0.6,
     "defaultDeadzone": 0.18,
     "triggerPress": 0.5,
     "triggerRelease": 0.4,
@@ -2833,7 +2834,11 @@
       "version": 1,
       "maxBytes": 1048576,
       "journalKey": "progress_import_journal",
-      "derivedFields": ["playerRank", "chapterChests", "skippedLevels"],
+      "derivedFields": {
+        "playerRank": ["coins", "levelStats"],
+        "chapterChests": ["coins", "levelStats"],
+        "skippedLevels": ["unlockedLevel"]
+      },
       "filename": "magnashot-progress.json",
       "fields": {
         "unlockedLevel": "integer",

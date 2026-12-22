@@ -1230,7 +1230,6 @@ export class UIManager {
     }
     // Another tab may have unlocked a mode since the last refresh.
     this.refreshModeLocks(this.getModeAccess());
-    this.engine.flushPlayerStats?.();
     this.renderDrawerRank();
     this.syncDrawerState();
     if (this.elements.btnCloseDrawer) {

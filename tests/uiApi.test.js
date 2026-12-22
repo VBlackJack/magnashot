@@ -395,7 +395,10 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'syncSkipOffer',
   'skipStuckLevel',
   'bindLevelSkipEvents',
-  'syncDailyReminder'
+  'syncDailyReminder',
+  'readScrollPane',
+  'enterStatsPane',
+  'resetStatsScroll'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {
