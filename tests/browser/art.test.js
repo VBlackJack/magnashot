@@ -143,7 +143,7 @@ test('the service worker serves the emblems offline', async () => {
     await page.goto(server.origin, { waitUntil: 'networkidle' });
     await waitForArtCache(page);
     await context.setOffline(true);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'load' });
     await openHub(page);
     await readTab(page, 'arcade');
     await page.locator('#btn-endless .has-emblem').waitFor({ timeout: WAIT_MS });
