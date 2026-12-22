@@ -37,11 +37,16 @@ const APP_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const WAIT_TIMEOUT_MS = 20000;
 const PHONES = Object.freeze([
   { width: 390, height: 844 },
-  { width: 360, height: 640 }
+  { width: 360, height: 640 },
+  { width: 320, height: 568 },
+  { width: 288, height: 640 }
 ]);
 const TOUCH_TARGET_PX = 44;
 const TOLERANCE_PX = 1;
 const LONG_SCORE = 1234567;
+/** Half-width drags that take the badge strip from one end to the other with room to spare. */
+const SWIPES_TO_THE_END = 8;
+const DRAG_STEPS = 12;
 
 /** A player far enough to open every mode, with records so the best-run marker shows. */
 const PLAYER_SAVE = Object.freeze({
@@ -67,7 +72,7 @@ after(async () => {
   await server?.close();
 });
 
-async function openPhone(viewport, language) {
+async function openPhone(viewport, language, { initScript = null } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   const page = await context.newPage();
   page.setDefaultTimeout(WAIT_TIMEOUT_MS);
@@ -79,6 +84,9 @@ async function openPhone(viewport, language) {
       window.localStorage.setItem(key, value);
     }
   }, { ...PLAYER_SAVE, [storageKey('language')]: language });
+  if (initScript) {
+    await page.addInitScript(initScript);
+  }
   await page.goto(server.origin);
   await page.evaluate(async () => {
     const { GameEngine } = await import('/src/game/GameEngine.js');
@@ -129,6 +137,13 @@ const measure = (page) =>
       pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
       buttons: ['#btn-menu', '#btn-hint-replay', '#btn-fullscreen-hud'].map(rect).filter(Boolean)
         .map((r) => ({ width: r.width, height: r.height, top: r.top, left: r.left, right: r.right })),
+      scoreRunsOver: (() => {
+        const value = document.querySelector('#hud-score-value');
+        const text = document.createRange();
+        text.selectNodeContents(value);
+        const column = value.closest('.hud-stat-score').getBoundingClientRect();
+        return text.getBoundingClientRect().right - column.right;
+      })(),
       boxes: [...bar.querySelectorAll('.hud-stat-score, .hud-stat-shots')].map((el) => ({
         height: el.getBoundingClientRect().height,
         spill: Math.max(...[el, ...el.children].map((child) => (child.checkVisibility() ? child.scrollWidth - child.clientWidth : 0)))
@@ -146,6 +161,7 @@ function assertSameBoard(start, now, label) {
     assert.ok(button.width >= TOUCH_TARGET_PX && button.height >= TOUCH_TARGET_PX, `${label}: a HUD button is under 44px`);
     assert.equal(button.top, now.buttons[0].top, `${label}: the buttons left the first line`);
   }
+  assert.ok(now.scoreRunsOver <= TOLERANCE_PX, `${label}: the score runs ${now.scoreRunsOver}px past its column`);
   for (const box of now.boxes) {
     assert.ok(box.height <= TOUCH_TARGET_PX + TOLERANCE_PX, `${label}: a stat box is ${box.height}px tall`);
     assert.ok(box.spill <= TOLERANCE_PX, `${label}: a stat text is clipped`);
@@ -168,6 +184,16 @@ async function driveBadges(page) {
     engine.notifyUI();
   }, { score: LONG_SCORE, perkIds: FLUX_CONFIG.perks.order });
   await settle(page);
+}
+
+/** A real finger drag, sent to the browser's input pipeline. */
+async function touchDrag(cdp, { x, y }, distance) {
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await send('touchStart', [{ x, y }]);
+  for (let step = 1; step <= DRAG_STEPS; step++) {
+    await send('touchMove', [{ x: x + (distance * step) / DRAG_STEPS, y }]);
+  }
+  await send('touchEnd', []);
 }
 
 /** Shows every badge of the strip at once with a long text, whatever the mode. */
@@ -219,22 +245,52 @@ for (const viewport of PHONES) {
     });
   }
 
-  test(`${viewport.width}x${viewport.height}: the badge strip swipes to its last badge`, async () => {
+  test(`${viewport.width}x${viewport.height}: a touch drag swipes the badge strip to its last badge`, async () => {
     const { context, page } = await openPhone(viewport, 'fr');
     try {
       await startMode(page, 'flux');
       await forceAllBadges(page, LOCALES.fr.hud.stats.quotaWarning.badge);
+      // A finger lands on a badge: the gaps of the strip let taps through to the board.
+      const finger = await page.evaluate(() => {
+        const row = document.querySelector('.hud-badges-row').getBoundingClientRect();
+        const badges = [...document.querySelectorAll('.hud-badges-row > .hud-badge:not(.hidden)')].map((b) => b.getBoundingClientRect());
+        const shown = badges.filter((r) => r.left >= row.left && r.right <= row.right).at(-1) || badges[0];
+        return { x: shown.left + Math.min(shown.width, row.width) / 2, y: shown.top + shown.height / 2, width: row.width };
+      });
+      const cdp = await context.newCDPSession(page);
+      for (let swipe = 0; swipe < SWIPES_TO_THE_END; swipe++) {
+        await touchDrag(cdp, finger, -finger.width / 2);
+      }
+      await settle(page);
       const reach = await page.evaluate(() => {
         const row = document.querySelector('.hud-badges-row');
-        const badges = [...row.querySelectorAll(':scope > .hud-badge:not(.hidden)')];
-        return badges.map((badge) => {
-          badge.scrollIntoView({ inline: 'center', block: 'nearest' });
-          const r = badge.getBoundingClientRect();
-          return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === badge;
-        });
+        const last = [...row.querySelectorAll(':scope > .hud-badge:not(.hidden)')]
+          .sort((a, b) => a.getBoundingClientRect().right - b.getBoundingClientRect().right)
+          .at(-1);
+        const r = last.getBoundingClientRect();
+        return { scrolled: row.scrollLeft, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === last };
       });
-      assert.ok(reach.length > 3);
-      assert.ok(reach.every(Boolean), `every badge can be brought into view: ${reach}`);
+      assert.ok(reach.scrolled > 0, 'the drag did not scroll the strip');
+      assert.ok(reach.hit, 'the last badge is out of reach');
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`${viewport.width}x${viewport.height}: the storage warning badge has a touch-sized tap area`, async () => {
+    const { context, page } = await openPhone(viewport, 'fr');
+    try {
+      await startMode(page, 'campaign');
+      await driveBadges(page);
+      const hits = await page.evaluate((reach) => {
+        const badge = document.querySelector('.hud-badge.quota-warning');
+        badge.scrollIntoView({ inline: 'center', block: 'nearest' });
+        const r = badge.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const middle = r.top + r.height / 2;
+        return [middle - reach, middle, middle + reach].map((y) => document.elementFromPoint(x, y) === badge);
+      }, TOUCH_TARGET_PX / 2 - TOLERANCE_PX);
+      assert.deepEqual(hits, [true, true, true]);
     } finally {
       await context.close();
     }
@@ -311,13 +367,21 @@ for (const viewport of PHONES) {
         const label = document.querySelector('.victory-stars-label');
         return {
           rowBottom: row.getBoundingClientRect().bottom,
-          rowLines: row.getClientRects().length,
+          rowHeight: row.getBoundingClientRect().height,
+          starHeight: (() => {
+            const probe = row.cloneNode();
+            probe.textContent = row.textContent.trim().charAt(0);
+            row.after(probe);
+            const { height } = probe.getBoundingClientRect();
+            probe.remove();
+            return height;
+          })(),
           labelTop: label.getBoundingClientRect().top,
           rowSize: Number.parseFloat(getComputedStyle(row).fontSize),
           labelSize: Number.parseFloat(getComputedStyle(label).fontSize)
         };
       });
-      assert.equal(layout.rowLines, 1);
+      assert.ok(layout.rowHeight <= layout.starHeight + TOLERANCE_PX, 'the stars wrap onto a second line');
       assert.ok(layout.labelTop >= layout.rowBottom - TOLERANCE_PX, 'the label sits below the stars');
       assert.ok(layout.rowSize >= 2 * layout.labelSize, 'the stars are much larger than the label');
     } finally {
@@ -325,3 +389,134 @@ for (const viewport of PHONES) {
     }
   });
 }
+
+/** A standard pad read by navigator.getGamepads from window.__pads. */
+function installPadStub() {
+  window.__pads = [];
+  navigator.getGamepads = () => window.__pads;
+  window.__connectPad = () => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    window.__pads = [{ index: 0, id: 'stub pad', mapping: 'standard', connected: true, buttons, axes: [0, 0, 0, 0] }];
+    const event = new Event('gamepadconnected');
+    event.gamepad = window.__pads[0];
+    window.dispatchEvent(event);
+  };
+}
+
+const PHONE = PHONES[0];
+/** A browser toolbar sliding in, or fullscreen being left. */
+const TOOLBAR_PX = 56;
+/** How far above the line the sphere at risk is left. */
+const LINE_GAP_PX = 6;
+const AIM_TARGETS = Object.freeze([{ x: 110, y: 420 }, { x: 360, y: 300 }]);
+const AIM_TOLERANCE_RAD = 0.02;
+/** Bound on the frames a shot takes to settle. */
+const SHOT_TIMEOUT_MS = 30000;
+
+const CHANGES = Object.freeze({
+  'a browser toolbar': (page) => page.setViewportSize({ width: PHONE.width, height: PHONE.height - TOOLBAR_PX }),
+  'a rotation to landscape': (page) => page.setViewportSize({ width: PHONE.height, height: PHONE.width }),
+  'a gamepad plugged in': async (page) => {
+    await page.evaluate(() => window.__connectPad());
+    await page.waitForFunction(() => document.querySelector('#btn-fullscreen-hud') !== null);
+  }
+});
+
+async function shootOnce(page) {
+  await page.waitForFunction(() => !window.__engine.isStageChanging());
+  await page.evaluate(() => window.__engine.shoot());
+  await page.waitForFunction(() => !window.__engine.physicsWorld.projectile, null, { timeout: SHOT_TIMEOUT_MS });
+}
+
+const boardState = (page) =>
+  page.evaluate(() => {
+    const engine = window.__engine;
+    const { logicalWidth, logicalHeight, dangerLineY, launcherY } = engine.gameConfig.canvas;
+    const board = document.querySelector('#game-canvas').getBoundingClientRect();
+    return {
+      state: engine.state,
+      logicalHeight,
+      dangerLineY,
+      launcherY,
+      stretch: board.width / board.height - logicalWidth / logicalHeight,
+      onScreen: board.bottom <= window.innerHeight + 1 && board.right <= window.innerWidth + 1
+    };
+  });
+
+/** Aims with the pointer at a logical point of the board and returns the error of the aim. */
+async function aimError(page, target) {
+  const point = await page.evaluate(({ x, y }) => {
+    const engine = window.__engine;
+    const { logicalWidth, logicalHeight } = engine.gameConfig.canvas;
+    const board = document.querySelector('#game-canvas').getBoundingClientRect();
+    const spec = engine.getLauncherSpec();
+    engine.releaseAimLock();
+    return {
+      clientX: board.left + (x / logicalWidth) * board.width,
+      clientY: board.top + (y / logicalHeight) * board.height,
+      angle: Math.atan2(y - spec.y, x - spec.x)
+    };
+  }, target);
+  await page.mouse.move(point.clientX, point.clientY, { steps: 4 });
+  return Math.abs((await page.evaluate(() => window.__engine.aimAngle)) - point.angle);
+}
+
+for (const [name, change] of Object.entries(CHANGES)) {
+  test(`${name} after the first shot moves neither the board nor the danger line`, async () => {
+    const { context, page, errors } = await openPhone(PHONE, 'en', { initScript: installPadStub });
+    try {
+      await startMode(page, 'flux');
+      await shootOnce(page);
+      await page.evaluate((gap) => {
+        const engine = window.__engine;
+        engine.dismissLevelIntro();
+        const sphere = engine.physicsWorld.balls[0];
+        sphere.isAnchor = true;
+        sphere.x = sphere.anchorX = 60;
+        sphere.y = sphere.anchorY = engine.gameConfig.canvas.dangerLineY - sphere.radius - gap;
+        sphere.prevX = sphere.x;
+        sphere.prevY = sphere.y;
+      }, LINE_GAP_PX);
+      const before = await boardState(page);
+
+      await change(page);
+      await settle(page);
+      await page.evaluate(() => window.__engine.checkDangerLineBreach());
+      const after = await boardState(page);
+
+      assert.equal(after.state, 'playing');
+      assert.deepEqual(
+        [after.logicalHeight, after.dangerLineY, after.launcherY],
+        [before.logicalHeight, before.dangerLineY, before.launcherY]
+      );
+      assert.ok(Math.abs(after.stretch) < 0.01, `the board is stretched by ${after.stretch}`);
+      assert.ok(after.onScreen, 'the board does not fit the viewport');
+      for (const target of AIM_TARGETS) {
+        const error = await aimError(page, target);
+        assert.ok(error <= AIM_TOLERANCE_RAD, `aim is off by ${error} rad at ${target.x},${target.y}`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('a restart after the first shot takes the viewport of the moment', async () => {
+  const { context, page, errors } = await openPhone(PHONE, 'en');
+  try {
+    await startMode(page, 'flux');
+    await shootOnce(page);
+    const tall = await boardState(page);
+    await page.setViewportSize({ width: PHONE.width, height: PHONE.height - TOOLBAR_PX });
+    await settle(page);
+    await page.evaluate(() => window.__engine.restartCurrent());
+    await settle(page);
+    const fresh = await boardState(page);
+    assert.ok(fresh.logicalHeight < tall.logicalHeight, `${fresh.logicalHeight} is not under ${tall.logicalHeight}`);
+    assert.ok(Math.abs(fresh.stretch) < 0.01);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

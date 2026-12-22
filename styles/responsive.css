@@ -1103,11 +1103,32 @@
   .hud-badges-row .hud-badge.quota-warning {
     position: relative;
     min-height: 0;
+    /* The global rule hides overflow, which would clip the tap area below. */
+    overflow: visible;
   }
   .hud-badges-row .hud-badge.quota-warning::after {
     content: '';
     position: absolute;
-    inset: -12px 0;
+    inset: 50% 0 auto;
+    height: var(--touch-target);
+    transform: translateY(-50%);
+  }
+}
+
+/*
+ * Narrowest portrait phones: the score needs the room. The HUD fullscreen button goes (the
+ * Settings keep their own) and the shots column shrinks.
+ */
+@media (max-width: 340px) and (orientation: portrait) {
+  :root {
+    --hud-shots-width: 76px;
+  }
+  .hud-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto var(--hud-shots-width);
+    column-gap: 4px;
+  }
+  .hud-bar .hud-fullscreen-btn {
+    display: none;
   }
 }
 
