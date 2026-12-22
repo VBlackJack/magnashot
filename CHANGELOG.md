@@ -24,6 +24,8 @@ All notable changes to **MagnaShot** are documented in this file.
 - **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
 - **Result dialogs on short screens** (`index.html`, `styles/modals.css`): victory and game over set their facts beside the buttons on landscape phones and tighten their spacing below 700 px of height.
 - **Progress backup** (`src/core/ProgressBackup.js`): the backup carries the rank object; importing a backup that has coins and campaign stars but no rank object clears the stored one so it is computed again. A backup lacking either keeps the local rank.
+- **Documentation** (`README.md`, `README.fr.md`): the Play Hub is described with its three tabs and five filters, and the file tree and test list cover the new modules.
+- **Development tools** (`package.json`, `package-lock.json`, `.github/workflows/ci.yml`): security updates of `cross-spawn` and `minimatch`, and `eslint` 10.17.0, `playwright` 1.66.0, `globals` 17.15.0 and `actions/setup-node` 7.2.0. The game still ships without any runtime dependency.
 
 ### Fixed
 - **Arena and laser trail cards** (`styles/modals.css`): they are boxed like the sphere style cards instead of stacking loose text.
