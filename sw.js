@@ -18,7 +18,7 @@ const APP_VERSION = '1.36.1';
 const CACHE_NAME = `magnashot-cache-v${APP_VERSION}`;
 // Illustrations have their own cache, so a game release does not download them again. The
 // version is a digest of the files under art/ (tests/pwa.test.js prints the expected one).
-const ART_VERSION = '0bcf8eab7aae';
+const ART_VERSION = 'efc20df7cc67';
 const ART_CACHE_NAME = `magnashot-art-v${ART_VERSION}`;
 
 // The service worker cannot read configs/*.json before it has a cache, so its
@@ -195,6 +195,16 @@ const ART_ASSETS = [
   './art/themes/theme-cryo.webp',
   './art/themes/theme-forge.webp',
   './art/themes/theme-synthwave.webp',
+  './art/ranks/rank-1.webp',
+  './art/ranks/rank-10.webp',
+  './art/ranks/rank-2.webp',
+  './art/ranks/rank-3.webp',
+  './art/ranks/rank-4.webp',
+  './art/ranks/rank-5.webp',
+  './art/ranks/rank-6.webp',
+  './art/ranks/rank-7.webp',
+  './art/ranks/rank-8.webp',
+  './art/ranks/rank-9.webp',
   './art/worlds/world-drift.webp',
   './art/worlds/world-ember.webp',
   './art/worlds/world-glacier.webp',

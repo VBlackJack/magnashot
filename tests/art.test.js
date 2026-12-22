@@ -144,8 +144,8 @@ const artFilled = (sw) => sw.read('fillArtCache()');
 const artRequest = (file) => ({ method: 'GET', url: `${SCOPE}${file}` });
 
 test('the art section of the config declares exactly the files under art/', () => {
-  const { modes, worlds, themes } = gameConfig.art;
-  const declared = [modes, worlds, themes].flatMap((group) => Object.values(group));
+  const { modes, worlds, themes, ranks } = gameConfig.art;
+  const declared = [modes, worlds, themes, ranks].flatMap((group) => Object.values(group));
   assert.deepEqual([...declared].sort(), listFiles(ART_DIRECTORY));
 });
 

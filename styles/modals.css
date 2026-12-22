@@ -366,14 +366,16 @@
 }
 
 .rank-badge {
+  --medal-art: none;
   --medal-light: var(--medal-1-light);
   --medal-dark: var(--medal-1-dark);
+  --badge-size: 40px;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--badge-size);
+  height: var(--badge-size);
   border-radius: 50%;
   border: 2px solid var(--medal-light);
   background: radial-gradient(circle at 32% 28%, var(--medal-light), var(--medal-dark) 75%);
@@ -394,9 +396,24 @@
 .rank-badge--10 { --medal-light: var(--medal-10-light); --medal-dark: var(--medal-10-dark); }
 
 .rank-strip-large .rank-badge {
-  width: 64px;
-  height: 64px;
+  --badge-size: 64px;
   font-size: 1.5rem;
+}
+
+/*
+ * Illustrated medallion: the number sits on the dark disc inside the ring, about half the
+ * badge wide. High contrast and forced colours keep the drawn medallion.
+ */
+@media not (forced-colors: active) {
+  :root:not(.high-contrast) .rank-badge[data-has-art] {
+    border: 0;
+    background: var(--medal-art) center / cover no-repeat;
+    box-shadow: none;
+    color: var(--text-main);
+    font-size: calc(var(--badge-size) * 0.32);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
 }
 
 .rank-strip-large .rank-title {
@@ -2545,8 +2562,7 @@
   }
 
   .stats-profile .rank-badge {
-    width: 44px;
-    height: 44px;
+    --badge-size: 44px;
     font-size: 1.1rem;
   }
 }

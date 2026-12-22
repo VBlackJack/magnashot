@@ -123,7 +123,7 @@ async function waitForArtCache(page) {
   const readState = () =>
     page.evaluate(async () => {
       const config = await (await fetch('configs/game.json')).json();
-      const wanted = [config.art.modes, config.art.worlds, config.art.themes].flatMap(Object.values).length;
+      const wanted = [config.art.modes, config.art.worlds, config.art.themes, config.art.ranks].flatMap(Object.values).length;
       const name = (await caches.keys()).find((key) => key.startsWith('magnashot-art-'));
       const cached = name ? (await (await caches.open(name)).keys()).length : 0;
       return { wanted, cached, controlled: Boolean(navigator.serviceWorker.controller) };

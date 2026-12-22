@@ -480,6 +480,18 @@
       "solarForge": "art/themes/theme-forge.webp",
       "cryoLab": "art/themes/theme-cryo.webp",
       "synthwave": "art/themes/theme-synthwave.webp"
+    },
+    "ranks": {
+      "1": "art/ranks/rank-1.webp",
+      "2": "art/ranks/rank-2.webp",
+      "3": "art/ranks/rank-3.webp",
+      "4": "art/ranks/rank-4.webp",
+      "5": "art/ranks/rank-5.webp",
+      "6": "art/ranks/rank-6.webp",
+      "7": "art/ranks/rank-7.webp",
+      "8": "art/ranks/rank-8.webp",
+      "9": "art/ranks/rank-9.webp",
+      "10": "art/ranks/rank-10.webp"
     }
   },
   "playHub": {

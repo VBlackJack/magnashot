@@ -59,10 +59,36 @@ function ensureStrip(host) {
 const titleName = (view) => t(`rank.titles.${view.titleIndex}`);
 const toWidth = (progress) => `${Math.round(progress * PERCENT)}%`;
 
+/**
+ * Lays the illustrated medallion over the drawn one once its image has loaded. A missing or
+ * blocked image leaves the drawn medallion; styles keep it too in high contrast.
+ * @param {HTMLElement} badge - Rank badge.
+ * @param {string|undefined} path - Picture of the title the badge shows.
+ */
+function showMedalArt(badge, path) {
+  if (typeof Image !== 'function' || !badge.dataset || !path || badge.dataset.artPath === path) {
+    return;
+  }
+  badge.dataset.artPath = path;
+  delete badge.dataset.hasArt;
+  const image = new Image();
+  image.addEventListener('load', () => {
+    if (badge.dataset.artPath !== path) {
+      return;
+    }
+    badge.style.setProperty('--medal-art', `url("${new URL(path, document.baseURI).href}")`);
+    badge.dataset.hasArt = 'true';
+  });
+  // Forgotten, so the next fill tries again.
+  image.addEventListener('error', () => delete badge.dataset.artPath);
+  image.src = path;
+}
+
 /** Writes rank number, title and bar; the bar is left to the caller when it is animated. */
-function fillIdentity(host, view) {
+function fillIdentity(host, view, art) {
   const parts = ensureStrip(host);
   parts.badge.className = `rank-badge rank-badge--${view.titleIndex}`;
+  showMedalArt(parts.badge, art?.ranks?.[view.titleIndex]);
   setTextIfChanged(parts.badge, formatNumber(view.rank));
   setTextIfChanged(parts.rankText, t('rank.badge', { rank: formatNumber(view.rank) }));
   setTextIfChanged(parts.title, titleName(view));
@@ -148,7 +174,7 @@ export const uiRankMethods = {
     const { rank, fromXp } = report;
     const from = describeRank(fromXp, this.gameConfig.playerRank);
     const rankedUp = rank.rank > from.rank;
-    const parts = fillIdentity(host, rank);
+    const parts = fillIdentity(host, rank, this.gameConfig.art);
     const gain = t('rank.gain', { xp: formatNumber(Math.max(0, rank.xp - fromXp)) });
     setTextIfChanged(parts.gain, gain);
     const note = formatRankNote(rank, rankedUp);
@@ -188,7 +214,7 @@ export const uiRankMethods = {
     if (!view) {
       return;
     }
-    fillIdentity(host, view).fill.style.width = toWidth(view.progress);
+    fillIdentity(host, view, this.gameConfig?.art).fill.style.width = toWidth(view.progress);
   },
 
   /**
@@ -203,7 +229,7 @@ export const uiRankMethods = {
     if (!view) {
       return;
     }
-    fillIdentity(host, view).fill.style.width = toWidth(view.progress);
+    fillIdentity(host, view, this.gameConfig?.art).fill.style.width = toWidth(view.progress);
     setTextIfChanged(
       next,
       view.isMax
