@@ -191,7 +191,7 @@ export const uiRankMethods = {
   /** Rank of the slide-in menu's stats card. */
   renderDrawerRank() {
     const host = this.elements.drawerRank;
-    const view = host ? this.storageManager.getPlayerRank?.() : null;
+    const view = host ? this.engine.getLivePlayerRank?.() : null;
     if (!view) {
       return;
     }
@@ -205,7 +205,7 @@ export const uiRankMethods = {
   renderStatsProfile(general) {
     const { statsProfile: section, statsProfileRank: host, statsProfileNext: next, statsProfileTiles: tiles } =
       this.elements;
-    const view = host ? this.storageManager.getPlayerRank?.() : null;
+    const view = host ? this.engine.getLivePlayerRank?.() : null;
     section?.classList.toggle(HIDDEN_CLASS, !view);
     if (!view) {
       return;

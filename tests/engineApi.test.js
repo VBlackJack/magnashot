@@ -189,6 +189,7 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'captureRankBaseline',
   'restoreRunStartXp',
   'excludeXpFromRun',
+  'getLivePlayerRank',
   'detectWeeklyFlux',
   'flushPlayerStats',
   'recordAbandonedRun',

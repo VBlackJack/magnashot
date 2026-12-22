@@ -49,25 +49,28 @@ function syncRankState(storage, key, cfg, inputs) {
   return state;
 }
 
-function readRank(storage) {
+function readRank(storage, { shots = 0, playMs = 0 } = {}) {
   const cfg = storage.playerRankConfig;
   const key = storage.storageConfig?.keys?.playerRank;
   if (!cfg || !key) {
     return null;
   }
-  const inputs = readRankInputs(storage);
-  const state = syncRankState(storage, key, cfg, inputs);
+  const stored = readRankInputs(storage);
+  const state = syncRankState(storage, key, cfg, stored);
+  const inputs = { ...stored, shots: stored.shots + shots, playMs: stored.playMs + playMs };
   return { cfg, key, inputs, state, view: describeRank(computeXp({ ...inputs, base: state.base }, cfg), cfg) };
 }
 
 /** Player rank storage methods installed on StorageManager.prototype. */
 export const storageRankMethods = {
   /**
+   * Reading a rank never writes statistics: what the run has not stored yet is passed in.
+   * @param {{shots?: number, playMs?: number}} [buffered] - Shots and play time still in memory.
    * @returns {(ReturnType<typeof describeRank> & {stars: number, achievements: number,
    *   achievementTotal: number, shots: number, playMs: number})|null} The rank of the profile.
    */
-  getPlayerRank() {
-    const read = readRank(this);
+  getPlayerRank(buffered) {
+    const read = readRank(this, buffered);
     if (!read) {
       return null;
     }

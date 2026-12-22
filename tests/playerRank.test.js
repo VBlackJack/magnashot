@@ -35,6 +35,7 @@ import { createVersusStorageView } from '../src/core/StorageView.js';
 import { exportProgress, importProgress, parseProgress, recoverProgressImport } from '../src/core/ProgressBackup.js';
 import { GameEngine } from '../src/game/GameEngine.js';
 import { uiRankMethods } from '../src/ui/UIRank.js';
+import { UIManager } from '../src/ui/UIManager.js';
 import { GAME_OVER_REASONS, GAME_STATES } from '../src/core/Constants.js';
 import { applyWorldGeometry } from '../src/core/WorldGeometry.js';
 
@@ -348,6 +349,45 @@ test('forced colours tell the rank bar from its fill', () => {
   const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
   assert.match(forced, /\.rank-bar,[^{}]*\{\s*border: 1px solid ButtonText;/);
   assert.match(forced, /\.rank-bar-fill,[^{}]*\{\s*background: Highlight;/);
+});
+
+test('showing a rank writes no statistics, and still counts what is buffered', () => {
+  withStorage((storage, local) => {
+    const statsKey = prefix + keys.playerStats;
+    const engine = createEngine(storage);
+    engine.startCampaignLevel(1);
+    engine.countPlayTimeForStats(CFG.msPerShot);
+    let shown = 0;
+    const ui = {
+      elements: { drawerRank: {}, statsProfileRank: {} },
+      engine: {
+        state: GAME_STATES.PLAYING,
+        isVictoryCelebrating: () => false,
+        flushPlayerStats: () => engine.flushPlayerStats(),
+        getLivePlayerRank: () => {
+          shown += 1;
+          return null;
+        }
+      },
+      isDrawerLayout: () => true,
+      isAnyModalOpen: () => false,
+      refreshModeLocks: () => {},
+      getModeAccess: () => ({}),
+      syncDrawerState: () => {},
+      renderDrawerRank: uiRankMethods.renderDrawerRank
+    };
+    UIManager.prototype.openDrawer.call(ui);
+    uiRankMethods.renderStatsProfile.call(ui, []);
+    assert.equal(shown, 2, 'the menu and the statistics both show the live rank');
+    assert.equal(local.getItem(statsKey), null, 'play time alone creates no statistics');
+
+    engine.countShotForStats();
+    engine.captureRankBaseline();
+    assert.equal(engine.getLivePlayerRank().xp, 1);
+    assert.equal(engine.runStartXp, 1);
+    assert.equal(storage.getPlayerRank().xp, 0);
+    assert.equal(local.getItem(statsKey), null);
+  });
 });
 
 test('a duel board sees no rank and writes nothing', () => {

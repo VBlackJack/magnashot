@@ -89,8 +89,12 @@ export const engineProgressMethods = {
     if (this.isVersusRole) {
       return;
     }
-    this.flushPlayerStats();
-    this.runStartXp = this.storageManager.getPlayerRank?.()?.xp ?? null;
+    this.runStartXp = this.getLivePlayerRank()?.xp ?? null;
+  },
+
+  /** The rank as shown: stored statistics plus what is still buffered, without writing them. */
+  getLivePlayerRank() {
+    return this.storageManager.getPlayerRank?.({ shots: this.pendingShots, playMs: this.pendingPlayMs }) ?? null;
   },
 
   /**
