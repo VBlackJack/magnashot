@@ -46,6 +46,9 @@ after(async () => {
 });
 
 async function openHub(page) {
+  // The buttons are painted before the game is up, and a tap made then is lost. This attribute
+  // is written once the listeners are bound.
+  await page.locator('#btn-contrast[aria-pressed]').waitFor({ state: 'attached', timeout: WAIT_MS });
   await page.locator('#btn-quick-play, #btn-menu').filter({ visible: true }).first().click();
   if (!(await page.locator('#modal-play').isVisible())) {
     await page.locator('#btn-play').click();
@@ -143,7 +146,7 @@ test('the service worker serves the emblems offline', async () => {
     await page.goto(server.origin, { waitUntil: 'networkidle' });
     await waitForArtCache(page);
     await context.setOffline(true);
-    await page.reload({ waitUntil: 'load' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await openHub(page);
     await readTab(page, 'arcade');
     await page.locator('#btn-endless .has-emblem').waitFor({ timeout: WAIT_MS });
