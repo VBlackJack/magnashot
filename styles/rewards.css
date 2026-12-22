@@ -20,6 +20,21 @@
  */
 
 /* Chapter chests: the star meter is the track, each chest sits at its threshold. */
+.levels-chapter-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+/* The bulk claim shares the line of the star count, so the level grid keeps its height. */
+.levels-chapter-summary .chest-track {
+  grid-area: 2 / 1 / auto / -1;
+}
+
+.levels-chapter-summary .chest-claim-all {
+  grid-area: 1 / 2;
+}
 .chest-track {
   position: relative;
   display: flex;
@@ -96,7 +111,6 @@
 }
 
 .chest-claim-all {
-  align-self: center;
   min-height: var(--touch-target);
 }
 
@@ -185,6 +199,20 @@
   }
 }
 
+/* Short portrait phones: a one-line map title leaves the height to the level grid. */
+@media (orientation: portrait) and (max-height: 700px) {
+  #modal-levels-title {
+    font-size: 1.15rem;
+  }
+}
+
+/* Short landscape: the chest line gives back a few pixels so the victory dialog needs no scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .victory-chest-line {
+    margin-block: -2px;
+  }
+}
+
 @media (forced-colors: active) {
   .chest,
   .chest-badge,
@@ -223,6 +251,11 @@
     min-width: 0;
     padding: 4px 8px;
     line-height: 1.2;
+  }
+
+  /* The longer label, which names a mode, takes the wider share. */
+  .play-hub-head-actions #btn-play-next-unmastered {
+    flex-grow: 1.6;
   }
 
   .play-hub-head-actions .play-hub-smart-btn.hidden {
