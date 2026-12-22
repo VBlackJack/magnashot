@@ -273,6 +273,8 @@ export function captureRunSnapshot(engine, version) {
   return {
     version,
     mode: engine.mode,
+    // Optional: the height a started run is frozen on (see BoardHeight.js).
+    ...(engine.isBoardFrozen ? { boardHeight: engine.gameConfig.canvas.logicalHeight } : {}),
     dailySeedKey: engine.dailySeedKey,
     rngState: engine.seededRng ? engine.seededRng.state : null,
     upcomingColorIds: [...engine.upcomingColorIds],

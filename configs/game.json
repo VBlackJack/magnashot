@@ -3071,7 +3071,8 @@
       "backgroundTop": "#140905",
       "backgroundBottom": "#240f08",
       "horizonGlowColor": "rgba(249, 115, 22, 0.22)",
-      "gridColor": "rgba(251, 146, 60, 0.08)",
+      "gridLineColor": "rgba(251, 146, 60, 0.08)",
+      "gridNodeColor": "rgba(251, 146, 60, 0.22)",
       "wallColor": "#fb923c"
     },
     "cryoLab": {
@@ -3079,7 +3080,8 @@
       "backgroundTop": "#05131c",
       "backgroundBottom": "#092130",
       "horizonGlowColor": "rgba(56, 189, 248, 0.24)",
-      "gridColor": "rgba(125, 211, 252, 0.09)",
+      "gridLineColor": "rgba(125, 211, 252, 0.09)",
+      "gridNodeColor": "rgba(125, 211, 252, 0.24)",
       "wallColor": "#38bdf8"
     },
     "synthwave": {
@@ -3087,7 +3089,8 @@
       "backgroundTop": "#12061f",
       "backgroundBottom": "#220a38",
       "horizonGlowColor": "rgba(236, 72, 153, 0.24)",
-      "gridColor": "rgba(192, 132, 252, 0.1)",
+      "gridLineColor": "rgba(192, 132, 252, 0.1)",
+      "gridNodeColor": "rgba(192, 132, 252, 0.26)",
       "wallColor": "#e879f9"
     }
   },

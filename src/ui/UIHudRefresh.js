@@ -18,6 +18,7 @@ import { GAME_MODES, GAME_STATES, INPUT_MODES, LAUNCHER_POSTURES, OBJECTIVE_TYPE
 import { t, formatNumber } from '../core/I18n.js';
 import { SeededRandom } from '../core/SeededRandom.js';
 import { resolveHintText } from '../game/Discovery.js';
+import { isHintOnHold } from '../game/EngineDiscovery.js';
 import { MAGNETAR_PHASES } from '../game/MagnetarRules.js';
 import { getMergeEventTextKey } from '../game/modes/MergeEvents.js';
 import { MERGE_CONTRACT_OUTCOMES, getMergeContractPluralKey } from '../game/modes/MergeContracts.js';
@@ -35,6 +36,7 @@ import {
   describeModeLock,
   setPowerupsDrawerOpen,
   syncAdaptiveCanvasHeight,
+  syncSwapCue,
   setModeLabel,
   formatUnlockedModesText,
   formatUnlockedModeNames,
@@ -578,7 +580,7 @@ function refreshTutorialAndSpecialBanners(ui, engine) {
   // Both banners are polite live regions: rewriting identical text on every
   // engine event would make screen readers repeat them.
   if (ui.elements.tutorialBanner) {
-    const hintText = engine.activeDiscoveryId
+    const hintText = engine.activeDiscoveryId && !isHintOnHold(engine)
       ? resolveHintText(engine.activeDiscoveryId, ui.gameConfig.onboarding, ui.ballsConfig, t, ui.inputMode)
       : '';
     if (hintText && engine.state === GAME_STATES.PLAYING) {
@@ -633,6 +635,7 @@ function syncLauncherPostureAndDrawer(ui, engine, offersSpecialBalls, hidesOverc
     ui.lastAdaptiveInputMode = ui.inputMode;
     syncAdaptiveCanvasHeight(ui);
   }
+  syncSwapCue(ui);
 }
 
 function refreshSpecialPanelsVisibility(ui, engine) {

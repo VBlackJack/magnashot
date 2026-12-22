@@ -30,6 +30,13 @@ import { ParticleSystem } from '../entities/ParticleSystem.js';
 import { PhysicsWorld } from '../physics/PhysicsWorld.js';
 import { SpecialBallController } from './SpecialBallController.js';
 import { captureRunSnapshot, isValidRunSnapshot, applyRunSnapshot, isRunSnapshotable } from './RunSnapshot.js';
+import {
+  applyBoardHeight,
+  freezeBoardHeight,
+  freezeRestoredBoard,
+  readSavedBoardHeight,
+  releaseBoardHeight
+} from './BoardHeight.js';
 import { LevelCatalog } from './LevelCatalog.js';
 import { DISCOVERY_INTERACTIONS } from './Discovery.js';
 import { getRegisteredModeBehavior, resolveModesConfig } from './modes/index.js';
@@ -42,7 +49,7 @@ import { installMethods } from '../core/installMethods.js';
 import { engineModeMethods, FLUX_PERK_IDS } from './EngineModes.js';
 import { engineBoardMethods } from './EngineBoard.js';
 import { engineLauncherMethods } from './EngineLauncher.js';
-import { engineDiscoveryMethods } from './EngineDiscovery.js';
+import { closeLevelIntroForShot, engineDiscoveryMethods } from './EngineDiscovery.js';
 import { engineControlsMethods } from './EngineControls.js';
 import { engineVersusMethods } from './EngineVersus.js';
 import { engineMagnetarMethods } from './EngineMagnetar.js';
@@ -214,6 +221,11 @@ function initEngineDependencies(engine, options) {
   engine.versus = null;
   /** Magnetar boss state (Boss Rush, Flux boss stages); null elsewhere (see EngineMagnetar.js). */
   engine.magnetar = null;
+  /** Authored board height: the lower bound of a saved one (see BoardHeight.js). */
+  engine.baseBoardHeight = gameConfig.canvas.logicalHeight;
+  engine.isBoardFrozen = false;
+  /** Set by the UI: fits the board height to the viewport when that is allowed. */
+  engine.boardGeometrySync = null;
   engine.physicsWorld = new PhysicsWorld(physicsConfig, gameConfig, ballsConfig, engine.modesConfig);
   // Daily runs draw avalanche drift from the seeded stream so scores stay reproducible
   engine.physicsWorld.setRandomSource(() => engine.random());
@@ -294,6 +306,7 @@ function resetRoundTransientFields(engine) {
   engine.hintReplayQueue = [];
   engine.isReplayingHints = false;
   engine.levelIntro = null;
+  engine.isHintHeldForShot = false;
   engine.levelTutorialKey = null;
   engine.isAimCancelled = false;
   engine.isAimLocked = false;
@@ -503,7 +516,7 @@ function launchPreparedProjectile(engine) {
   const ballCfg = engine.physicsConfig.ball;
   const launcherSpec = engine.getLauncherSpec();
   const projectile = engine.currentBall;
-  engine.levelIntro = null;
+  closeLevelIntroForShot(engine);
   engine.isHintShownThisTurn = false;
   engine.recordDiscoveryInteraction(DISCOVERY_INTERACTIONS.SHOT);
   if (projectile.specialType) {
@@ -539,6 +552,7 @@ function finalizeFiredProjectile(engine) {
     engine.storageManager.recordPuzzleAttempt?.(engine.currentPuzzleStage);
   }
   engine.hasFiredInRound = true;
+  freezeBoardHeight(engine);
   engine.physicsWorld.allowTensionBreak = true;
   engine.audioManager.playEffect('shoot');
   engine.updateAimFromAngle(engine.aimAngle);
@@ -1130,7 +1144,9 @@ export class GameEngine {
     }
     let isRestored = false;
     this.isRestoringRun = true;
+    const savedHeight = readSavedBoardHeight(this, snapshot);
     try {
+      applyBoardHeight(this, savedHeight);
       isRestored = applyRunSnapshot(this, snapshot);
     } catch (err) {
       console.error('Saved run could not be restored:', err);
@@ -1141,6 +1157,7 @@ export class GameEngine {
       this.storageManager.clearRunSnapshot();
       return false;
     }
+    freezeRestoredBoard(this, savedHeight);
     this.levelIntro = null;
     this.isActiveHintLearned = Boolean(
       this.activeDiscoveryId && this.storageManager.getDiscoveries()[this.activeDiscoveryId]
@@ -1160,6 +1177,7 @@ export class GameEngine {
   resetRunState(mode, { markModeSeen = true } = {}) {
     this.persistRunHighScore();
     this.recordAbandonedRun();
+    releaseBoardHeight(this);
     this.captureRankBaseline();
     if (markModeSeen) {
       this.storageManager.ensureModeUnlocked?.(mode);
