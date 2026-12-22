@@ -826,7 +826,7 @@
         <button id="tab-stats-overview" type="button" class="modal-tab active" role="tab" aria-selected="true" aria-controls="stats-overview-pane" tabindex="0" data-i18n="modals.stats.tabs.overview"></button>
         <button id="tab-stats-daily" type="button" class="modal-tab" role="tab" aria-selected="false" aria-controls="stats-daily-pane" tabindex="-1" data-i18n="modals.stats.tabs.daily"></button>
       </div>
-      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview" tabindex="0">
+      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview" tabindex="0" data-pad-scroll>
         <section id="stats-profile" class="stats-profile hidden" data-i18n-aria-label="rank.profile.label">
           <div id="stats-profile-rank" class="rank-strip rank-strip-plain rank-strip-large"></div>
           <p id="stats-profile-next" class="modal-subtext"></p>
@@ -851,7 +851,7 @@
         </section>
         <p class="modal-subtext" data-i18n="modals.stats.overview.privacy"></p>
       </div>
-      <div id="stats-daily-pane" class="stats-pane hidden" role="tabpanel" aria-labelledby="tab-stats-daily">
+      <div id="stats-daily-pane" class="stats-pane hidden" role="tabpanel" aria-labelledby="tab-stats-daily" tabindex="0" data-pad-scroll>
         <p id="stats-daily-summary" class="modal-subtext hidden"></p>
         <p id="stats-daily-empty" class="modal-subtext hidden" data-i18n="modals.stats.daily.empty"></p>
         <div id="stats-daily-wrap" class="stats-table-wrap">

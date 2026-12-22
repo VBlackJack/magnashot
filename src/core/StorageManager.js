@@ -192,15 +192,17 @@ export class StorageManager {
     return Number.isFinite(value) && value >= 0 ? value : 0;
   }
 
+  /** @returns {boolean} False when the browser storage refused the write (kept in memory only). */
   safeSetItem(shortKey, value) {
     const fullKey = this.buildKey(shortKey);
     const strValue = String(value);
     this.memoryFallback.set(fullKey, strValue);
     if (typeof localStorage === 'undefined') {
-      return;
+      return true;
     }
     try {
       localStorage.setItem(fullKey, strValue);
+      return true;
     } catch (error) {
       if (
         error?.name === 'QuotaExceededError'
@@ -212,6 +214,7 @@ export class StorageManager {
         this.quotaExceeded = true;
       }
       // Keep the write in memoryFallback when browser storage rejects it
+      return false;
     }
   }
 

@@ -284,6 +284,8 @@ export function captureRunSnapshot(engine, version) {
     fluxPerkOffer: engine.fluxPerkOffer ? [...engine.fluxPerkOffer] : null,
     // The record the run started against, so a reloaded run does not compare with itself.
     runBestBaseline: engine.getRunBestBaseline?.() ?? null,
+    // Optional: the XP the run started with, so its result screen counts what was earned before a reload.
+    runStartXp: engine.runStartXp ?? null,
     // Optional fields: runs saved before weekly Flux and shot timelines hold neither.
     isWeeklyFluxRun: Boolean(engine.isWeeklyFluxRun),
     weeklyWeekKey: engine.weeklyWeekKey ?? null,
@@ -525,6 +527,7 @@ function restoreEngineSnapshotState(engine, world, snapshot, restored) {
     engine.cascadeOccupiedPlatforms = getOccupiedPlatformIndices(world);
   }
   engine.restoreRunBestBaseline(snapshot.runBestBaseline);
+  engine.restoreRunStartXp?.(snapshot.runStartXp);
   const savedQueue = snapshot.upcomingColorIds;
   const isValidQueue = Array.isArray(savedQueue) && savedQueue.every((color) => engine.activePalette.includes(color));
   engine.upcomingColorIds = isValidQueue ? [...savedQueue] : [];

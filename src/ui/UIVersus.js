@@ -1278,6 +1278,10 @@ export const uiVersusMethods = {
       pulses: playerStats.pulsesSent,
       rankReport: this.buildRankReport?.(xpBefore) ?? null
     };
+    const { rankReport } = v.result;
+    if (rankReport) {
+      this.engine.excludeXpFromRun?.(rankReport.rank.xp - rankReport.fromXp);
+    }
     this.fillVersusResult(v.result);
     this.elements.versusResultShareFallback?.classList.add(HIDDEN_CLASS);
     setTextIfChanged(this.elements.btnVersusShare, t('modals.gameOver.button.share'));

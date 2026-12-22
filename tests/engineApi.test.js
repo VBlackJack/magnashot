@@ -187,6 +187,8 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'countPlayTimeForStats',
   'countShotForStats',
   'captureRankBaseline',
+  'restoreRunStartXp',
+  'excludeXpFromRun',
   'detectWeeklyFlux',
   'flushPlayerStats',
   'recordAbandonedRun',

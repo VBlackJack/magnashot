@@ -34,6 +34,7 @@ import { StorageManager } from '../src/core/StorageManager.js';
 import { createVersusStorageView } from '../src/core/StorageView.js';
 import { exportProgress, importProgress, parseProgress, recoverProgressImport } from '../src/core/ProgressBackup.js';
 import { GameEngine } from '../src/game/GameEngine.js';
+import { uiRankMethods } from '../src/ui/UIRank.js';
 import { GAME_OVER_REASONS, GAME_STATES } from '../src/core/Constants.js';
 import { applyWorldGeometry } from '../src/core/WorldGeometry.js';
 
@@ -236,7 +237,7 @@ test('restarting in a loop earns only the shots really fired', () => {
   });
 });
 
-test('reloading in the middle of a run is safe: nothing is paid and XP does not move', () => {
+test('a run resumed after a reload still counts from its start', () => {
   withStorage((storage) => {
     const engine = createEngine(storage);
     engine.startCampaignLevel(2);
@@ -247,12 +248,106 @@ test('reloading in the middle of a run is safe: nothing is paid and XP does not 
     engine.flushPlayerStats();
     const coins = storage.getCoins();
     const { xp } = storage.getPlayerRank();
+    assert.equal(engine.runStartXp, 0);
     const reloaded = createEngine(storage);
     assert.equal(reloaded.restoreSavedRun(), true);
     assert.equal(storage.getPlayerRank().xp, xp);
-    assert.equal(reloaded.runStartXp, xp);
+    assert.equal(reloaded.runStartXp, 0, 'the XP earned before the reload is still part of the run');
+    assert.ok(xp > 0);
     assert.equal(storage.getCoins(), coins);
   });
+});
+
+test('a saved run start that the profile never reached is ignored', () => {
+  withStorage((storage) => {
+    const engine = createEngine(storage);
+    engine.startCampaignLevel(1);
+    for (const saved of [undefined, null, -1, 1.5, '3', 10_000]) {
+      engine.runStartXp = 40;
+      engine.restoreRunStartXp(saved);
+      assert.equal(engine.runStartXp, 40, String(saved));
+    }
+    engine.restoreRunStartXp(12);
+    assert.equal(engine.runStartXp, 12);
+  });
+});
+
+test('XP earned in a duel moves the start of the held run, and survives a reload', () => {
+  withStorage((storage) => {
+    const engine = createEngine(storage);
+    engine.startCampaignLevel(2);
+    engine.shoot();
+    engine.physicsWorld.projectile = null;
+    storage.recordVersusResult(storage.getVersusTiers()[0], true);
+    engine.excludeXpFromRun(CFG.duelWinXp);
+    assert.equal(engine.runStartXp, CFG.duelWinXp);
+    const reloaded = createEngine(storage);
+    assert.equal(reloaded.restoreSavedRun(), true);
+    assert.equal(reloaded.runStartXp, CFG.duelWinXp);
+  });
+});
+
+test('coins are paid only for a rank mark the storage kept, so a full storage never pays twice', () => {
+  const levels = {};
+  for (let i = 1; i <= 150; i++) {
+    levels[i] = { stars: 3, bestScore: 100 };
+  }
+  const save = { levelStats: JSON.stringify(levels), coins: '5' };
+  withStorage((storage, local) => {
+    const set = local.setItem.bind(local);
+    // A full storage: any write making the rank mark longer is refused, the others still fit.
+    local.setItem = (name, value) => {
+      if (name === RANK_KEY && local.data.has(name) && String(value).length > local.data.get(name).length) {
+        throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+      }
+      set(name, value);
+    };
+    for (let boot = 0; boot < 3; boot++) {
+      const session = new StorageManager();
+      session.init();
+      const claim = session.claimPlayerRank();
+      assert.ok(claim.rank >= 10, 'the mark would need one more digit');
+      assert.equal(claim.coins, 0);
+      assert.equal(session.getCoins(), 5);
+    }
+    local.setItem = set;
+    const session = new StorageManager();
+    session.init();
+    assert.ok(session.claimPlayerRank().coins > 0, 'the lump is paid once there is room');
+  }, save);
+});
+
+test('the browser is asked to keep the profile only when the game runs installed, once', async () => {
+  const navigatorBefore = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const matchMediaBefore = globalThis.matchMedia;
+  let installed = false;
+  let requests = 0;
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { storage: { persist: async () => { requests += 1; } } },
+    configurable: true
+  });
+  globalThis.matchMedia = () => ({ matches: installed });
+  try {
+    withStorage((storage) => {
+      const ui = { storageManager: storage };
+      uiRankMethods.requestPersistentStorage.call(ui);
+      assert.equal(requests, 0, 'nothing is asked in a browser tab');
+      installed = true;
+      uiRankMethods.requestPersistentStorage.call(ui);
+      uiRankMethods.requestPersistentStorage.call(ui);
+      assert.equal(requests, 1);
+    });
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', navigatorBefore);
+    globalThis.matchMedia = matchMediaBefore;
+  }
+});
+
+test('forced colours tell the rank bar from its fill', () => {
+  const css = fs.readFileSync(new URL('../styles/responsive.css', import.meta.url), 'utf8');
+  const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+  assert.match(forced, /\.rank-bar,[^{}]*\{\s*border: 1px solid ButtonText;/);
+  assert.match(forced, /\.rank-bar-fill,[^{}]*\{\s*background: Highlight;/);
 });
 
 test('a duel board sees no rank and writes nothing', () => {
@@ -297,13 +392,15 @@ test('a fresh profile reaches rank 2 within two campaign levels', () => {
   });
 });
 
+const backupText = (fields) => JSON.stringify({ format: 'magnashot-progress', version: 1, fields });
+
 const exportText = (entries) => withStorage((storage, local) => {
   storage.getPlayerRank();
   return exportProgress(local, gameConfig.storage);
 }, entries);
 
 test('a backup carries the rank object, and importing it restores it', () => {
-  const text = exportText({ ...veteranSave(), playerRank: '{"v":1,"base":77,"paid":4}' });
+  const text = exportText({ ...veteranSave(), coins: '30', playerRank: '{"v":1,"base":77,"paid":4}' });
   assert.equal(JSON.parse(parseProgress(text, gameConfig.storage).fields.playerRank).paid, 4);
   withStorage((storage, local) => {
     importProgress(local, gameConfig.storage, parseProgress(text, gameConfig.storage));
@@ -312,8 +409,7 @@ test('a backup carries the rank object, and importing it restores it', () => {
 });
 
 test('importing a backup without the rank object clears it so it is seeded from the imported progress', () => {
-  const fields = { levelStats: veteranSave().levelStats };
-  const text = JSON.stringify({ format: 'magnashot-progress', version: 1, fields });
+  const text = backupText({ levelStats: veteranSave().levelStats, coins: '5' });
   withStorage((storage, local) => {
     importProgress(local, gameConfig.storage, parseProgress(text, gameConfig.storage));
     assert.equal(local.getItem(RANK_KEY), null);
@@ -323,21 +419,44 @@ test('importing a backup without the rank object clears it so it is seeded from 
   }, { playerRank: '{"v":1,"base":0,"paid":9}' });
 });
 
+test('a backup without both coins and campaign stars leaves the local rank alone', () => {
+  const rank = '{"v":1,"base":0,"paid":9}';
+  const partial = [
+    { coins: '5' },
+    { levelStats: veteranSave().levelStats },
+    { coins: '5', playerRank: '{"v":1,"base":0,"paid":1}' },
+    { unlockedLevel: '1' }
+  ];
+  for (const fields of partial) {
+    withStorage((storage, local) => {
+      importProgress(local, gameConfig.storage, parseProgress(backupText(fields), gameConfig.storage));
+      assert.equal(local.getItem(RANK_KEY), rank, Object.keys(fields).join());
+    }, { playerRank: rank });
+  }
+});
+
 test('an import interrupted after the rank object was cleared restores it', () => {
-  const fields = { coins: '5' };
-  const text = JSON.stringify({ format: 'magnashot-progress', version: 1, fields });
+  const text = backupText({ coins: '5', levelStats: '{}' });
+  const rank = '{"v":1,"base":0,"paid":9}';
   withStorage((storage, local) => {
+    const journal = prefix + gameConfig.storage.progressBackup.journalKey;
     const remove = local.removeItem;
-    // The write that commits the import (removing its journal) never happens.
+    let interrupted = null;
+    // The page closes when the import is about to commit (removing its journal).
     local.removeItem = (name) => {
-      if (name === prefix + gameConfig.storage.progressBackup.journalKey) {
+      if (name === journal) {
+        interrupted ??= new Map(local.data);
         throw new Error('closed');
       }
       remove.call(local, name);
     };
     assert.throws(() => importProgress(local, gameConfig.storage, parseProgress(text, gameConfig.storage)));
-    local.removeItem = remove;
-    recoverProgressImport(local, gameConfig.storage);
-    assert.equal(local.getItem(RANK_KEY), '{"v":1,"base":0,"paid":9}');
-  }, { playerRank: '{"v":1,"base":0,"paid":9}' });
+    assert.equal(interrupted.get(RANK_KEY) ?? null, null, 'the rank had been cleared when the import stopped');
+    const reopened = createFakeStorage();
+    for (const [name, value] of interrupted) {
+      reopened.setItem(name, value);
+    }
+    recoverProgressImport(reopened, gameConfig.storage);
+    assert.equal(reopened.getItem(RANK_KEY), rank);
+  }, { playerRank: rank });
 });

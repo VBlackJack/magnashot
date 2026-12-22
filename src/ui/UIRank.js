@@ -18,7 +18,7 @@ import { describeRank } from '../core/PlayerRank.js';
 import { GAME_STATES } from '../core/Constants.js';
 import { t, formatNumber } from '../core/I18n.js';
 import { splitPlayTime } from '../core/PlayerStats.js';
-import { scheduleNextFrame, setTextIfChanged } from './UIHelpers.js';
+import { scheduleNextFrame, setTextIfChanged, STANDALONE_DISPLAY_QUERY } from './UIHelpers.js';
 
 const PERCENT = 100;
 const HIDDEN_CLASS = 'hidden';
@@ -121,10 +121,16 @@ export const uiRankMethods = {
     }
   },
 
-  /** Progress lives only in local storage, which a browser may evict: ask once to keep it. */
+  /**
+   * Progress lives only in local storage, which a browser may evict: ask once to keep it.
+   * Only when the game runs installed: in a browser tab some browsers (Firefox) open a
+   * permission prompt over the result screen, so nothing is asked there.
+   */
   requestPersistentStorage() {
     const storage = globalThis.navigator?.storage;
-    if (!storage?.persist || !this.storageManager.claimStoragePersistRequest?.()) {
+    const isInstalled = globalThis.matchMedia?.(STANDALONE_DISPLAY_QUERY).matches === true
+      || globalThis.navigator?.standalone === true;
+    if (!isInstalled || !storage?.persist || !this.storageManager.claimStoragePersistRequest?.()) {
       return;
     }
     // A refusal or a failure changes nothing for the player, so errors are ignored on purpose.
@@ -147,7 +153,8 @@ export const uiRankMethods = {
     }
     const { rank, fromXp } = report;
     const from = describeRank(fromXp, this.gameConfig.playerRank);
-    const rankedUp = rank.rank > from.rank;
+    // A rank already paid was announced then (same run after Continue, or a duel meanwhile).
+    const rankedUp = rank.rank > from.rank && rank.ranks > 0;
     const parts = fillIdentity(host, rank);
     const gain = t('rank.gain', { xp: formatNumber(Math.max(0, rank.xp - fromXp)) });
     setTextIfChanged(parts.gain, gain);

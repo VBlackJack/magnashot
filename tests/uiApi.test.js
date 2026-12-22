@@ -381,7 +381,10 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'renderStatsProfile',
   'requestPersistentStorage',
   'showRunRank',
-  'syncRunRank'
+  'syncRunRank',
+  'readScrollPane',
+  'enterStatsPane',
+  'resetStatsScroll'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {

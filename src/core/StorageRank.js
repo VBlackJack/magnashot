@@ -92,12 +92,18 @@ export const storageRankMethods = {
       return null;
     }
     const { state, ranks, coins } = claimRankReward(read.state, read.view.rank, read.cfg);
+    let paidCoins = 0;
     if (coins > 0) {
-      // The mark is written first: an interrupted payment is lost rather than repeated.
-      this.safeSetItem(read.key, JSON.stringify(state));
-      this.addCoins(coins);
+      // The mark is written first, and coins follow only a mark that will survive a reload:
+      // a payment can be lost, never repeated. A refused mark is put back, to be paid later.
+      if (this.safeSetItem(read.key, JSON.stringify(state))) {
+        this.addCoins(coins);
+        paidCoins = coins;
+      } else {
+        this.safeSetItem(read.key, JSON.stringify(read.state));
+      }
     }
-    return { ...read.view, ranks, coins };
+    return { ...read.view, ranks, coins: paidCoins };
   },
 
   /** @returns {boolean} True the first time only: the moment to ask the browser to keep the profile. */

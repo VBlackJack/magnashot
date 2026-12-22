@@ -93,6 +93,29 @@ export const engineProgressMethods = {
     this.runStartXp = this.storageManager.getPlayerRank?.()?.xp ?? null;
   },
 
+  /**
+   * Puts back the XP a stored run started with. Ignored unless it is a count the profile has
+   * reached; the run then counts from now.
+   * @param {unknown} saved - Value from a run snapshot.
+   */
+  restoreRunStartXp(saved) {
+    if (Number.isSafeInteger(saved) && saved >= 0 && saved <= this.runStartXp) {
+      this.runStartXp = saved;
+    }
+  },
+
+  /**
+   * XP earned outside the held run (a duel) is not part of it: its start moves up by as much.
+   * @param {number} xp - XP gained elsewhere.
+   */
+  excludeXpFromRun(xp) {
+    if (this.runStartXp === null || !(xp > 0)) {
+      return;
+    }
+    this.runStartXp += xp;
+    this.saveRunSnapshot();
+  },
+
   countShotForStats() {
     if (this.isVersusRole) {
       return;
