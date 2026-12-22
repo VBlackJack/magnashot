@@ -2038,7 +2038,7 @@
         "emptyGeneric": "Aucun mode Arcade ne correspond à ce filtre."
       },
       "smartPick": {
-        "nextUnmastered": "Prochain à maîtriser : {{mode}}"
+        "nextUnmastered": "À maîtriser : {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2134,6 +2134,7 @@
         }
       },
       "arcade": {
+        "notPlayed": "Pas encore joué",
         "endlessDesc": "Vagues sans fin. Chaque raté rapproche l'amas.",
         "fluxDesc": "Formes générées, un bonus à choisir après chacune.",
         "fluxRecord": "Forme {{stage}} • Record : {{score}}"

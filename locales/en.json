@@ -2038,7 +2038,7 @@
         "emptyGeneric": "No arcade modes match this filter."
       },
       "smartPick": {
-        "nextUnmastered": "Next to master: {{mode}}"
+        "nextUnmastered": "To master: {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2134,6 +2134,7 @@
         }
       },
       "arcade": {
+        "notPlayed": "Not played yet",
         "endlessDesc": "Endless waves. Every miss brings the cluster closer.",
         "fluxDesc": "Generated shapes, one bonus to pick after each.",
         "fluxRecord": "Shape {{stage}} • Best: {{score}}"

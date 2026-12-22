@@ -13,6 +13,8 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Daily reminder** (`src/core/DailyReminder.js`, `src/core/StorageReminder.js`, `src/ui/UIDailyReminder.js`): a dot on the menu button and the Play buttons while today's Daily is not played, stronger and named for screen readers when a day off would end the streak. It starts after the first campaign clear; no system notification is used.
 
 ### Changed
+- **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0.
+- **Arcade header on phones** (`styles/rewards.css`, `src/ui/PlayHubView.js`, `locales/*.json`): the two buttons share one line and the filters scroll on one line with a fading edge, so the first cards show without scrolling.
 - **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
 - **Result dialogs on short screens** (`index.html`, `styles/modals.css`): victory and game over set their facts beside the buttons on landscape phones and tighten their spacing below 700 px of height.
 - **Progress backup** (`src/core/ProgressBackup.js`): the backup carries the rank object; importing a backup without it clears the stored one so it is computed again from the imported progress.

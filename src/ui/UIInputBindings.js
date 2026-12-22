@@ -34,7 +34,7 @@ import {
   togglePowerupsDrawer,
   WEEKLY_ACCESS_KEY
 } from './UIHelpers.js';
-import { CONTINUE_KINDS, PLAY_HUB_DISCLOSURES } from './PlayHubView.js';
+import { CONTINUE_KINDS, PLAY_HUB_DISCLOSURES, syncScrollHint } from './PlayHubView.js';
 import { STATS_TABS } from './UIStats.js';
 
 const HIDDEN_CLASS = 'hidden';
@@ -521,8 +521,22 @@ function bindPlayHubSpotlight(ui) {
   });
 }
 
+/** Keeps the edge fade of a sideways-scrolling row in step with its position and size. */
+function bindScrollHint(row) {
+  if (!row) {
+    return;
+  }
+  const sync = () => syncScrollHint(row);
+  row.addEventListener('scroll', sync, { passive: true });
+  // The row has no size until the hub and its tab are shown.
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(sync).observe(row);
+  }
+}
+
 function bindPlayHubToolbar(ui) {
   const filterBar = typeof document !== 'undefined' ? document.getElementById?.('play-hub-filters') : null;
+  bindScrollHint(filterBar);
   filterBar?.addEventListener('click', (e) => {
     const chip = e.target?.closest?.('[data-arcade-filter]');
     if (!chip) {

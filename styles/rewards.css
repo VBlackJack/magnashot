@@ -16,7 +16,7 @@
 
 /*
  * Reasons to come back: chapter chests on the campaign map, the skipped-level mark, the daily
- * reminder dot.
+ * reminder dot, and the compact Arcade header of the Play hub on phones.
  */
 
 /* Chapter chests: the star meter is the track, each chest sits at its threshold. */
@@ -195,5 +195,65 @@
 
   .chest--ready {
     border-color: Highlight;
+  }
+}
+
+/*
+ * Phones: the Arcade header holds on two rows, so the first cards show without scrolling. The
+ * tab already names the pane, so its heading stays for screen readers only.
+ */
+@media (max-width: 680px) {
+  #play-section-arcade-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .play-hub-arcade-head .play-hub-head-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .play-hub-head-actions .play-hub-smart-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 8px;
+    line-height: 1.2;
+  }
+
+  .play-hub-head-actions .play-hub-smart-btn.hidden {
+    display: none;
+  }
+
+  #play-hub-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 0;
+    /* Room for the focus ring, which the scroller would clip. */
+    padding: 5px 2px;
+    scrollbar-width: none;
+  }
+
+  #play-hub-filters .play-hub-filter-chip {
+    flex: 0 0 auto;
+    min-height: var(--touch-target);
+    white-space: nowrap;
+  }
+
+  /* A fading edge says that the row goes on in that direction. */
+  #play-hub-filters.has-more-right {
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  }
+
+  #play-hub-filters.has-more-left {
+    mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
+  }
+
+  #play-hub-filters.has-more-left.has-more-right {
+    mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
   }
 }

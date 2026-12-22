@@ -4594,4 +4594,54 @@ describe('reasons to come back (desktop)', () => {
       await context.close();
     }
   });
+
+  test('a mode never played invites to play instead of showing an empty record', async () => {
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ endlessHighScore: '8200' })
+    });
+    try {
+      await openPlayHub(page, desktop, '#tab-play-arcade');
+      const invitation = localeText('en', 'modals.play.arcade.notPlayed');
+      for (const id of ['classic', 'puzzle', 'blitz', 'boss-rush', 'cascade', 'hex-grid', 'merge', 'flux']) {
+        assert.equal(await textOf(page, `#arcade-best-${id}`), invitation, id);
+      }
+      assert.ok((await textOf(page, '#arcade-best-endless')).includes('8,200'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const [width, height] of [[390, 844], [360, 640]]) {
+    test(`at ${width}x${height} the first row of Arcade cards shows without scrolling`, async () => {
+      const phone = { ...VIEWPORTS.find((entry) => entry.name === 'phone portrait'), width, height };
+      const { context, page, errors } = await openGame(phone, {
+        initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(24)), unlockedLevel: '25' })
+      });
+      try {
+        await openPlayHub(page, phone, '#tab-play-arcade');
+        const layout = await page.evaluate(() => {
+          const card = document.querySelector('#modal-play .modal-card');
+          const boxes = (selector) => [...document.querySelectorAll(selector)]
+            .filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect());
+          return {
+            fold: card.getBoundingClientRect().bottom,
+            cards: boxes('#btn-endless, #btn-mode-classic').map((box) => box.bottom),
+            buttonTops: boxes('.play-hub-head-actions button').map((box) => Math.round(box.top)),
+            targets: boxes('.play-hub-head-actions button, #play-hub-filters button').map((box) => box.height),
+            filterTops: boxes('#play-hub-filters button').map((box) => Math.round(box.top)),
+            hint: document.querySelector('#play-hub-filters').classList.contains('has-more-right')
+          };
+        });
+        assert.ok(layout.cards.every((bottom) => bottom <= layout.fold), JSON.stringify(layout));
+        assert.equal(new Set(layout.buttonTops).size, 1, 'the two buttons share a line');
+        assert.equal(new Set(layout.filterTops).size, 1, 'the filters share a line');
+        assert.ok(layout.targets.every((size) => size >= 44), JSON.stringify(layout.targets));
+        assert.equal(layout.hint, true, 'the filter row shows that it scrolls');
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 });
