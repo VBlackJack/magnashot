@@ -1623,6 +1623,7 @@
         "level": "Lv. {{level}} / {{maxLevel}}",
         "maxed": "MAX",
         "buy": "Upgrade ({{cost}} ⬡)",
+        "buyCosmetic": "Buy ({{cost}} ⬡)",
         "maxedAria": "Maximum level reached"
       },
       "upgrades": {

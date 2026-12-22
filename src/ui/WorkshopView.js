@@ -494,7 +494,7 @@ function buildBallStyleCard(ui, styleId, spec, activeStyle, coins, slotIndex) {
     });
   } else {
     actionBtn.disabled = coins < cost;
-    actionBtn.textContent = t('modals.shop.card.buy', { cost: formatNumber(cost) });
+    actionBtn.textContent = t('modals.shop.card.buyCosmetic', { cost: formatNumber(cost) });
     actionBtn.addEventListener('click', () => {
       if (ui.storageManager.purchaseBallStyle(styleId, cost)) {
         ui.renderer?.setBallStyle?.(styleId);
