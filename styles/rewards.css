@@ -257,12 +257,18 @@
 
   #modal-levels #levels-detail {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-auto-rows: min-content;
     align-content: start;
     column-gap: 8px;
     row-gap: 2px;
     padding: 6px 8px;
+  }
+
+  /* A long level name stays on one line, so the record below it stays in view. */
+  #modal-levels #levels-detail-title {
+    font-size: 0.85rem;
+    line-height: 1.2;
   }
 
   #modal-levels #btn-play-level-modal {
