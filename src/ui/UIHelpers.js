@@ -1084,7 +1084,9 @@ export function syncAdaptiveCanvasHeight(ui, { isFullRebuild = false } = {}) {
     ui.baseLogicalHeight = canvasCfg.logicalHeight;
   }
   // A started run keeps its height: the canvas is scaled to fit instead (see BoardHeight.js).
-  const targetH = ui.engine?.isBoardFrozen && !isFullRebuild
+  // A run being restored keeps the height just put back, although its mode start unfroze it.
+  const isHeightHeld = ui.engine?.isBoardFrozen || ui.engine?.isRestoringRun;
+  const targetH = isHeightHeld && !isFullRebuild
     ? canvasCfg.logicalHeight
     : computeAdaptiveLogicalHeight(ui, stage.getBoundingClientRect());
   const isRendererStale = Boolean(ui.renderer) && ui.renderer.logicalHeight !== targetH;

@@ -28,6 +28,7 @@ import { StorageManager } from '../src/core/StorageManager.js';
 import { configRegistry } from '../src/core/ConfigRegistry.js';
 import { applyWorldGeometry } from '../src/core/WorldGeometry.js';
 import { syncAdaptiveCanvasHeight } from '../src/ui/UIHelpers.js';
+import { GAME_MODES } from '../src/core/Constants.js';
 
 const loadJson = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const NAMES = ['game', 'physics', 'balls', 'obstacles', 'levels', 'campaign', 'campaignTuning', 'flux'];
@@ -47,16 +48,18 @@ const createGame = (stage = TALL, storage = null) => {
   }
   const gameConfig = structuredClone(configs.gameConfig);
   applyWorldGeometry(gameConfig);
+  let ui = null;
   const engine = new GameEngine({
     ...configs,
     gameConfig,
     audioManager: { playEffect: () => {}, stopAll: () => {}, isMuted: () => true, setMuted: () => {} },
     storageManager,
-    onStateChange: () => {}
+    // As in the game, every state change refreshes the HUD, which fits the board again.
+    onStateChange: () => ui && syncAdaptiveCanvasHeight(ui)
   });
   const viewport = { ...stage };
   const renderer = { logicalWidth: gameConfig.canvas.logicalWidth, logicalHeight: gameConfig.canvas.logicalHeight };
-  const ui = {
+  ui = {
     gameConfig,
     engine,
     renderer,
@@ -162,4 +165,56 @@ test('a saved height outside the configured bounds is ignored', withPhoneWindow(
   const viewportHeight = second.canvas.logicalHeight;
   assert.equal(second.engine.restoreSavedRun(), true);
   assert.equal(second.canvas.logicalHeight, viewportHeight);
+}));
+
+/** How each saved mode is started. Versus boards are never stored. */
+const MODE_STARTS = Object.freeze({
+  [GAME_MODES.CAMPAIGN]: (engine) => engine.startCampaignLevel(2),
+  [GAME_MODES.ENDLESS]: (engine) => engine.startEndlessMode(),
+  [GAME_MODES.DAILY]: (engine) => engine.startDailyChallenge(),
+  [GAME_MODES.FLUX]: (engine) => engine.startFluxRun('height'),
+  [GAME_MODES.PUZZLE]: (engine) => engine.startPuzzleMode(1),
+  [GAME_MODES.BLITZ]: (engine) => engine.startBlitzMode(),
+  [GAME_MODES.BOSS_RUSH]: (engine) => engine.startBossRushMode(1),
+  [GAME_MODES.CASCADE]: (engine) => engine.startCascadeMode(),
+  [GAME_MODES.CLASSIC]: (engine) => engine.startClassicMode(1),
+  [GAME_MODES.HEX_GRID]: (engine) => engine.startHexGridMode(),
+  [GAME_MODES.ORBITAL]: (engine) => engine.startOrbitalMode(),
+  [GAME_MODES.PINBALL]: (engine) => engine.startPinballMode(),
+  [GAME_MODES.CONVOY]: (engine) => engine.startConvoyMode(),
+  [GAME_MODES.MERGE]: (engine) => engine.startMergeMode(),
+  [GAME_MODES.SLINGSHOT]: (engine) => engine.startSlingshotMode(1)
+});
+
+test('every saved mode has a restore case', () => {
+  const saved = Object.values(GAME_MODES).filter((mode) => mode !== GAME_MODES.VERSUS);
+  assert.deepEqual(Object.keys(MODE_STARTS).sort(), saved.sort());
+});
+
+for (const [mode, start] of Object.entries(MODE_STARTS)) {
+  test(`${mode}: a restored run keeps its saved height and line`, withPhoneWindow(() => {
+    const first = createGame(TALL);
+    start(first.engine);
+    shootAndSettle(first.engine);
+    first.engine.saveRunSnapshot({ force: true });
+    const snapshot = first.storageManager.loadRunSnapshot();
+    assert.equal(snapshot?.mode, mode, 'the run was stored');
+    const { logicalHeight, dangerLineY } = first.canvas;
+
+    const second = createGame(SHORT, first.storageManager);
+    assert.equal(second.engine.restoreSavedRun(), true);
+    assert.deepEqual(
+      [second.canvas.logicalHeight, second.canvas.dangerLineY, second.renderer.logicalHeight],
+      [logicalHeight, dangerLineY, logicalHeight]
+    );
+  }));
+}
+
+test('a Merge drop freezes the height', withPhoneWindow(() => {
+  const game = createGame(TALL);
+  game.engine.startMergeMode();
+  const tall = game.canvas.logicalHeight;
+  game.engine.shoot();
+  game.sync(SHORT);
+  assert.equal(game.canvas.logicalHeight, tall);
 }));
