@@ -45,8 +45,8 @@ const TOUCH_TARGET_PX = 44;
 const HUD_TOP_GAP_PX = 4;
 const TOLERANCE_PX = 1;
 const LONG_SCORE = 1234567;
-/** Half-width drags that take the badge strip from one end to the other with room to spare. */
-const SWIPES_TO_THE_END = 8;
+/** Bound on the half-width drags that take the badge strip to its end (about five are needed). */
+const MAX_SWIPES = 16;
 const DRAG_STEPS = 12;
 
 /** A player far enough to open every mode, with records so the best-run marker shows. */
@@ -207,6 +207,42 @@ async function touchDrag(cdp, { x, y }, distance) {
   await send('touchEnd', []);
 }
 
+/**
+ * Stops the running game from refreshing the HUD: any refresh would take back the badges and
+ * labels a test forces, and with them the overflow of the strip.
+ */
+const holdHud = (page) =>
+  page.evaluate(() => {
+    window.__heldRefresh = window.__engine.onStateChange;
+    window.__engine.onStateChange = () => {};
+  });
+
+const releaseHud = (page) =>
+  page.evaluate(() => {
+    window.__engine.onStateChange = window.__heldRefresh;
+  });
+
+/** Scroll offset and end of the badge strip, read once the offset holds still for two frames. */
+const settledStrip = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        const row = document.querySelector('.hud-badges-row');
+        let left = row.scrollLeft;
+        let still = 0;
+        const tick = () => {
+          still = row.scrollLeft === left ? still + 1 : 0;
+          left = row.scrollLeft;
+          if (still < 2) {
+            requestAnimationFrame(tick);
+          } else {
+            done({ left, end: row.scrollWidth - row.clientWidth });
+          }
+        };
+        requestAnimationFrame(tick);
+      })
+  );
+
 /** Shows every badge of the strip at once with a long text, whatever the mode. */
 async function forceAllBadges(page, text) {
   await page.evaluate((label) => {
@@ -246,6 +282,7 @@ for (const viewport of PHONES) {
           assertSameBoard(start, start, `${mode} start`);
           await driveBadges(page);
           assertSameBoard(start, await measure(page), `${mode} driven`);
+          await holdHud(page);
           await forceAllBadges(page, LOCALES[language].hud.stats.quotaWarning.aria);
           assertSameBoard(start, await measure(page), `${mode} all badges`);
           const stats = LOCALES[language].hud.stats;
@@ -261,6 +298,7 @@ for (const viewport of PHONES) {
             await settle(page);
             assertSameBoard(start, await measure(page), `${mode} label ${label}`);
           }
+          await releaseHud(page);
           await page.evaluate(() => {
             window.__engine.storageManager.hasQuotaExceeded = () => false;
           });
@@ -276,7 +314,10 @@ for (const viewport of PHONES) {
     const { context, page } = await openPhone(viewport, 'fr');
     try {
       await startMode(page, 'flux');
+      await holdHud(page);
       await forceAllBadges(page, LOCALES.fr.hud.stats.quotaWarning.badge);
+      // A game refresh in the middle of the drags must leave the forced strip alone.
+      await page.evaluate(() => window.__engine.notifyUI());
       // A finger lands on a badge: the gaps of the strip let taps through to the board.
       const finger = await page.evaluate(() => {
         const row = document.querySelector('.hud-badges-row').getBoundingClientRect();
@@ -285,10 +326,12 @@ for (const viewport of PHONES) {
         return { x: shown.left + Math.min(shown.width, row.width) / 2, y: shown.top + shown.height / 2, width: row.width };
       });
       const cdp = await context.newCDPSession(page);
-      for (let swipe = 0; swipe < SWIPES_TO_THE_END; swipe++) {
+      let strip = await settledStrip(page);
+      assert.ok(strip.end > 0, 'the badges do not overflow the strip');
+      for (let swipe = 0; swipe < MAX_SWIPES && strip.left < strip.end - TOLERANCE_PX; swipe++) {
         await touchDrag(cdp, finger, -finger.width / 2);
+        strip = await settledStrip(page);
       }
-      await settle(page);
       const reach = await page.evaluate(() => {
         const row = document.querySelector('.hud-badges-row');
         const last = [...row.querySelectorAll(':scope > .hud-badge:not(.hidden)')]
@@ -298,7 +341,7 @@ for (const viewport of PHONES) {
         return { scrolled: row.scrollLeft, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === last };
       });
       assert.ok(reach.scrolled > 0, 'the drag did not scroll the strip');
-      assert.ok(reach.hit, 'the last badge is out of reach');
+      assert.ok(reach.hit, `the last badge is out of reach at ${strip.left} of ${strip.end}px`);
     } finally {
       await context.close();
     }
