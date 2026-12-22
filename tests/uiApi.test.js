@@ -373,7 +373,15 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'selectLevelTile',
   'moveLevelTileFocus',
   'jumpToCurrentLevel',
-  'playSelectedLevel'
+  'playSelectedLevel',
+  'animateRankBar',
+  'buildRankReport',
+  'createStatsModeCard',
+  'renderDrawerRank',
+  'renderStatsProfile',
+  'requestPersistentStorage',
+  'showRunRank',
+  'syncRunRank'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {

@@ -84,6 +84,15 @@ export const engineProgressMethods = {
     this.recordRunOutcome(OUTCOME_QUIT);
   },
 
+  /** Notes the XP a run starts with, so its result screen can show what the run added. */
+  captureRankBaseline() {
+    if (this.isVersusRole) {
+      return;
+    }
+    this.flushPlayerStats();
+    this.runStartXp = this.storageManager.getPlayerRank?.()?.xp ?? null;
+  },
+
   countShotForStats() {
     if (this.isVersusRole) {
       return;

@@ -371,6 +371,7 @@ export const uiStatsMethods = {
 
   /** Re-renders the open stats window (a language switch rewrites every text in it). */
   refreshStatsIfOpen() {
+    this.renderDrawerRank?.();
     const modal = this.elements.modalStats;
     if (!modal || modal.classList.contains('hidden')) {
       return;
@@ -421,21 +422,12 @@ export const uiStatsMethods = {
       els.statsSince.classList.toggle('hidden', !overview.since);
     }
     els.statsOverviewEmpty?.classList.toggle('hidden', !overview.isEmpty);
+    this.renderStatsProfile?.(overview.general);
     if (els.statsOverviewList) {
-      const rows = [];
-      for (const { label, value } of overview.general) {
-        rows.push(this.createStatsTerm(label), this.createStatsDetail(value));
-      }
-      for (const { name, runs, best, details = [] } of overview.modes) {
-        rows.push(this.createStatsTerm(name));
-        for (const text of [runs, best, ...details]) {
-          if (text) {
-            rows.push(this.createStatsDetail(text));
-          }
-        }
-      }
-      els.statsOverviewList.replaceChildren(...rows);
-      els.statsOverviewList.classList.toggle('hidden', rows.length === 0);
+      const cards = overview.modes.map((entry) => this.createStatsModeCard(entry));
+      els.statsOverviewList.replaceChildren(...cards);
+      els.statsOverviewList.classList.toggle('hidden', cards.length === 0);
+      els.statsRecordsTitle?.classList.toggle('hidden', cards.length === 0);
     }
     if (els.statsCampaignList) {
       els.statsCampaignList.replaceChildren(
@@ -446,8 +438,25 @@ export const uiStatsMethods = {
         })
       );
       els.statsCampaignList.classList.toggle('hidden', overview.notes.length === 0);
+      els.statsCampaignTitle?.classList.toggle('hidden', overview.notes.length === 0);
     }
     this.renderStatsDuels();
+  },
+
+  /** One record card: the mode, its best result first, then the run counts and duel lines. */
+  createStatsModeCard({ name, runs, best, details = [] }) {
+    const card = document.createElement('div');
+    card.className = 'stats-mode-card';
+    card.append(this.createStatsTerm(name));
+    const lines = [[best, 'stats-mode-best'], ...[runs, ...details].map((text) => [text, 'stats-mode-line'])];
+    for (const [text, className] of lines) {
+      if (text) {
+        const detail = this.createStatsDetail(text);
+        detail.className = className;
+        card.append(detail);
+      }
+    }
+    return card;
   },
 
   createStatsTerm(text) {

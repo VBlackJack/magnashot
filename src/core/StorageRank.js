@@ -1,0 +1,112 @@
+/*
+ * Copyright 2026 Julien Bombled
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import {
+  claimRankReward,
+  computeXp,
+  describeRank,
+  normalizeRankState,
+  seedRankState
+} from './PlayerRank.js';
+
+/** What XP is derived from, read from the profile. */
+function readRankInputs(storage) {
+  const stats = storage.getPlayerStats();
+  const achievements = storage.getUnlockedAchievements();
+  return {
+    shots: stats.shots,
+    playMs: stats.playMs,
+    levelsCleared: Object.keys(storage.getLevelStats()).length,
+    stars: storage.getTotalStars() + storage.getPuzzleTotalStars(),
+    achievements: Object.keys(storage.achievementsConfig).filter((id) => achievements[id]).length,
+    duelWins: Object.values(storage.getVersusRecords()).reduce((sum, record) => sum + record.w, 0)
+  };
+}
+
+/** Reads the stored rank object, writing it when it is absent or damaged. */
+function syncRankState(storage, key, cfg, inputs) {
+  const raw = storage.safeGetItem(key);
+  const state = raw === null
+    ? seedRankState(inputs, cfg)
+    : normalizeRankState(storage.readJsonObject(key), inputs, cfg);
+  const text = JSON.stringify(state);
+  if (text !== raw) {
+    storage.safeSetItem(key, text);
+  }
+  return state;
+}
+
+function readRank(storage) {
+  const cfg = storage.playerRankConfig;
+  const key = storage.storageConfig?.keys?.playerRank;
+  if (!cfg || !key) {
+    return null;
+  }
+  const inputs = readRankInputs(storage);
+  const state = syncRankState(storage, key, cfg, inputs);
+  return { cfg, key, inputs, state, view: describeRank(computeXp({ ...inputs, base: state.base }, cfg), cfg) };
+}
+
+/** Player rank storage methods installed on StorageManager.prototype. */
+export const storageRankMethods = {
+  /**
+   * @returns {(ReturnType<typeof describeRank> & {stars: number, achievements: number,
+   *   achievementTotal: number, shots: number, playMs: number})|null} The rank of the profile.
+   */
+  getPlayerRank() {
+    const read = readRank(this);
+    if (!read) {
+      return null;
+    }
+    const { stars, achievements, shots, playMs } = read.inputs;
+    return {
+      ...read.view,
+      stars,
+      achievements,
+      achievementTotal: Object.keys(this.achievementsConfig).length,
+      shots,
+      playMs
+    };
+  },
+
+  /**
+   * Pays the coins of the ranks reached since the last payment, once.
+   * @returns {(ReturnType<typeof describeRank> & {ranks: number, coins: number})|null}
+   */
+  claimPlayerRank() {
+    const read = readRank(this);
+    if (!read) {
+      return null;
+    }
+    const { state, ranks, coins } = claimRankReward(read.state, read.view.rank, read.cfg);
+    if (coins > 0) {
+      // The mark is written first: an interrupted payment is lost rather than repeated.
+      this.safeSetItem(read.key, JSON.stringify(state));
+      this.addCoins(coins);
+    }
+    return { ...read.view, ranks, coins };
+  },
+
+  /** @returns {boolean} True the first time only: the moment to ask the browser to keep the profile. */
+  claimStoragePersistRequest() {
+    const key = this.storageConfig?.keys?.storagePersistAsked;
+    if (!key || this.safeGetItem(key) !== null) {
+      return false;
+    }
+    this.safeSetItem(key, 'true');
+    return true;
+  }
+};

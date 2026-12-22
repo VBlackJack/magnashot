@@ -1269,6 +1269,52 @@ describe('precise aim (desktop)', () => {
 describe('end of round (desktop)', () => {
   const desktop = VIEWPORTS[0];
 
+  const readRankStrip = (page, hostId) => page.evaluate((id) => {
+    const host = document.getElementById(id);
+    return {
+      shown: !host.classList.contains('hidden'),
+      rank: host.querySelector('.rank-badge').textContent,
+      gain: host.querySelector('.rank-gain').textContent,
+      note: host.querySelector('.rank-note').textContent,
+      filled: host.querySelector('.rank-bar-fill').style.width
+    };
+  }, hostId);
+
+  test('the victory and game over screens show the rank strip, and a new rank pays once', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await startLevelOne(page);
+      await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        engine.physicsWorld.balls.length = 0;
+        engine.physicsWorld.ballMap.clear();
+        engine.evaluateRoundEnd();
+      });
+      await waitShown(page, '#modal-victory');
+      const victory = await readRankStrip(page, 'victory-rank');
+      assert.equal(victory.shown, true);
+      assert.equal(victory.rank, '2', 'the first cleared level reaches rank 2');
+      assert.ok(victory.gain.includes('XP'));
+      assert.ok(victory.note.includes(String(GAME_CONFIG.playerRank.coinsPerRank)), 'the rank up names the coins');
+      await page.waitForFunction(() => document.querySelector('#sr-announcer').textContent.includes('XP'));
+
+      await page.click('#btn-next-level');
+      await page.waitForFunction((playing) => window.__fluxEngine.state === playing, GAME_STATES.PLAYING);
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.OUT_OF_SHOTS);
+      await waitShown(page, '#modal-gameover');
+      const lost = await readRankStrip(page, 'gameover-rank');
+      assert.equal(lost.shown, true);
+      assert.equal(lost.rank, '2');
+      assert.equal(lost.note, '', 'no rank was reached: nothing to celebrate');
+      assert.ok(lost.filled.endsWith('%'));
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('clearing the board shows the victory screen, and Next Level starts level 2', async () => {
     const { context, page, errors } = await openGame(desktop);
     try {
