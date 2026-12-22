@@ -1424,11 +1424,12 @@ const withDeterministicSources = (fn) => {
   }
 };
 
-const recordFrame = (RendererClass, prepare) => withDeterministicSources(() => {
+const recordFrame = (RendererClass, prepare, setUp) => withDeterministicSources(() => {
   const log = [];
   const canvas = createRecordingCanvas(log);
   const renderer = new RendererClass(canvas, gameConfig, ballsConfig, obstaclesConfig);
   renderer.createLayerCanvas = () => createRecordingCanvas(log);
+  setUp?.(renderer);
   const engine = createTestEngine();
   // The frozen renderer predates the beat ring: Resonance (and so the ring) is off here.
   engine.storageManager.setResonanceEnabled(false);
@@ -1448,9 +1449,11 @@ test('Single-player render output equals the frozen v1.19.0 renderer draw call f
       engine.aimPoints = [{ x: 100, y: 100 }, { x: 120, y: 80 }];
     }
   ];
-  for (const prepare of scenarios) {
+  // The World arena, the default one, draws exactly the same while it has no picture.
+  const worldArena = (renderer) => renderer.setArenaTheme?.('world');
+  for (const [prepare, setUp] of [[scenarios[0]], [scenarios[1]], [scenarios[0], worldArena]]) {
     const frozen = recordFrame(FrozenRenderer, prepare);
-    const current = recordFrame(Renderer, prepare);
+    const current = recordFrame(Renderer, prepare, setUp);
     assert.ok(frozen.length > 100, 'the reference frame records many draw calls');
     assert.deepEqual(current, frozen);
   }

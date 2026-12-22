@@ -24,6 +24,7 @@ import {
   MATH_CONSTANTS,
   FLUX_PERK_IDS
 } from '../core/Constants.js';
+import { openedWorld } from '../core/Worlds.js';
 import { t } from '../core/I18n.js';
 import { SeededRandom } from '../core/SeededRandom.js';
 import { Ball } from '../entities/Ball.js';
@@ -266,7 +267,9 @@ export const engineModeMethods = {
       ) ||
       onboarding.order.find((id) => levelDef.tutorialKey && onboarding.mechanics[id]?.hintKey === levelDef.tutorialKey) ||
       null;
+    const world = openedWorld(this.levelCatalog, levelDef.id, this.gameConfig.art?.worldRotation);
     return {
+      ...(world && { world }),
       levelId: levelDef.id,
       summary: this.levelCatalog.summarize(levelDef.id),
       maxShots: this.shotsRemaining,

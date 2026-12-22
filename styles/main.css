@@ -71,6 +71,9 @@
   --shadow-alpha-45: rgba(0, 0, 0, 0.45);
   --shadow-alpha-60: rgba(0, 0, 0, 0.6);
   --shadow-alpha-75: rgba(0, 0, 0, 0.75);
+  /* Accent of the world being played, set from the config; nothing while the board is plain. */
+  --world-accent: transparent;
+
   /* Rank medallions: one metal per title. */
   --medal-ink: #0b1020;
   --medal-1-light: #e8c39e;
@@ -167,6 +170,15 @@ body {
   display: flex;
   justify-content: center;
   overflow: hidden;
+}
+
+/* The wide layout leaves room around the board: it takes a faint light in the world's colour. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 75% at 50% 100%, color-mix(in srgb, var(--world-accent) 22%, transparent), transparent),
+      radial-gradient(circle at top, var(--bg-glow) 0%, var(--bg-dark) 100%);
+  }
 }
 
 .visually-hidden {

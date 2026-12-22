@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { campaignWorld } from '../core/Worlds.js';
 import {
   ARENA_THEMES,
   ARENA_THEMES_ORDER,
@@ -515,6 +516,27 @@ function buildBallStyleCard(ui, styleId, spec, activeStyle, coins, slotIndex) {
   return card;
 }
 
+/** The picture a swatch previews: the theme's own, or the world the campaign has reached. */
+function previewPicture(ui, themeId) {
+  const art = ui.gameConfig?.art;
+  if (themeId !== ARENA_THEMES.WORLD) {
+    return art?.themes[themeId];
+  }
+  const catalog = ui.engine?.levelCatalog;
+  if (!art || !catalog?.chapterIndexOf) {
+    return undefined;
+  }
+  const levelId = ui.storageManager.getUnlockedLevel();
+  return art.worlds[campaignWorld(catalog, levelId, art.worldRotation).id];
+}
+
+/** Layers the picture over the swatch's gradient, which stays if the file cannot be loaded. */
+function showArenaPicture(swatch, path) {
+  if (path && swatch.style?.setProperty && document.baseURI) {
+    swatch.style.setProperty('--arena-picture', `url("${new URL(path, document.baseURI).href}")`);
+  }
+}
+
 function buildArenaThemeCard(ui, themeId, spec, activeTheme, coins, slotIndex) {
   const isUnlocked = ui.storageManager.isArenaThemeUnlocked?.(themeId) ?? (themeId === ARENA_THEMES.DEEP_SPACE);
   const isActive = activeTheme === themeId;
@@ -530,6 +552,7 @@ function buildArenaThemeCard(ui, themeId, spec, activeTheme, coins, slotIndex) {
   swatch.className = 'arena-theme-swatch';
   swatch.dataset.arenaTheme = themeId;
   swatch.setAttribute('aria-hidden', 'true');
+  showArenaPicture(swatch, previewPicture(ui, themeId));
   const status = document.createElement('span');
   status.className = `upgrade-level${isActive ? ' style-status-active' : ''}`;
   status.textContent = isActive

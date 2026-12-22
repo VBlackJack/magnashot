@@ -430,6 +430,211 @@
     "goldRushCoinCoreCount": 3,
     "bossWaveInterval": 5
   },
+  "art": {
+    "modes": {
+      "campaign": "art/modes/mode-campaign.webp",
+      "daily": "art/modes/mode-daily.webp",
+      "endless": "art/modes/mode-endless.webp",
+      "classic": "art/modes/mode-classic.webp",
+      "puzzle": "art/modes/mode-puzzle.webp",
+      "blitz": "art/modes/mode-blitz.webp",
+      "flux": "art/modes/mode-flux.webp",
+      "cascade": "art/modes/mode-cascade.webp",
+      "boss_rush": "art/modes/mode-boss-rush.webp",
+      "hex_grid": "art/modes/mode-hex-grid.webp",
+      "pinball": "art/modes/mode-pinball.webp",
+      "orbital": "art/modes/mode-orbital.webp",
+      "convoy": "art/modes/mode-convoy.webp",
+      "merge": "art/modes/mode-merge.webp",
+      "slingshot": "art/modes/mode-slingshot.webp",
+      "versus": "art/modes/mode-versus.webp"
+    },
+    "modeAccents": {
+      "campaign": "#facc15",
+      "daily": "#f59e0b",
+      "endless": "#22d3ee",
+      "classic": "#cbd5e1",
+      "puzzle": "#22c55e",
+      "blitz": "#f97316",
+      "flux": "#a855f7",
+      "cascade": "#2dd4bf",
+      "boss_rush": "#ef4444",
+      "hex_grid": "#38bdf8",
+      "pinball": "#e879f9",
+      "orbital": "#60a5fa",
+      "convoy": "#818cf8",
+      "merge": "#fb923c",
+      "slingshot": "#f472b6",
+      "versus": "#f43f5e"
+    },
+    "worlds": {
+      "drift": "art/worlds/world-drift.webp",
+      "ember": "art/worlds/world-ember.webp",
+      "glacier": "art/worlds/world-glacier.webp",
+      "prism": "art/worlds/world-prism.webp",
+      "singularity": "art/worlds/world-singularity.webp",
+      "storm": "art/worlds/world-storm.webp",
+      "verdant": "art/worlds/world-verdant.webp"
+    },
+    "themes": {
+      "solarForge": "art/themes/theme-forge.webp",
+      "cryoLab": "art/themes/theme-cryo.webp",
+      "synthwave": "art/themes/theme-synthwave.webp"
+    },
+    "ranks": {
+      "1": "art/ranks/rank-1.webp",
+      "2": "art/ranks/rank-2.webp",
+      "3": "art/ranks/rank-3.webp",
+      "4": "art/ranks/rank-4.webp",
+      "5": "art/ranks/rank-5.webp",
+      "6": "art/ranks/rank-6.webp",
+      "7": "art/ranks/rank-7.webp",
+      "8": "art/ranks/rank-8.webp",
+      "9": "art/ranks/rank-9.webp",
+      "10": "art/ranks/rank-10.webp"
+    },
+    "worldRotation": {
+      "chaptersPerWorld": 3,
+      "order": [
+        "drift",
+        "ember",
+        "glacier",
+        "prism",
+        "verdant",
+        "storm",
+        "singularity"
+      ]
+    },
+    "modeWorlds": {
+      "daily": "prism",
+      "endless": "drift",
+      "classic": "storm",
+      "puzzle": "glacier",
+      "blitz": "ember",
+      "flux": "prism",
+      "cascade": "verdant",
+      "boss_rush": "singularity",
+      "hex_grid": "glacier",
+      "pinball": "storm",
+      "orbital": "drift",
+      "convoy": "ember",
+      "merge": "verdant",
+      "slingshot": "singularity"
+    },
+    "backdrop": {
+      "cacheLimit": 2,
+      "maxSqueeze": 0.12,
+      "maxSideCrop": 0,
+      "topFade": 0.2
+    },
+    "worldLooks": {
+      "drift": {
+        "accent": "#2dd4bf",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(45, 212, 191, 0.12)",
+          "gridLineColor": "rgba(45, 212, 191, 0.05)",
+          "gridNodeColor": "rgba(45, 212, 191, 0.16)",
+          "wallColor": "#1f6f73",
+          "wallGlowColor": "rgba(45, 212, 191, 0.3)",
+          "wallCornerColor": "#2dd4bf",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "ember": {
+        "accent": "#fb923c",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(251, 146, 60, 0.12)",
+          "gridLineColor": "rgba(251, 146, 60, 0.05)",
+          "gridNodeColor": "rgba(251, 146, 60, 0.16)",
+          "wallColor": "#8a4524",
+          "wallGlowColor": "rgba(251, 146, 60, 0.3)",
+          "wallCornerColor": "#fb923c",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "glacier": {
+        "accent": "#7dd3fc",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(125, 211, 252, 0.12)",
+          "gridLineColor": "rgba(125, 211, 252, 0.05)",
+          "gridNodeColor": "rgba(125, 211, 252, 0.16)",
+          "wallColor": "#2c5f86",
+          "wallGlowColor": "rgba(125, 211, 252, 0.3)",
+          "wallCornerColor": "#7dd3fc",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "prism": {
+        "accent": "#a78bfa",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(167, 139, 250, 0.12)",
+          "gridLineColor": "rgba(167, 139, 250, 0.05)",
+          "gridNodeColor": "rgba(167, 139, 250, 0.16)",
+          "wallColor": "#4c3a8a",
+          "wallGlowColor": "rgba(167, 139, 250, 0.3)",
+          "wallCornerColor": "#a78bfa",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "verdant": {
+        "accent": "#4ade80",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(74, 222, 128, 0.12)",
+          "gridLineColor": "rgba(74, 222, 128, 0.05)",
+          "gridNodeColor": "rgba(74, 222, 128, 0.16)",
+          "wallColor": "#24663f",
+          "wallGlowColor": "rgba(74, 222, 128, 0.3)",
+          "wallCornerColor": "#4ade80",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "storm": {
+        "accent": "#94a3b8",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(148, 163, 184, 0.12)",
+          "gridLineColor": "rgba(148, 163, 184, 0.05)",
+          "gridNodeColor": "rgba(148, 163, 184, 0.16)",
+          "wallColor": "#414a6b",
+          "wallGlowColor": "rgba(148, 163, 184, 0.3)",
+          "wallCornerColor": "#94a3b8",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      },
+      "singularity": {
+        "accent": "#f0a6c8",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(240, 166, 200, 0.12)",
+          "gridLineColor": "rgba(240, 166, 200, 0.05)",
+          "gridNodeColor": "rgba(240, 166, 200, 0.16)",
+          "wallColor": "#7a3452",
+          "wallGlowColor": "rgba(240, 166, 200, 0.3)",
+          "wallCornerColor": "#f0a6c8",
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
+        }
+      }
+    },
+    "themeLooks": {
+      "solarForge": {
+        "accent": "#fb923c",
+        "scrimColor": "rgba(2, 6, 23, 0.04)"
+      },
+      "cryoLab": {
+        "accent": "#38bdf8",
+        "scrimColor": "rgba(2, 6, 23, 0.11)"
+      },
+      "synthwave": {
+        "accent": "#e879f9",
+        "scrimColor": "rgba(2, 6, 23, 0.04)"
+      }
+    }
+  },
   "playHub": {
     "mastery": {
       "campaignStars": 30,
@@ -2912,6 +3117,7 @@
       "language": "lang",
       "muted": "muted",
       "highContrast": "high_contrast",
+      "illustratedBackdrops": "illustrated_backdrops",
       "colorPatterns": "color_patterns",
       "tilt": "tilt",
       "mergeShakeGesture": "mergeShakeGesture",
@@ -3017,7 +3223,7 @@
     "matchMinCount": 3,
     "initialCoins": 50,
     "ballStyle": "classic",
-    "arenaTheme": "deepSpace",
+    "arenaTheme": "world",
     "laserTrail": "classic",
     "musicEnabled": true,
     "musicVolume": 0.6,
@@ -3080,6 +3286,9 @@
     }
   },
   "arenaThemes": {
+    "world": {
+      "cost": 0
+    },
     "deepSpace": {
       "cost": 0
     },

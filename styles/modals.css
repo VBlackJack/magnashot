@@ -366,14 +366,16 @@
 }
 
 .rank-badge {
+  --medal-art: none;
   --medal-light: var(--medal-1-light);
   --medal-dark: var(--medal-1-dark);
+  --badge-size: 40px;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--badge-size);
+  height: var(--badge-size);
   border-radius: 50%;
   border: 2px solid var(--medal-light);
   background: radial-gradient(circle at 32% 28%, var(--medal-light), var(--medal-dark) 75%);
@@ -394,9 +396,24 @@
 .rank-badge--10 { --medal-light: var(--medal-10-light); --medal-dark: var(--medal-10-dark); }
 
 .rank-strip-large .rank-badge {
-  width: 64px;
-  height: 64px;
+  --badge-size: 64px;
   font-size: 1.5rem;
+}
+
+/*
+ * Illustrated medallion: the number sits on the dark disc inside the ring, about half the
+ * badge wide. High contrast and forced colours keep the drawn medallion.
+ */
+@media not (forced-colors: active) {
+  :root:not(.high-contrast) .rank-badge[data-has-art] {
+    border: 0;
+    background: var(--medal-art) center / cover no-repeat;
+    box-shadow: none;
+    color: var(--text-main);
+    font-size: calc(var(--badge-size) * 0.32);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
 }
 
 .rank-strip-large .rank-title {
@@ -933,25 +950,71 @@
   color: var(--text-gold);
 }
 
+/* Arena and laser trail cards are boxed like the sphere style cards above them. */
+.upgrade-card.style-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.style-card .upgrade-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--accent-blue);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.style-card .upgrade-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.style-card .upgrade-desc {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
 .arena-theme-swatch {
+  --arena-picture: none;
+  --swatch-tint: linear-gradient(var(--bg-dark), var(--bg-dark));
   display: inline-block;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
-  background: var(--bg-dark);
+  background: var(--swatch-tint);
+}
+
+/* The bottom of the picture, where it has the most to show, brightened to read at this size. */
+.arena-theme-swatch[style*='--arena-picture'] {
+  background: var(--arena-picture) center bottom / cover, var(--swatch-tint);
+  filter: brightness(2.2);
+}
+
+.arena-theme-swatch[data-arena-theme='world'] {
+  --swatch-tint: linear-gradient(135deg, var(--accent-amber), var(--accent-blue), var(--accent-purple));
 }
 
 .arena-theme-swatch[data-arena-theme='solarForge'] {
-  background: linear-gradient(180deg, var(--surface-sunken), var(--accent-amber));
+  --swatch-tint: linear-gradient(180deg, var(--surface-sunken), var(--accent-amber));
 }
 
 .arena-theme-swatch[data-arena-theme='cryoLab'] {
-  background: linear-gradient(180deg, var(--surface-sunken), var(--accent-blue));
+  --swatch-tint: linear-gradient(180deg, var(--surface-sunken), var(--accent-blue));
 }
 
 .arena-theme-swatch[data-arena-theme='synthwave'] {
-  background: linear-gradient(180deg, var(--surface-sunken), var(--accent-purple));
+  --swatch-tint: linear-gradient(180deg, var(--surface-sunken), var(--accent-purple));
 }
 
 .laser-trail-swatch {
@@ -2548,8 +2611,7 @@
   }
 
   .stats-profile .rank-badge {
-    width: 44px;
-    height: 44px;
+    --badge-size: 44px;
     font-size: 1.1rem;
   }
 }

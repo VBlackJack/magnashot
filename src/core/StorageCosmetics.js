@@ -33,6 +33,11 @@ function getUnlockedCosmeticMap(storage, defaultId, unlockedKey) {
   const key = storage.storageConfig?.keys?.[unlockedKey];
   const parsed = key ? storage.readJsonObject(key) : {};
   const unlocked = { [defaultId]: true };
+  if (unlockedKey === 'unlockedArenaThemes') {
+    // Free for everyone, whichever of the two is the default.
+    unlocked[ARENA_THEMES.WORLD] = true;
+    unlocked[ARENA_THEMES.DEEP_SPACE] = true;
+  }
   for (const [id, value] of Object.entries(parsed)) {
     if (value === true) {
       unlocked[id] = true;
@@ -199,7 +204,8 @@ export const storageCosmeticsMethods = {
 
   getUnlockedCosmeticCount() {
     const styles = Object.keys(this.getUnlockedBallStyles()).length;
-    const themes = Object.keys(this.getUnlockedArenaThemes()).length;
+    // The World arena is a way of choosing pictures, not a cosmetic to collect.
+    const themes = Object.keys(this.getUnlockedArenaThemes()).filter((id) => id !== ARENA_THEMES.WORLD).length;
     const trails = Object.keys(this.getUnlockedLaserTrails()).length;
     return styles + themes + trails;
   },

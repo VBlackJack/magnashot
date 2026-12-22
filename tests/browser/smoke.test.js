@@ -4428,7 +4428,10 @@ describe('Lot E and audit smoke checks', () => {
       await clickMenuButton(page, viewport, '#btn-shop');
       await waitShown(page, '#modal-shop');
       await page.click('#tab-shop-styles');
-      assert.equal(await page.locator('#shop-styles-grid .arena-theme-swatch').count(), 4);
+      assert.equal(await page.locator('#shop-styles-grid .arena-theme-swatch').count(), 5);
+      const worldCard = page.locator('#shop-styles-grid .style-card:has([data-arena-theme="world"])');
+      assert.equal(await worldCard.count(), 1);
+      assert.doesNotMatch(await worldCard.textContent(), /\u2b21/, 'the World arena has no price');
       assert.equal(await page.locator('#shop-styles-grid .laser-trail-swatch').count(), 4);
       await page.click('#btn-close-shop');
 

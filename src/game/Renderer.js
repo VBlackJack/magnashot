@@ -32,6 +32,8 @@ import { ringVisual } from './Resonance.js';
 import { resolveModesConfig } from './modes/index.js';
 import { installMethods } from '../core/installMethods.js';
 import { rendererArenaMethods } from './RendererArena.js';
+import { rendererBackdropMethods } from './RendererBackdrop.js';
+import { BackdropLoader } from './BackdropLoader.js';
 import { rendererMagnetarChargesMethods } from './RendererMagnetarCharges.js';
 import { rendererParticlesMethods } from './RendererParticles.js';
 
@@ -194,6 +196,16 @@ function initRendererGradientAndPairState(renderer) {
   renderer.colorPatterns = false;
   renderer.isReducedMotion = false;
   renderer.magnetarView = null;
+}
+
+function initRendererBackdrop(renderer, gameConfig, options) {
+  renderer.backdropLoader = options?.backdropLoader
+    ?? new BackdropLoader({ limit: gameConfig.art?.backdrop?.cacheLimit ?? 0 });
+  renderer.illustratedBackdrops = true;
+  renderer.backdrop = null;
+  renderer.backdropRequested = false;
+  renderer.backdropKey = { themeId: null, mode: null, levelId: null };
+  renderer.onBackdropChange = null;
 }
 
 function prepareFrameCanvas(renderer, engineState, theme, width, height) {
@@ -1174,6 +1186,7 @@ export class Renderer {
     initRendererColors(this, ballsConfig, options);
     initRendererMetricsAndCaches(this, gameConfig);
     initRendererGradientAndPairState(this);
+    initRendererBackdrop(this, gameConfig, options);
     this.activeBallStyle = gameConfig.defaults?.ballStyle || BALL_STYLES.CLASSIC;
     this.ballSpriteKeySuffix = '';
     this.refreshBallSpriteKeySuffix();
@@ -1446,6 +1459,7 @@ export class Renderer {
 
   render(engineState, alpha = 1.0) {
     this.updateCanvasResolution();
+    this.syncBackdrop(engineState);
     if (this.staticLayerDirty) {
       this.buildStaticLayer();
     }
@@ -1469,6 +1483,7 @@ export class Renderer {
     renderForegroundAction(this, ctx, engineState, theme, behavior, chrome, now, alpha);
     renderForegroundChrome(this, ctx, engineState, width, height, theme, behavior, magnetarView, now, alpha);
     ctx.restore();
+    this.requestBackdrop();
   }
 
   /**
@@ -2366,5 +2381,6 @@ export class Renderer {
 }
 
 installMethods(Renderer, rendererArenaMethods);
+installMethods(Renderer, rendererBackdropMethods);
 installMethods(Renderer, rendererMagnetarChargesMethods);
 installMethods(Renderer, rendererParticlesMethods);

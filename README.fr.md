@@ -60,6 +60,7 @@
 - **Sensations de jeu** :
   - **Collecteurs d'avalanche et Seconde chance** : les sphères en chute libre traversant les 5 collecteurs magnétiques au bas du plateau (marqués `+35`) rapportent des points bonus (`+35 pts`) et de la Surcharge (`+4 %`). Tomber à court de tirs en Campagne, Mode Flux, Flipper Magnétique ou Fronde Magnétique propose une **Seconde chance** une fois par manche (`+5 tirs` pour `40 ⬡`).
   - **Sprites de sphères en cache offscreen et atmosphère d'arène** : les sphères sont pré-rendues en cache avec contre-jour (rim-light) et double reflet spéculaire, les liens magnétiques pulsent avec un halo énergétique à double passe, les textes flottants apparaissent avec un rebond élastique sans jamais déborder des murs, et le calque de fond statique combine halo d'horizon sous le lanceur, vignettage, noeuds de grille et équerres d'angle.
+  - **Mondes illustrés** : la campagne traverse sept mondes peints, trois chapitres chacun, et chaque mode arcade se joue devant l'un d'eux. L'arène gratuite *Monde* les suit ; les thèmes d'arène payants ont leur propre image. Les images restent sombres derrière les sphères (un test mesure leur luminance) et laissent place à l'arène simple en contraste élevé, en couleurs forcées, en duel, ou quand **Décors illustrés** est désactivé dans les Réglages. Les emblèmes des modes et les médaillons de rang sont illustrés aussi.
   - **Détonations spectaculaires, fracturation des sphères et ralenti cinématique** : au lieu de disparaître instantanément dès l'impact, les sphères détruites sont projetées vers l'extérieur par le souffle, gonflent (`1.0x` à `1.46x`), s'illuminent de l'intérieur, se fissurent et éclatent en boules de feu secondaires et en étincelles traçantes pendant la fenêtre de ralenti. Les sphères spéciales explosives et cinétiques (*Bombe*, *Foudre*, *Enclume*, *Fusée*, *Prisme*, ainsi que les *Barils dormants* et *Noyaux Boss*) déclenchent des nuages de feu multiphases, des rayons d'explosion en étoile, un flash d'arène, des ondes de choc concentriques, des arcs électriques ciblés et un vignettage lumineux de ralenti (`getTimeScale`), automatiquement désactivés en mode mouvements réduits.
   - **Halo d'alerte sur la ligne de danger et bilan de manche enrichi** : les sphères proches de la ligne de défaite émettent un halo radial pulsé (statique en mode mouvements réduits), et l'écran de fin de partie détaille la vague ou le tableau atteint, le combo maximal et les pièces gagnées, avec partage en un clic dans les 15 modes hors Campagne.
   - **Hauteur de plateau équitable** : dès le premier tir d'une partie, la hauteur du plateau, la ligne de danger et le lanceur ne bougent plus. Un score plus long, une barre de navigateur, une rotation ou une partie reprise adaptent l'échelle du plateau au lieu de déplacer la ligne sous les sphères.
@@ -182,6 +183,7 @@ Le code suit une architecture en modules ES sans dépendance, avec une séparati
 ```text
 ├── configs/                  # Données externalisées : jeu, physique, sphères, obstacles, audio, modes, niveaux, campagne et Mode Flux
 ├── icons/                    # Logo (emblème et bannière SVG), og-card.png et icônes PWA (SVG, SVG maskable, PNG 192 px et 512 px)
+├── art/                      # Décors illustrés, emblèmes des modes et médaillons de rang (WebP, cache hors ligne séparé)
 ├── locales/                  # Dictionnaires de traduction (fr.json, en.json)
 ├── scripts/
 │   ├── calibrate-campaign.mjs# Outil en ligne de commande de calibration hors ligne de la campagne
@@ -211,6 +213,7 @@ Le code suit une architecture en modules ES sans dépendance, avec une séparati
 │   │   ├── ChapterChests.js  # Règles pures des coffres de chapitre : seuils, états et récompenses
 │   │   ├── LevelSkip.js      # Règles pures de la proposition de passer un niveau
 │   │   ├── DailyReminder.js  # Règles pures du rappel du Défi du jour
+│   │   ├── Worlds.js         # Règles pures des mondes illustrés : dans quel monde se joue un niveau ou un mode
 │   │   ├── ShotTimeline.js   # Chronologie compacte du score tir par tir des meilleures parties du Défi du jour et du Flux hebdomadaire
 │   │   ├── StorageManager.js # Persistance localStorage en cache, avec repli en mémoire, schéma versionné et alerte de quota
 │   │   ├── StorageMigrations.js # Migrations ordonnées et idempotentes du schéma de sauvegarde (0 -> dernier) et nettoyage des anciennes clés
@@ -233,6 +236,8 @@ Le code suit une architecture en modules ES sans dépendance, avec une séparati
 │   ├── game/
 │   │   ├── GameEngine.js     # Noyau de la machine à états (constructeur, état, score et succès) ; les méthodes de domaine vivent dans les modules Engine*.js
 │   │   ├── BoardHeight.js    # Quand la hauteur du plateau peut suivre l'écran, et la hauteur sur laquelle une partie est reprise
+│   │   ├── BackdropLoader.js # Charge et décode les images de décor, deux gardées au plus
+│   │   ├── RendererBackdrop.js # Module de Renderer : choisit, demande et peint le décor de la partie
 │   │   ├── EngineBoard.js    # Module de GameEngine : dispositions de niveau, rangées infinies et modificateurs
 │   │   ├── EngineControls.js # Module de GameEngine : emplacements spéciaux, munitions de la boutique, échange du lanceur, visée, inclinaison et confort
 │   │   ├── EngineDiscovery.js# Module de GameEngine : indices de première rencontre
@@ -297,6 +302,7 @@ Le code suit une architecture en modules ES sans dépendance, avec une séparati
 │       ├── UIChests.js       # Module de UIManager : piste des coffres sur la carte, badge et ligne de victoire
 │       ├── UILevelSkip.js    # Module de UIManager : proposition de passer le niveau sur l'écran de fin de partie
 │       ├── UIDailyReminder.js # Module de UIManager : point de rappel sur les boutons du menu et Jouer
+│       ├── ModeEmblems.js    # Emblèmes des modes dans le hub Jouer, avec l'emoji en repli
 │       └── WorkshopView.js   # Améliorations, munitions spéciales en manche et barres de progression des succès
 ├── styles/                   # Feuilles CSS modulaires : jetons/HUD (main.css), dialogues (modals.css), responsive.css, Duel (versus.css)
 ├── eslint.config.js          # Configuration plate ESLint 10 avec garde-fous de complexité et de longueur de fonction
@@ -342,6 +348,7 @@ Les suites de `tests/` couvrent le moteur de jeu, la physique, la boucle de rend
 - `modeUnlocks.test.js`, `weeklyFlux.test.js`, `dailyHistory.test.js`, `playerStats.test.js` et `shotTimeline.test.js` vérifient les seuils de déblocage progressif, les clés et graines de semaine ISO (changements d'année, lundi 00:00 UTC), l'historique du Défi du jour sur 60 jours, les statistiques locales et les chronologies de tirs compactes ; `saveSchema.test.js` couvre aussi les migrations qui conservent tous les modes aux joueurs existants.
 - `playerRank.test.js` vérifie le rang du joueur : courbe et titres, départ des profils existants, récompenses versées une seule fois (rechargement, Continuer, stockage plein, données abîmées), sauvegardes avec et sans le rang, et plateaux de duel qui n'écrivent jamais.
 - `chapterChests.test.js`, `uiChests.test.js`, `levelSkip.test.js` et `dailyReminder.test.js` vérifient les coffres de chapitre (seuils, un seul paiement par coffre, stockage plein, sauvegardes), le passage de niveau (jamais compté comme une réussite) et le rappel (jour UTC, jour de grâce).
+- `worlds.test.js` et `browser/art.test.js` vérifient les mondes illustrés : rotation, replis (image absente, ancienne configuration, contraste élevé, couleurs forcées), copies hors ligne, et luminance de chaque décor derrière les sphères.
 - `sagMeter.test.js`, `classicMode.test.js` et `uiSag.test.js` vérifient les règles de la jauge d'affaissement (ce qui compte comme un raté, remplissage, vidage par avalanche et son plafond, remise à zéro à la chute, phase d'alerte), la Survie et le Défi du jour qui descendent exactement une vague par jauge pleine, les étapes du mode Puriste (ni spéciales ni améliorations, chutes du rail qui déplacent ancres et pivots mais pas les plateformes, étape terminée, ligne franchie), le déterminisme à graine égale, les sauvegardes de partie (y compris l'ancien champ `shotsUntilWave`), la boîte d'affaissement du HUD et ses annonces, ainsi que la carte, les records et le texte de partage du mode Puriste.
 - `ghostCodec.test.js`, `ghostDuel.test.js`, `ghostStorage.test.js`, `ghostEngine.test.js` et `uiGhostDuel.test.js` vérifient le lien de duel (allers-retours, rejet de chaque troncature et de chaque bit inversé, plafonds stricts, fuzzing qui ne lève jamais d'erreur et se ré-encode toujours à l'identique), l'interpolation du fantôme, l'hystérésis des annonces et les résultats, l'historique de duels borné et le nom, le cycle de vie d'un duel (revanche sans bonus ni série, inclinaison verrouillée, relance, rechargement et Continuer), ainsi que la carte de duel, le badge de rival, la ligne de fin de partie et le partage du défi.
 - `versusRules.test.js`, `versusEngine.test.js`, `versusMatch.test.js`, `versusHud.test.js`, `uiVersus.test.js` et `versusRecords.test.js` vérifient le Duel de polarité (avec `localInput.test.js` et `uiVersusLocal.test.js` pour le mode à deux joueurs) : la table d'attaque, les règles de polarité et de charge, la montée, les impacts, l'atterrissage et les impulsions de champ, des matchs de CPU identiques à graine égale, les manches et la mort subite, la vue de stockage qui n'écrit rien, l'interface et le choix de disposition, les annonces, les fenêtres et les records. `tests/slow/versusStrength.test.js` (lancé par `npm run test:slow`) joue 50 matchs ensemencés de Difficile contre Facile.

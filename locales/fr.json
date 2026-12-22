@@ -1,4 +1,16 @@
 {
+  "worlds": {
+    "intro": "Monde {{number}} : {{name}}.",
+    "names": {
+      "drift": "La Dérive",
+      "ember": "La Forge ardente",
+      "glacier": "Le Glacier",
+      "prism": "Les Grottes de prisme",
+      "verdant": "Le Réacteur verdoyant",
+      "storm": "Les Flèches d'orage",
+      "singularity": "La Singularité"
+    }
+  },
   "app": {
     "header": {
       "title": {
@@ -912,6 +924,7 @@
         "play": "Jouer le niveau {{level}}"
       },
       "chapters": {
+        "worldLine": "{{world}} - {{stars}}",
         "label": "Chapitres",
         "tutorial": "Apprentissage",
         "numbered": "Ch. {{chapter}} : {{theme}}",
@@ -1028,7 +1041,7 @@
         "ammo": "Munitions"
       },
       "styles": {
-        "free": "Par défaut",
+        "free": "Gratuit",
         "unlocked": "Débloqué",
         "equipped": "Équipé ✓",
         "equip": "Équiper",
@@ -1054,9 +1067,13 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "Monde",
+            "description": "Le décor suit la campagne et les modes."
+          },
           "deepSpace": {
             "name": "Arène Espace Profond",
-            "description": "Chambre magnétique nocturne par défaut avec lueur bleue."
+            "description": "Chambre magnétique nocturne avec lueur bleue."
           },
           "solarForge": {
             "name": "Arène Forge Solaire",
@@ -1864,6 +1881,7 @@
       }
     },
     "settings": {
+      "backdrops": "Décors illustrés",
       "progress": {
         "export": "Exporter la progression",
         "import": "Importer la progression",

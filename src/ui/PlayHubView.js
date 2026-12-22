@@ -31,6 +31,7 @@ import {
   setTextIfChanged,
   syncFluxSeedValidationError
 } from './UIHelpers.js';
+import { hydrateModeEmblems } from './ModeEmblems.js';
 
 /*
  * The Play hub: the one dialog that lists every mode. This module holds its behaviour
@@ -1285,6 +1286,7 @@ export const uiPlayHubMethods = {
     const expanded = expand ? this.togglePlayHubDisclosure(expand, true) : false;
     this.syncPlayHubVersusLocal();
     this.switchPlayHubTab?.(expanded ? PLAY_HUB_TABS.ARCADE : initialTabFromFocus);
+    hydrateModeEmblems(els.modalPlay, this.gameConfig?.art);
     const focusTarget = resolvePlayHubOpenFocus(els, focusKey, expand, expanded);
     this.openOverlayModal(els.modalPlay, focusTarget);
   }

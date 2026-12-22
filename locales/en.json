@@ -1,4 +1,16 @@
 {
+  "worlds": {
+    "intro": "World {{number}}: {{name}}.",
+    "names": {
+      "drift": "The Drift",
+      "ember": "The Burning Forge",
+      "glacier": "The Frozen Reach",
+      "prism": "The Prism Caves",
+      "verdant": "The Green Reactor",
+      "storm": "The Storm Spires",
+      "singularity": "The Singularity"
+    }
+  },
   "app": {
     "header": {
       "title": {
@@ -912,6 +924,7 @@
         "play": "Play level {{level}}"
       },
       "chapters": {
+        "worldLine": "{{world}} - {{stars}}",
         "label": "Chapters",
         "tutorial": "Basics",
         "numbered": "Ch. {{chapter}}: {{theme}}",
@@ -1028,7 +1041,7 @@
         "ammo": "Ammo"
       },
       "styles": {
-        "free": "Default",
+        "free": "Free",
         "unlocked": "Unlocked",
         "equipped": "Equipped ✓",
         "equip": "Equip",
@@ -1054,9 +1067,13 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "World",
+            "description": "The backdrop follows the campaign and each mode."
+          },
           "deepSpace": {
             "name": "Deep Space Arena",
-            "description": "Default midnight magnetic chamber with cool blue rim glow."
+            "description": "Midnight magnetic chamber with cool blue rim glow."
           },
           "solarForge": {
             "name": "Solar Forge Arena",
@@ -1864,6 +1881,7 @@
       }
     },
     "settings": {
+      "backdrops": "Illustrated backdrops",
       "progress": {
         "export": "Export progress",
         "import": "Import progress",

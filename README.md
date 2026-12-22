@@ -60,6 +60,7 @@
 - **Game Feel**:
   - **Avalanche Collector Bins & Second Chance**: Falling avalanche spheres crossing the 5 bottom collector bins (labelled `+35` on the board) grant bonus points (`+35 pts`) and Overcharge (`+4%`). Running out of shots in Campaign, Flux Mode, Magnetic Pinball, or Magnetic Slingshot offers a once-per-round **Second Chance** (`+5 shots` for `40 ⬡`).
   - **HiDPI Offscreen Sphere Sprites & Arena Atmosphere**: Spheres are pre-rendered into offscreen sprite caches with rim-lighting and dual specular highlights, magnetic bonds pulse with a dual-layer energy halo, floating texts pop in elastically (clamped inside the arena walls), and the static arena layer combines a radial launcher glow, peripheral vignette, grid intersection nodes, and corner brackets.
+  - **Illustrated Worlds**: The campaign crosses seven painted worlds, three chapters each, and every arcade mode is played in front of one of them. The free *World* arena follows them; the paid arena themes have their own picture. Pictures stay dark behind the spheres (checked by a luminance test) and give way to the plain arena in high contrast, forced colours, duels, or when **Illustrated backdrops** is off in Settings. Mode emblems and rank medallions are illustrated too.
   - **Spectacular Special Sphere Detonations, Shattering Spheres & Cinematic Slow-Motion**: Instead of vanishing instantly on frame 0, destroyed spheres visibly get knocked outward by the blast, swell (`1.0x` to `1.46x`), glow white-hot from within, split along radial fracture lines, and shatter into secondary fireball puffs and long-tailed sparks during the slow-motion window. Explosive and kinetic special spheres (*Bomb*, *Lightning*, *Anvil*, *Rocket*, *Prism*, plus *Dormant Barrels* and *Boss Cores*) trigger multi-stage fireball clouds, 12-ray starburst spikes, an arena impact flash, concentric shockwaves, targeted lightning arcs, and a colored perimeter slow-motion vignette (`getTimeScale`) that automatically turns off under Reduced Motion.
   - **Danger Line Proximity Glow & Enriched Run Summary**: Spheres entering the danger warning zone emit a pulsing radial warning halo (static in reduced motion), and the Game Over screen reports detailed run metrics (wave/stage reached, max combo, and coins earned) with spoiler-free **Share** support across all 15 non-campaign modes.
   - **Fair Board Height**: From the first shot of a run, the board height, the danger line and the launcher stay put. A longer score, a browser toolbar, a rotation or a resumed run scales the board to fit instead of moving the line under the spheres.
@@ -182,6 +183,7 @@ The codebase follows a modular, zero-dependency ES module architecture with stri
 ```text
 ├── configs/                  # Externalized game, physics, ball, obstacle, audio, mode, level, campaign & Flux data
 ├── icons/                    # Brand logo mark/banner SVGs, og-card.png, and PWA icons (192 px / 512 px PNGs)
+├── art/                      # Illustrated backdrops, mode emblems and rank medallions (WebP, own offline cache)
 ├── locales/                  # Bilingual translation dictionaries (fr.json, en.json)
 ├── scripts/
 │   ├── calibrate-campaign.mjs# Offline campaign level calibration CLI
@@ -211,6 +213,7 @@ The codebase follows a modular, zero-dependency ES module architecture with stri
 │   │   ├── ChapterChests.js  # Pure rules of the chapter chests: thresholds, states and rewards
 │   │   ├── LevelSkip.js      # Pure rules of the level skip offer
 │   │   ├── DailyReminder.js  # Pure rules of the Daily Challenge reminder
+│   │   ├── Worlds.js         # Pure rules of the illustrated worlds: which world a level or mode plays in
 │   │   ├── ShotTimeline.js   # Compact per-shot score timeline kept for the best Daily and Weekly Flux runs
 │   │   ├── StorageManager.js # Cached localStorage persistence with in-memory fallback, versioned save schema and quota warning
 │   │   ├── StorageMigrations.js # Ordered, idempotent save schema migrations (0 -> latest) and legacy key cleanup
@@ -233,6 +236,8 @@ The codebase follows a modular, zero-dependency ES module architecture with stri
 │   ├── game/
 │   │   ├── GameEngine.js     # Game state machine core (constructor, state, scoring & achievements); domain methods live in the Engine*.js modules
 │   │   ├── BoardHeight.js    # When the board height may follow the viewport, and the height a saved run is restored on
+│   │   ├── BackdropLoader.js # Loads and decodes the backdrop pictures, two kept at most
+│   │   ├── RendererBackdrop.js # Renderer module: chooses, requests and paints the backdrop of the run
 │   │   ├── EngineBoard.js    # GameEngine module: level layouts, endless rows & cluster modifiers
 │   │   ├── EngineControls.js # GameEngine module: special slots, shop ammo, launcher swap, aim, tilt & comfort settings
 │   │   ├── EngineDiscovery.js# GameEngine module: first-encounter hints
@@ -297,6 +302,7 @@ The codebase follows a modular, zero-dependency ES module architecture with stri
 │       ├── UIChests.js       # UIManager module: chest track of the campaign map, badge and victory line
 │       ├── UILevelSkip.js    # UIManager module: skip offer on the Game Over screen
 │       ├── UIDailyReminder.js # UIManager module: reminder dot on the menu and Play buttons
+│       ├── ModeEmblems.js    # Mode emblems of the Play hub, with the emoji as fallback
 │       └── WorkshopView.js   # Upgrades, in-run Special Ammo refills & achievement progress bars
 ├── styles/                   # Modular CSS: base tokens/HUD (main.css), dialogs (modals.css), breakpoints (responsive.css), duel (versus.css)
 ├── eslint.config.js          # ESLint 10 flat configuration with complexity and function-length guardrails
@@ -342,6 +348,7 @@ The suites in `tests/` cover the game engine, physics, rendering loop, UI helper
 - `modeUnlocks.test.js`, `weeklyFlux.test.js`, `dailyHistory.test.js`, `playerStats.test.js` and `shotTimeline.test.js` check the progressive unlock thresholds, the ISO week keys and seeds (year boundaries, Monday 00:00 UTC), the 60-day Daily history, the local statistics and the compact shot timelines; `saveSchema.test.js` also covers the migrations that keep every mode for existing players.
 - `playerRank.test.js` checks the player rank: curve and titles, seeding of existing profiles, rewards paid once (reload, Continue, full storage, damaged data), backups with and without the rank, and duel boards that never write.
 - `chapterChests.test.js`, `uiChests.test.js`, `levelSkip.test.js` and `dailyReminder.test.js` check the chapter chests (thresholds, one payment per chest, full storage, backups), the level skip (never counted as a clear) and the reminder (UTC day, grace day).
+- `worlds.test.js` and `browser/art.test.js` check the illustrated worlds: rotation, fallbacks (missing picture, previous config, high contrast, forced colours), offline copies, and the luminance of every backdrop behind the spheres.
 - `sagMeter.test.js`, `classicMode.test.js` and `uiSag.test.js` check the Sag meter rules (what counts as a miss, fill, avalanche drain and its cap, reset on a drop, warning phase), Survival and Daily lowering exactly one wave per full meter, Purist stages (no specials or upgrades, rail drops that move anchors and pivots but not platforms, stage clear, line crossed), same-seed determinism, run snapshots (including the old `shotsUntilWave` field), the HUD Sag box and its announcements, and the Purist card, records and share text.
 - `ghostCodec.test.js`, `ghostDuel.test.js`, `ghostStorage.test.js`, `ghostEngine.test.js` and `uiGhostDuel.test.js` check the duel link (round trips, rejection of every truncation and bit flip, strict caps, fuzzing that never throws and always re-encodes identically), the ghost interpolation, announcement hysteresis and outcomes, the bounded duel history and alias, the duel lifecycle (rematch without bonus or streak, tilt lock, restart, reload and Continue), and the duel card, rival badge, game over line and challenge share.
 - `versusRules.test.js`, `versusEngine.test.js`, `versusMatch.test.js`, `versusHud.test.js`, `uiVersus.test.js` and `versusRecords.test.js` check the Polarity Duel (with `localInput.test.js` and `uiVersusLocal.test.js` for the two-player mode): the attack table, polarity and charge rules, charge rise, hits, landing and field pulses, seeded identical CPU matches, rounds and sudden death, the storage view that writes nothing, the HUD and layout choice, the announcements, the dialogs and the records. `tests/slow/versusStrength.test.js` (run by `npm run test:slow`) plays 50 seeded Hard against Easy matches.

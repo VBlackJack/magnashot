@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="./styles/modals.css" />
   <link rel="stylesheet" href="./styles/rewards.css" />
   <link rel="stylesheet" href="./styles/responsive.css" />
+  <link rel="stylesheet" href="./styles/art.css" />
   <link rel="stylesheet" href="./styles/versus.css" />
 </head>
 <body>
@@ -225,7 +226,8 @@
           <button id="play-hub-spotlight" type="button" class="play-hub-spotlight hidden"></button>
           <div id="play-hub-recent" class="play-hub-recent hidden" role="group" data-i18n-aria-label="modals.play.recent.aria"></div>
           <section class="play-hub-section play-hub-campaign" aria-labelledby="play-section-campaign-title">
-            <h3 id="play-section-campaign-title" class="play-section-title"><span class="play-section-icon" aria-hidden="true" data-i18n="modals.play.icon.campaign"></span> <span data-i18n="modals.play.section.campaign"></span></h3>
+            <span class="play-hero-emblem mode-emblem-frame" aria-hidden="true" data-art-mode="campaign"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.campaign"></span></span>
+            <h3 id="play-section-campaign-title" class="play-section-title" data-i18n="modals.play.section.campaign"></h3>
             <p id="play-campaign-summary" class="play-campaign-summary"></p>
             <div id="play-campaign-meter" class="star-meter play-campaign-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="play-campaign-summary"><span id="play-campaign-meter-fill" class="star-meter-fill"></span></div>
             <div class="play-hub-campaign-actions">
@@ -237,19 +239,19 @@
             <h3 id="play-section-challenges-title" class="play-section-title" data-i18n="modals.play.section.challenges"></h3>
             <div class="play-hub-grid">
               <button id="btn-daily" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.daily"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="daily"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.daily"></span></span>
                 <span class="arcade-card-title" data-i18n="app.nav.button.daily"></span>
                 <span class="arcade-card-desc" data-i18n="modals.play.daily.desc"></span>
                 <span id="daily-reward" class="arcade-card-best gold-text hidden"></span>
               </button>
               <button id="btn-weekly" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.weekly"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="flux"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.weekly"></span></span>
                 <span class="arcade-card-title" data-i18n="app.nav.button.weekly"></span>
                 <span class="arcade-card-desc" data-i18n="modals.play.weekly.desc"></span>
                 <span id="weekly-reward" class="arcade-card-best gold-text hidden"></span>
               </button>
               <button id="btn-daily-puzzle" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.puzzle"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="puzzle"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.puzzle"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.play.dailyPuzzle.title"></span>
                 <span class="arcade-card-desc" data-i18n="modals.play.dailyPuzzle.desc"></span>
                 <span id="daily-puzzle-stage-label" class="arcade-card-best gold-text"></span>
@@ -287,20 +289,20 @@
             <div class="play-hub-grid">
               <h4 class="play-hub-subhead" data-arcade-group="core" data-i18n="modals.play.arcadeSubhead.core"></h4>
               <button id="btn-endless" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.endless"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="endless"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.endless"></span></span>
                 <span class="arcade-card-title" data-i18n="app.nav.button.endless"></span>
                 <span class="arcade-card-desc" data-i18n="modals.play.arcade.endlessDesc"></span>
                 <span id="arcade-best-endless" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-classic" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.classic"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="classic"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.classic"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.classic"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.classicDesc"></span>
                 <span id="arcade-best-classic" class="arcade-card-best gold-text"></span>
               </button>
               <div class="play-hub-cell">
                 <button id="btn-mode-puzzle" type="button" class="arcade-mode-card">
-                  <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.puzzle"></span>
+                  <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="puzzle"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.puzzle"></span></span>
                   <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.puzzle"></span>
                   <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.puzzleDesc"></span>
                   <span id="arcade-best-puzzle" class="arcade-card-best gold-text"></span>
@@ -308,14 +310,14 @@
                 <button id="btn-puzzle-stages-toggle" type="button" class="nav-btn badge-btn arcade-card-toggle" aria-expanded="false" aria-controls="puzzle-stages-strip" data-i18n="modals.play.puzzle.stagesToggle"></button>
               </div>
               <button id="btn-mode-blitz" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.blitz"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="blitz"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.blitz"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.blitz"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.blitzDesc"></span>
                 <span id="arcade-best-blitz" class="arcade-card-best gold-text"></span>
               </button>
               <div class="play-hub-cell">
                 <button id="btn-flux" type="button" class="arcade-mode-card">
-                  <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.flux"></span>
+                  <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="flux"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.flux"></span></span>
                   <span class="arcade-card-title" data-i18n="app.nav.button.flux"></span>
                   <span class="arcade-card-desc" data-i18n="modals.play.arcade.fluxDesc"></span>
                   <span id="arcade-best-flux" class="arcade-card-best gold-text"></span>
@@ -323,50 +325,50 @@
                 <button id="btn-flux-seed-toggle" type="button" class="nav-btn badge-btn arcade-card-toggle" aria-expanded="false" aria-controls="flux-seed-entry" data-i18n="modals.play.flux.seedToggle"></button>
               </div>
               <button id="btn-mode-cascade" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.cascade"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="cascade"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.cascade"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.cascade"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.cascadeDesc"></span>
                 <span id="arcade-best-cascade" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-boss-rush" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.bossRush"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="boss_rush"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.bossRush"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.bossRush"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.bossRushDesc"></span>
                 <span id="arcade-best-boss-rush" class="arcade-card-best gold-text"></span>
               </button>
               <h4 class="play-hub-subhead" data-arcade-group="labs" data-i18n="modals.play.arcadeSubhead.labs"></h4>
               <button id="btn-mode-hex-grid" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.hexGrid"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="hex_grid"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.hexGrid"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.hexGrid"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.hexGridDesc"></span>
                 <span id="arcade-best-hex-grid" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-pinball" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.pinball"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="pinball"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.pinball"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.pinball"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.pinballDesc"></span>
                 <span id="arcade-best-pinball" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-orbital" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.orbital"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="orbital"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.orbital"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.orbital"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.orbitalDesc"></span>
                 <span id="arcade-best-orbital" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-convoy" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.convoy"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="convoy"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.convoy"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.convoy"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.convoyDesc"></span>
                 <span id="arcade-best-convoy" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-merge" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.merge"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="merge"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.merge"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.merge"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.mergeDesc"></span>
                 <span id="arcade-best-merge" class="arcade-card-best gold-text"></span>
               </button>
               <button id="btn-mode-slingshot" type="button" class="arcade-mode-card">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.slingshot"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="slingshot"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.slingshot"></span></span>
                 <span class="arcade-card-title" data-i18n="modals.levelSelect.arcade.slingshot"></span>
                 <span class="arcade-card-desc" data-i18n="modals.levelSelect.arcade.slingshotDesc"></span>
                 <span id="arcade-best-slingshot" class="arcade-card-best gold-text"></span>
@@ -389,7 +391,7 @@
             <h3 id="play-section-duel-title" class="play-section-title" data-i18n="modals.play.section.duel"></h3>
             <div class="play-hub-grid">
               <button id="btn-mode-versus" type="button" class="arcade-mode-card" aria-haspopup="dialog">
-                <span class="arcade-card-icon" aria-hidden="true" data-i18n="modals.play.icon.versus"></span>
+                <span class="arcade-card-icon mode-emblem-frame" aria-hidden="true" data-art-mode="versus"><span class="mode-emblem-fallback" data-i18n="modals.play.icon.versus"></span></span>
                 <span class="arcade-card-title" data-i18n="versus.card.title"></span>
                 <span class="arcade-card-desc" data-i18n="versus.card.description"></span>
                 <span id="arcade-best-versus" class="arcade-card-best gold-text"></span>
@@ -757,6 +759,10 @@
         <label class="settings-controller-field">
           <input id="input-left-handed" type="checkbox">
           <span data-i18n="modals.settings.leftHanded"></span>
+        </label>
+        <label class="settings-controller-field">
+          <input id="input-backdrops" type="checkbox">
+          <span data-i18n="modals.settings.backdrops"></span>
         </label>
       </section>
       <section class="settings-controller settings-group" aria-labelledby="settings-controller-title">

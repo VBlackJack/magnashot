@@ -653,6 +653,14 @@ export const uiGamepadMethods = {
       syncLeftHanded(el.inputLeftHanded.checked);
     });
     syncLeftHanded(this.storageManager.getLeftHanded?.() ?? false);
+    el.inputBackdrops = document.getElementById?.('input-backdrops') ?? null;
+    if (el.inputBackdrops) {
+      el.inputBackdrops.checked = this.storageManager.getIllustratedBackdrops?.() ?? true;
+      el.inputBackdrops.addEventListener('change', () => {
+        this.storageManager.setIllustratedBackdrops?.(el.inputBackdrops.checked);
+        this.renderer?.setIllustratedBackdrops?.(el.inputBackdrops.checked);
+      });
+    }
     el.inputPbGhost = document.getElementById?.('input-pb-ghost') ?? null;
     if (el.inputPbGhost) {
       el.inputPbGhost.checked = Boolean(this.storageManager.getPbGhostEnabled?.());
