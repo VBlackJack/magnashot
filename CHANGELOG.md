@@ -5,6 +5,10 @@ All notable changes to **MagnaShot** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Illustrated worlds** (`src/core/Worlds.js`, `src/game/BackdropLoader.js`, `src/game/RendererBackdrop.js`, `configs/game.json`): the campaign plays in front of seven painted worlds, three chapters each, and every arcade mode has its own. A world's accent tints the walls, grid and horizon glow; its name opens the banner of its first level and heads the chapter's stars on the campaign map. High contrast, Polarity Duel boards and Deep Space stay plain.
+- **World arena and Illustrated backdrops setting** (`src/ui/WorkshopView.js`, `index.html`): a free *World* arena, now the default for players who never chose one, follows the campaign and the modes; paid themes show their own picture, and the previews show it. A setting turns all pictures off.
+- **Illustrated rank medallions** (`art/ranks/`, `src/ui/UIRank.js`, `styles/modals.css`): one metal ring per rank title; the drawn medallion remains when the image is unavailable, in high contrast and in forced colours.
+- **Page accent on wide screens** (`styles/main.css`, `src/main.js`): the page around the board takes a faint light in the colour of the world.
 - **Player rank** (`src/core/PlayerRank.js`, `src/core/StorageRank.js`, `configs/game.json`): a long-term progression from rank 1 to 50 with ten localized titles. XP is derived from what the game already stores (shots backed by play time, campaign and Puzzle stars, achievements, Polarity Duel wins against the CPU), so continuing or restarting a run never pays twice. Each rank pays 20 coins once; existing profiles are credited for their cleared levels and paid in one lump.
 - **Rank on screen** (`src/ui/UIRank.js`, `index.html`, `styles/modals.css`, `locales/*.json`): a rank strip with XP gained on the victory, game over and Polarity Duel (versus CPU) result cards, a rank line in the menu's stats card, and a profile header in *My stats*.
 - **Persistent storage request**: after the first finished run, the browser is asked once to keep the local profile.
@@ -16,6 +20,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Progress backup** (`src/core/ProgressBackup.js`): the backup carries the rank object; importing a backup without it clears the stored one so it is computed again from the imported progress.
 
 ### Fixed
+- **Arena and laser trail cards** (`styles/modals.css`): they are boxed like the sphere style cards instead of stacking loose text.
 - **Danger Line Moving Mid-Run on Phones** (`styles/responsive.css`): a longer score or a new badge no longer wraps the HUD, which used to shrink the board and raise the danger line under the spheres.
 - **First Visit to a Mode** (`src/game/EngineDiscovery.js`, `src/game/EngineModes.js`, `src/game/GameEngine.js`, `src/ui/UIHudRefresh.js`): the mode's objective banner comes first; the pending discovery hint waits for it, without being learned or using up its turns, and the two never show together.
 - **Launcher Queue and Swap Cue** (`src/game/Renderer.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): the queue steps away from the launcher in Orbital, and the tap-to-swap cue sits between the launcher and the next sphere in every posture (hidden where they overlap).
