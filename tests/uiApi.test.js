@@ -391,7 +391,10 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'claimChests',
   'showChestMessage',
   'syncVictoryChestLine',
-  'bindChestEvents'
+  'bindChestEvents',
+  'syncSkipOffer',
+  'skipStuckLevel',
+  'bindLevelSkipEvents'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {

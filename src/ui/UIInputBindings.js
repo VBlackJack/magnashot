@@ -727,6 +727,7 @@ function bindRoundFlowControls(ui) {
     ui.engine.restartCurrent();
   });
   els.btnSameSeedGameOver?.addEventListener('click', () => ui.retrySameFluxSeed());
+  ui.bindLevelSkipEvents?.();
   els.btnLevelsGameOver.addEventListener('click', () => {
     ui.hideAllModals();
     ui.openPlayHub();

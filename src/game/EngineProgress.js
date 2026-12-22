@@ -84,6 +84,23 @@ export const engineProgressMethods = {
     this.recordRunOutcome(OUTCOME_QUIT);
   },
 
+  /** @returns {boolean} True when the lost campaign level may be skipped. */
+  canSkipLevel() {
+    return !this.isVersusRole
+      && this.mode === GAME_MODES.CAMPAIGN
+      && this.state === GAME_STATES.GAME_OVER
+      && this.storageManager.canSkipLevel?.(this.currentLevelId) === true;
+  },
+
+  /** Skips the lost level and starts the next one; no reward and no event of a clear. */
+  skipLevel() {
+    if (!this.canSkipLevel() || !this.storageManager.skipLevel(this.currentLevelId)) {
+      return false;
+    }
+    this.startCampaignLevel(this.currentLevelId + 1);
+    return true;
+  },
+
   /** Notes the XP a run starts with, so its result screen can show what the run added. */
   captureRankBaseline() {
     if (this.isVersusRole) {

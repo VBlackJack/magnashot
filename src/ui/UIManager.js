@@ -68,6 +68,7 @@ import { uiHudRefreshMethods } from './UIHudRefresh.js';
 import { uiStatsMethods, STATS_TABS } from './UIStats.js';
 import { uiRankMethods } from './UIRank.js';
 import { uiChestMethods } from './UIChests.js';
+import { uiLevelSkipMethods } from './UILevelSkip.js';
 import { uiGhostDuelMethods } from './UIGhostDuel.js';
 import { uiVersusMethods } from './UIVersus.js';
 import { uiCalibrationMethods } from './UICalibration.js';
@@ -255,7 +256,8 @@ function cacheRewardElements() {
     btnClaimAllChests: document.getElementById('btn-claim-all-chests'),
     campaignMapBadge: document.getElementById('campaign-map-badge'),
     campaignMapBadgeText: document.getElementById('campaign-map-badge-text'),
-    btnVictoryChest: document.getElementById('btn-victory-chest')
+    btnVictoryChest: document.getElementById('btn-victory-chest'),
+    btnSkipLevel: document.getElementById('btn-skip-level')
   };
 }
 
@@ -1599,6 +1601,7 @@ installMethods(UIManager, uiHudRefreshMethods);
 installMethods(UIManager, uiStatsMethods);
 installMethods(UIManager, uiRankMethods);
 installMethods(UIManager, uiChestMethods);
+installMethods(UIManager, uiLevelSkipMethods);
 installMethods(UIManager, uiGhostDuelMethods);
 installMethods(UIManager, uiVersusMethods);
 installMethods(UIManager, uiVersusLocalMethods);

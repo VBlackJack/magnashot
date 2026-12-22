@@ -777,7 +777,7 @@ function findNextLockedModeHint(storage, gameConfig) {
   if (!unlocks || !storage) {
     return null;
   }
-  const cleared = Math.max(0, (storage.getUnlockedLevel?.() || 1) - 1);
+  const cleared = storage.getClearedCampaignLevel?.() ?? Math.max(0, (storage.getUnlockedLevel?.() || 1) - 1);
   let closest = null;
   for (const [mode, reqLevel] of Object.entries(unlocks)) {
     if (Number.isFinite(reqLevel) && cleared < reqLevel && (!closest || reqLevel < closest.reqLevel)) {

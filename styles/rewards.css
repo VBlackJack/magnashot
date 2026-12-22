@@ -113,6 +113,15 @@
   vertical-align: middle;
 }
 
+.level-tile-skip {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-info-soft);
+}
+
 .chest-badge.hidden,
 .chest-claim-all.hidden,
 .victory-chest-line.hidden {

@@ -233,6 +233,10 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   describeChapterChests: P.NULL,
   listReadyChests: P.EMPTY_ARRAY,
   claimChapterChests: P.NULL,
+  // Skipping a stuck campaign level: a duel board never does.
+  getSkippedLevels: P.EMPTY_ARRAY,
+  canSkipLevel: P.FALSE,
+  skipLevel: P.FALSE,
 
   getVersusTiers: P.EMPTY_ARRAY,
   getVersusRecords: P.EMPTY_OBJECT,

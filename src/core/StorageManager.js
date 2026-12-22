@@ -27,6 +27,8 @@ import { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION, storageMigrationMethods }
 import { storageCosmeticsMethods } from './StorageCosmetics.js';
 import { storageRankMethods } from './StorageRank.js';
 import { storageChestMethods } from './StorageChests.js';
+import { storageLevelSkipMethods } from './StorageLevelSkip.js';
+import { highestClearedByUnlock } from './LevelSkip.js';
 
 export { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION };
 
@@ -68,6 +70,7 @@ export class StorageManager {
     this.playerStatsConfig = null;
     this.playerRankConfig = null;
     this.chapterChestsConfig = null;
+    this.levelSkipConfig = null;
     this.shotTimelineConfig = null;
     this.ghostDuelConfig = null;
     this.bountiesConfig = null;
@@ -98,6 +101,7 @@ export class StorageManager {
     this.playerStatsConfig = gameConfig.playerStats || {};
     this.playerRankConfig = gameConfig.playerRank || null;
     this.chapterChestsConfig = gameConfig.chapterChests || null;
+    this.levelSkipConfig = gameConfig.levelSkip || null;
     this.shotTimelineConfig = gameConfig.shotTimeline || {};
     this.ghostDuelConfig = gameConfig.ghostDuel || {};
     this.bountiesConfig = gameConfig.bounties || {};
@@ -1388,10 +1392,14 @@ export class StorageManager {
     return key ? StorageManager.sanitizeModeUnlocks(this.readJsonObject(key), this.modeUnlocksConfig) : {};
   }
 
-  /** @returns {number} Highest cleared campaign level, from the unlocked level and the level stats. */
+  /**
+   * @returns {number} Highest cleared campaign level, from the level stats and the unlocked level.
+   *   A skipped level opens the next one without counting as cleared.
+   */
   getClearedCampaignLevel() {
-    let cleared = this.getUnlockedLevel() - 1;
-    for (const [levelId, entry] of Object.entries(this.getLevelStats())) {
+    const stats = this.getLevelStats();
+    let cleared = highestClearedByUnlock(this.getUnlockedLevel(), this.getSkippedLevels(), stats);
+    for (const [levelId, entry] of Object.entries(stats)) {
       const level = Number.parseInt(levelId, 10);
       if (entry.stars > 0 && Number.isFinite(level)) {
         cleared = Math.max(cleared, level);
@@ -1871,3 +1879,4 @@ installMethods(StorageManager, storageMigrationMethods);
 installMethods(StorageManager, storageCosmeticsMethods);
 installMethods(StorageManager, storageRankMethods);
 installMethods(StorageManager, storageChestMethods);
+installMethods(StorageManager, storageLevelSkipMethods);

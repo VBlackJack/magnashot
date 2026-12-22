@@ -889,6 +889,7 @@
       },
       "starsTotal": "Étoiles de campagne : {{stars}} / {{maxStars}} ★",
       "card": {
+        "skipped": "Niveau passé : aucune étoile pour le moment",
         "locked": "Verrouillé : terminez le niveau {{previous}}",
         "ariaLocked": "Niveau {{id}} : {{name}}, verrouillé, terminez le niveau {{previous}}",
         "aria": "Niveau {{id}} : {{name}}, {{stars}} étoiles sur {{maxStars}}, {{best}}",
@@ -994,8 +995,10 @@
         "aria": "Niveaux de {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, niveau passé",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -1719,6 +1722,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Niveau {{level}} passé. Le niveau {{next}} commence.",
       "title": {
         "main": "Rupture Magnétique !"
       },
@@ -1745,6 +1749,7 @@
         "mergeSummary": "Calibre atteint : {{tier}} (record : {{best}}) • Pièces : +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Passer ce niveau",
         "continueShots": "+{{shots}} tirs ({{cost}} ⬡)",
         "retry": "Réessayer",
         "sameSeed": "Même Graine (#{{seed}})",

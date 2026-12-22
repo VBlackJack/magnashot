@@ -4520,4 +4520,38 @@ describe('reasons to come back (desktop)', () => {
       await context.close();
     }
   });
+
+  test('after five losses the game over screen offers to skip, and the map marks the level', async () => {
+    const level = 3;
+    const losses = GAME_CONFIG.levelSkip.lossesRequired;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(level - 1)), unlockedLevel: String(level) })
+    });
+    try {
+      const lose = async () => {
+        await startLevel(page, level);
+        await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+        await waitShown(page, '#modal-gameover');
+      };
+      for (let i = 1; i < losses; i++) {
+        await lose();
+        assert.equal(await page.locator('#btn-skip-level').isVisible(), false);
+      }
+      await lose();
+      await waitShown(page, '#btn-skip-level');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-retry', 'Try Again stays the main action');
+      await page.click('#btn-skip-level');
+      await page.waitForFunction((next) => window.__fluxEngine.currentLevelId === next, level + 1);
+
+      await openCampaignMap(page, desktop);
+      const tile = page.locator(`#levels-grid [data-level-id="${level}"]`);
+      assert.equal(await tile.locator('.level-tile-skip').textContent(), '>>');
+      assert.ok((await tile.getAttribute('aria-label')).includes('skipped'));
+      await tile.click();
+      assert.equal(await textOf(page, '#levels-detail-best'), localeText('en', 'modals.levelSelect.card.skipped'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
 });

@@ -2823,6 +2823,9 @@
       "standard": [40, 75, 105]
     }
   },
+  "levelSkip": {
+    "lossesRequired": 5
+  },
   "storage": {
     "prefix": "magnashot_v1_",
     "progressBackup": {
@@ -2830,7 +2833,7 @@
       "version": 1,
       "maxBytes": 1048576,
       "journalKey": "progress_import_journal",
-      "derivedFields": ["playerRank", "chapterChests"],
+      "derivedFields": ["playerRank", "chapterChests", "skippedLevels"],
       "filename": "magnashot-progress.json",
       "fields": {
         "unlockedLevel": "integer",
@@ -2880,6 +2883,7 @@
         "playerStats": "object",
         "playerRank": "object",
         "chapterChests": "object",
+        "skippedLevels": "array",
         "bounties": "object",
         "weeklyMastery": "object",
         "dailyPuzzlesCleared": "integer",
@@ -2979,6 +2983,7 @@
       "playerStats": "player_stats",
       "playerRank": "player_rank",
       "chapterChests": "chapter_chests",
+      "skippedLevels": "skipped_levels",
       "storagePersistAsked": "storage_persist_asked",
       "ghostDuels": "ghost_duels",
       "ghostAlias": "ghost_alias",

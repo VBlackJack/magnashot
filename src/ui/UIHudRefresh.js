@@ -968,6 +968,7 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
   ui.closeDrawer({ resume: false });
   const { reasonKey, scoreText, nearMissText, duelText } = syncGameOverStatsSummary(ui, engine, extra, bestScore);
   syncGameOverActionButtons(ui, engine);
+  ui.syncSkipOffer?.(engine);
   if (transitionedState) {
     ui.shareCopied = false;
     ui.refreshChallengeUrl();

@@ -889,6 +889,7 @@
       },
       "starsTotal": "Campaign stars: {{stars}} / {{maxStars}} ★",
       "card": {
+        "skipped": "Skipped: no star yet",
         "locked": "Locked: clear level {{previous}}",
         "ariaLocked": "Level {{id}}: {{name}}, locked, clear level {{previous}}",
         "aria": "Level {{id}}: {{name}}, {{stars}} of {{maxStars}} stars, {{best}}",
@@ -994,8 +995,10 @@
         "aria": "Levels of {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, skipped",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -1719,6 +1722,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Level {{level}} skipped. Level {{next}} starts.",
       "title": {
         "main": "Magnetic Breach!"
       },
@@ -1745,6 +1749,7 @@
         "mergeSummary": "Best Calibre: {{tier}} (best: {{best}}) • Coins: +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Skip this level",
         "continueShots": "+{{shots}} Shots ({{cost}} ⬡)",
         "retry": "Try Again",
         "sameSeed": "Same Seed (#{{seed}})",
