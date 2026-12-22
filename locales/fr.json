@@ -206,12 +206,12 @@
         "aria": {
           "fuseCalibre": {
             "last": "Contrat : fusionner un calibre {{target}}, dernier lâcher en cours",
-            "one": "Contrat : fusionner un calibre {{target}}, {{count}} lâcher restant",
+          "one": "Contrat : fusionner un calibre {{target}}, {{count}} lâcher restant",
             "other": "Contrat : fusionner un calibre {{target}}, {{count}} lâchers restants"
           },
           "fusionCount": {
             "last": "Contrat, fusions : {{progress}} sur {{target}}, dernier lâcher en cours",
-            "one": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâcher restant",
+          "one": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâcher restant",
             "other": "Contrat, fusions : {{progress}} sur {{target}}, {{count}} lâchers restants"
           }
         }
@@ -2043,63 +2043,25 @@
         "done": "Fait ✓",
         "reward": "+{{coins}} ⬡",
         "items": {
-          "pinball_cores": {
-            "title": "Allumer {{target}} plots centraux en Flipper"
-          },
-          "convoy_snapbacks": {
-            "title": "Déclencher {{target}} jonctions en Convoi"
-          },
-          "orbital_catches": {
-            "title": "Capter {{target}} sphères dans les arcs orbitaux"
-          },
-          "merge_fusions": {
-            "title": "Fusionner {{target}} sphères en Bassin de Fusion"
-          },
-          "slingshot_cores": {
-            "title": "Briser {{target}} Noyaux Radiants en Fronde"
-          },
-          "hex_waves": {
-            "title": "Terminer {{target}} vagues en Grille Hexa"
-          },
-          "endless_waves": {
-            "title": "Terminer {{target}} vagues en Survie"
-          },
-          "flux_stages": {
-            "title": "Terminer {{target}} formes en Mode Flux"
-          },
-          "boss_rush_waves": {
-            "title": "Vaincre {{target}} vagues Boss en Boss Rush"
-          },
-          "campaign_levels": {
-            "title": "Terminer {{target}} niveaux de Campagne"
-          },
-          "classic_stages": {
-            "title": "Terminer {{target}} étapes en Puriste"
-          },
-          "puzzle_clears": {
-            "title": "Résoudre {{target}} niveaux en Puzzle"
-          },
-          "blitz_fevers": {
-            "title": "Déclencher {{target}} fois la Fièvre en Blitz 90s"
-          },
-          "cascade_shelves": {
-            "title": "Vider {{target}} paliers en Cascade"
-          },
-          "versus_wins": {
-            "title": "Gagner {{target}} Duel de polarité contre l'ordinateur"
-          },
-          "any_groups": {
-            "title": "Détruire {{target}} groupes magnétiques"
-          },
-          "any_avalanches": {
-            "title": "Faire tomber {{target}} sphères en avalanche"
-          },
-          "overcharge_bursts": {
-            "title": "Remplir la surcharge {{target}} fois"
-          },
-          "daily_clear": {
-            "title": "Terminer une partie du Défi du jour"
-          }
+          "pinball_cores": { "title": "Allumer {{target}} plots centraux en Flipper" },
+          "convoy_snapbacks": { "title": "Déclencher {{target}} jonctions en Convoi" },
+          "orbital_catches": { "title": "Capter {{target}} sphères dans les arcs orbitaux" },
+          "merge_fusions": { "title": "Fusionner {{target}} sphères en Bassin de Fusion" },
+          "slingshot_cores": { "title": "Briser {{target}} Noyaux Radiants en Fronde" },
+          "hex_waves": { "title": "Terminer {{target}} vagues en Grille Hexa" },
+          "endless_waves": { "title": "Terminer {{target}} vagues en Survie" },
+          "flux_stages": { "title": "Terminer {{target}} formes en Mode Flux" },
+          "boss_rush_waves": { "title": "Vaincre {{target}} vagues Boss en Boss Rush" },
+          "campaign_levels": { "title": "Terminer {{target}} niveaux de Campagne" },
+          "classic_stages": { "title": "Terminer {{target}} étapes en Puriste" },
+          "puzzle_clears": { "title": "Résoudre {{target}} niveaux en Puzzle" },
+          "blitz_fevers": { "title": "Déclencher {{target}} fois la Fièvre en Blitz 90s" },
+          "cascade_shelves": { "title": "Vider {{target}} paliers en Cascade" },
+          "versus_wins": { "title": "Gagner {{target}} Duel de polarité contre l'ordinateur" },
+          "any_groups": { "title": "Détruire {{target}} groupes magnétiques" },
+          "any_avalanches": { "title": "Faire tomber {{target}} sphères en avalanche" },
+          "overcharge_bursts": { "title": "Remplir la surcharge {{target}} fois" },
+          "daily_clear": { "title": "Terminer une partie du Défi du jour" }
         }
       },
       "arcade": {

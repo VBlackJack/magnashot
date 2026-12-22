@@ -206,12 +206,12 @@
         "aria": {
           "fuseCalibre": {
             "last": "Contract: fuse a calibre {{target}}, last drop in play",
-            "one": "Contract: fuse a calibre {{target}}, {{count}} drop left",
+          "one": "Contract: fuse a calibre {{target}}, {{count}} drop left",
             "other": "Contract: fuse a calibre {{target}}, {{count}} drops left"
           },
           "fusionCount": {
             "last": "Contract: fusions {{progress}} of {{target}}, last drop in play",
-            "one": "Contract: fusions {{progress}} of {{target}}, {{count}} drop left",
+          "one": "Contract: fusions {{progress}} of {{target}}, {{count}} drop left",
             "other": "Contract: fusions {{progress}} of {{target}}, {{count}} drops left"
           }
         }
@@ -2043,63 +2043,25 @@
         "done": "Done ✓",
         "reward": "+{{coins}} ⬡",
         "items": {
-          "pinball_cores": {
-            "title": "Light {{target}} Core Pegs in Pinball"
-          },
-          "convoy_snapbacks": {
-            "title": "Trigger {{target}} Gap Snapbacks in Convoy"
-          },
-          "orbital_catches": {
-            "title": "Catch {{target}} Orbiters in Orbital Arcs"
-          },
-          "merge_fusions": {
-            "title": "Fuse {{target}} spheres in Merge Basin"
-          },
-          "slingshot_cores": {
-            "title": "Shatter {{target}} Radiant Cores in Slingshot"
-          },
-          "hex_waves": {
-            "title": "Clear {{target}} waves in Hex Grid"
-          },
-          "endless_waves": {
-            "title": "Clear {{target}} waves in Survival"
-          },
-          "flux_stages": {
-            "title": "Clear {{target}} shapes in Flux Mode"
-          },
-          "boss_rush_waves": {
-            "title": "Defeat {{target}} Boss Waves in Boss Rush"
-          },
-          "campaign_levels": {
-            "title": "Clear {{target}} Campaign levels"
-          },
-          "classic_stages": {
-            "title": "Clear {{target}} stages in Purist"
-          },
-          "puzzle_clears": {
-            "title": "Solve {{target}} Puzzle stages"
-          },
-          "blitz_fevers": {
-            "title": "Trigger Fever {{target}} times in Blitz 90s"
-          },
-          "cascade_shelves": {
-            "title": "Clear {{target}} shelves in Cascade"
-          },
-          "versus_wins": {
-            "title": "Win {{target}} Polarity Duel against CPU"
-          },
-          "any_groups": {
-            "title": "Clear {{target}} magnetic groups"
-          },
-          "any_avalanches": {
-            "title": "Drop {{target}} spheres in Avalanches"
-          },
-          "overcharge_bursts": {
-            "title": "Fill Overcharge {{target}} times"
-          },
-          "daily_clear": {
-            "title": "Complete a Daily Challenge run"
-          }
+          "pinball_cores": { "title": "Light {{target}} Core Pegs in Pinball" },
+          "convoy_snapbacks": { "title": "Trigger {{target}} Gap Snapbacks in Convoy" },
+          "orbital_catches": { "title": "Catch {{target}} Orbiters in Orbital Arcs" },
+          "merge_fusions": { "title": "Fuse {{target}} spheres in Merge Basin" },
+          "slingshot_cores": { "title": "Shatter {{target}} Radiant Cores in Slingshot" },
+          "hex_waves": { "title": "Clear {{target}} waves in Hex Grid" },
+          "endless_waves": { "title": "Clear {{target}} waves in Survival" },
+          "flux_stages": { "title": "Clear {{target}} shapes in Flux Mode" },
+          "boss_rush_waves": { "title": "Defeat {{target}} Boss Waves in Boss Rush" },
+          "campaign_levels": { "title": "Clear {{target}} Campaign levels" },
+          "classic_stages": { "title": "Clear {{target}} stages in Purist" },
+          "puzzle_clears": { "title": "Solve {{target}} Puzzle stages" },
+          "blitz_fevers": { "title": "Trigger Fever {{target}} times in Blitz 90s" },
+          "cascade_shelves": { "title": "Clear {{target}} shelves in Cascade" },
+          "versus_wins": { "title": "Win {{target}} Polarity Duel against CPU" },
+          "any_groups": { "title": "Clear {{target}} magnetic groups" },
+          "any_avalanches": { "title": "Drop {{target}} spheres in Avalanches" },
+          "overcharge_bursts": { "title": "Fill Overcharge {{target}} times" },
+          "daily_clear": { "title": "Complete a Daily Challenge run" }
         }
       },
       "arcade": {
