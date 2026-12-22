@@ -42,6 +42,7 @@ const PHONES = Object.freeze([
   { width: 288, height: 640 }
 ]);
 const TOUCH_TARGET_PX = 44;
+const HUD_TOP_GAP_PX = 4;
 const TOLERANCE_PX = 1;
 const LONG_SCORE = 1234567;
 /** Half-width drags that take the badge strip from one end to the other with room to spare. */
@@ -88,6 +89,12 @@ async function openPhone(viewport, language, { initScript = null } = {}) {
     await page.addInitScript(initScript);
   }
   await page.goto(server.origin);
+  await captureEngine(page);
+  return { context, page, errors };
+}
+
+/** Exposes the running engine as window.__engine; call it again after a reload. */
+async function captureEngine(page) {
   await page.evaluate(async () => {
     const { GameEngine } = await import('/src/game/GameEngine.js');
     const original = GameEngine.prototype.getTimeScale;
@@ -97,7 +104,6 @@ async function openPhone(viewport, language, { initScript = null } = {}) {
     };
   });
   await page.waitForFunction(() => Boolean(window.__engine));
-  return { context, page, errors };
 }
 
 /** Two frames: the resize observer of the stage has run. */
@@ -129,7 +135,10 @@ const measure = (page) =>
       const el = document.querySelector(selector);
       return el.checkVisibility() ? el.getBoundingClientRect() : null;
     };
+    const board = document.querySelector('#game-canvas').getBoundingClientRect();
     return {
+      boardTop: board.top,
+      boardHeight: board.height,
       barHeight: bar.getBoundingClientRect().height,
       logicalHeight: engine.gameConfig.canvas.logicalHeight,
       dangerLineY: engine.gameConfig.canvas.dangerLineY,
@@ -155,6 +164,8 @@ function assertSameBoard(start, now, label) {
   assert.equal(now.barHeight, start.barHeight, `${label}: the HUD bar height changed`);
   assert.equal(now.logicalHeight, start.logicalHeight, `${label}: the board height changed`);
   assert.equal(now.dangerLineY, start.dangerLineY, `${label}: the danger line moved`);
+  assert.equal(now.boardTop, start.boardTop, `${label}: the board moved`);
+  assert.equal(now.boardHeight, start.boardHeight, `${label}: the board was resized`);
   assert.ok(now.barOverflow <= TOLERANCE_PX, `${label}: the HUD bar overflows by ${now.barOverflow}px`);
   assert.ok(now.pageOverflow <= TOLERANCE_PX, `${label}: the page scrolls sideways`);
   for (const button of now.buttons) {
@@ -296,6 +307,36 @@ for (const viewport of PHONES) {
     }
   });
 
+  test(`${viewport.width}x${viewport.height}: the first HUD row is centred alone and keeps a top gap above badges`, async () => {
+    const { context, page } = await openPhone(viewport, 'fr');
+    try {
+      await startMode(page, 'campaign');
+      const rows = () =>
+        page.evaluate(() => {
+          const bar = document.querySelector('.hud-bar').getBoundingClientRect();
+          const menu = document.querySelector('#btn-menu').getBoundingClientRect();
+          return {
+            above: menu.top - bar.top,
+            below: bar.bottom - menu.bottom,
+            barHeight: bar.height,
+            boardTop: document.querySelector('#game-canvas').getBoundingClientRect().top,
+            badges: document.querySelectorAll('.hud-badges-row > :not(.hidden)').length
+          };
+        });
+      const alone = await rows();
+      assert.equal(alone.badges, 0);
+      assert.ok(Math.abs(alone.above - alone.below) <= TOLERANCE_PX, `${alone.above}px above, ${alone.below}px below`);
+      await driveBadges(page);
+      const badged = await rows();
+      assert.ok(badged.badges > 0);
+      assert.equal(badged.above, HUD_TOP_GAP_PX);
+      assert.equal(badged.barHeight, alone.barHeight);
+      assert.equal(badged.boardTop, alone.boardTop);
+    } finally {
+      await context.close();
+    }
+  });
+
   test(`${viewport.width}x${viewport.height}: the swap cue sits between the launcher and the next sphere`, async () => {
     const { context, page } = await openPhone(viewport, 'fr');
     try {
@@ -431,6 +472,19 @@ async function shootOnce(page) {
   await page.waitForFunction(() => !window.__engine.physicsWorld.projectile, null, { timeout: SHOT_TIMEOUT_MS });
 }
 
+/** Anchors a sphere just above the danger line, where any rise of the line ends the run. */
+const leaveSphereAtRisk = (page) =>
+  page.evaluate((gap) => {
+    const engine = window.__engine;
+    engine.dismissLevelIntro();
+    const sphere = engine.physicsWorld.balls[0];
+    sphere.isAnchor = true;
+    sphere.x = sphere.anchorX = 60;
+    sphere.y = sphere.anchorY = engine.gameConfig.canvas.dangerLineY - sphere.radius - gap;
+    sphere.prevX = sphere.x;
+    sphere.prevY = sphere.y;
+  }, LINE_GAP_PX);
+
 const boardState = (page) =>
   page.evaluate(() => {
     const engine = window.__engine;
@@ -470,16 +524,7 @@ for (const [name, change] of Object.entries(CHANGES)) {
     try {
       await startMode(page, 'flux');
       await shootOnce(page);
-      await page.evaluate((gap) => {
-        const engine = window.__engine;
-        engine.dismissLevelIntro();
-        const sphere = engine.physicsWorld.balls[0];
-        sphere.isAnchor = true;
-        sphere.x = sphere.anchorX = 60;
-        sphere.y = sphere.anchorY = engine.gameConfig.canvas.dangerLineY - sphere.radius - gap;
-        sphere.prevX = sphere.x;
-        sphere.prevY = sphere.y;
-      }, LINE_GAP_PX);
+      await leaveSphereAtRisk(page);
       const before = await boardState(page);
 
       await change(page);
@@ -523,3 +568,52 @@ test('a restart after the first shot takes the viewport of the moment', async ()
     await context.close();
   }
 });
+
+/** Play after Resume long enough for the board to be judged against the line. */
+const RESUMED_PLAY_MS = 1500;
+
+const RELOADS = Object.freeze({
+  'a shorter viewport': { width: PHONE.width, height: 720 },
+  landscape: { width: PHONE.height, height: PHONE.width }
+});
+
+const RESUMED_MODES = Object.freeze({
+  endless: () => window.__engine.startEndlessMode(),
+  campaign: () => window.__engine.startCampaignLevel(2),
+  classic: () => window.__engine.startClassicMode(1)
+});
+
+for (const [mode, start] of Object.entries(RESUMED_MODES)) {
+  for (const [where, size] of Object.entries(RELOADS)) {
+    test(`a ${mode} run reloaded on ${where} keeps its board and goes on`, async () => {
+      const { context, page, errors } = await openPhone(PHONE, 'en');
+      try {
+        await page.evaluate(start);
+        await settle(page);
+        await shootOnce(page);
+        await leaveSphereAtRisk(page);
+        await page.evaluate(() => window.__engine.saveRunSnapshot({ force: true }));
+        const before = await boardState(page);
+
+        await page.setViewportSize(size);
+        await page.reload();
+        await captureEngine(page);
+        await settle(page);
+        assert.equal(await page.evaluate(() => window.__engine.state), 'paused');
+        await page.evaluate(() => window.__engine.togglePause());
+        await page.waitForTimeout(RESUMED_PLAY_MS);
+        const after = await boardState(page);
+
+        assert.equal(after.state, 'playing', 'the run ended by itself');
+        assert.deepEqual(
+          [after.logicalHeight, after.dangerLineY, after.launcherY],
+          [before.logicalHeight, before.dangerLineY, before.launcherY]
+        );
+        assert.ok(Math.abs(after.stretch) < 0.01);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}

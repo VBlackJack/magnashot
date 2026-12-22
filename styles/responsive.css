@@ -975,7 +975,8 @@
  */
 @media (max-width: 680px) and (orientation: portrait) {
   :root {
-    --hud-badge-strip-height: 24px;
+    --hud-badge-strip-height: 20px;
+    --hud-top-gap: 4px;
     --hud-shots-width: 92px;
   }
   .hud-bar {
@@ -983,7 +984,12 @@
     grid-template-columns: auto minmax(0, 1fr) auto var(--hud-shots-width) auto;
     grid-template-rows: var(--touch-target) var(--hud-badge-strip-height);
     gap: 0 6px;
+    padding-top: var(--hud-top-gap);
     padding-bottom: 0;
+  }
+  /* No badge to show: the first row takes the middle of the bar. A translate moves nothing else. */
+  .hud-bar:not(:has(.hud-badges-row > :not(.hidden))) :is(.hud-menu-btn, .hud-hint-btn, .hud-fullscreen-btn, .hud-stat-box) {
+    translate: 0 calc((var(--hud-badge-strip-height) - var(--hud-top-gap)) / 2);
   }
   .hud-center-info,
   .hud-mode-row {
