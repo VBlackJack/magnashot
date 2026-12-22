@@ -418,7 +418,10 @@ const CHANGES = Object.freeze({
   'a rotation to landscape': (page) => page.setViewportSize({ width: PHONE.height, height: PHONE.width }),
   'a gamepad plugged in': async (page) => {
     await page.evaluate(() => window.__connectPad());
-    await page.waitForFunction(() => document.querySelector('#btn-fullscreen-hud') !== null);
+    // The first press switches the input mode, which moves the launcher dock below the board.
+    await page.evaluate(() => Object.assign(window.__pads[0].buttons[12], { pressed: true, value: 1 }));
+    await page.waitForFunction(() => Object.values(document.documentElement.dataset).includes('gamepad'));
+    await page.evaluate(() => Object.assign(window.__pads[0].buttons[12], { pressed: false, value: 0 }));
   }
 });
 
