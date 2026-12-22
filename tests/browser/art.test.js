@@ -305,22 +305,46 @@ test('the previous config, without art, still boots, introduces the level and op
   }
 });
 
-test('on a landscape phone the emblems cut no French mode description', async () => {
-  const { context, page } = await openPage({ viewport: { width: 844, height: 390 }, locale: 'fr-FR', serviceWorkers: 'block' });
-  try {
-    await page.addInitScript((save) => {
-      for (const [key, value] of Object.entries(save)) localStorage.setItem(key, value);
-    }, VETERAN_SAVE);
-    await page.goto(server.origin, { waitUntil: 'networkidle' });
-    await openHub(page);
-    await page.locator('#tab-play-arcade').click();
-    const descriptions = page.locator('#modal-play .arcade-mode-card .arcade-card-desc').filter({ visible: true });
-    await descriptions.first().waitFor({ timeout: WAIT_MS });
-    const cut = await descriptions.evaluateAll((elements) =>
-      elements.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.closest('.arcade-mode-card').id)
-    );
-    assert.deepEqual(cut, []);
-  } finally {
-    await context.close();
-  }
-});
+/** Linux and Android fonts are wider than the Windows ones; see interfaceLayout.test.js. */
+const WIDE_FONT_CSS = '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }';
+
+/** Through the CSSOM: the page's policy refuses an injected style element. */
+const useWideFont = (page) =>
+  page.evaluate((rule) => {
+    const sheet = document.styleSheets[document.styleSheets.length - 1];
+    sheet.insertRule(rule, sheet.cssRules.length);
+  }, WIDE_FONT_CSS);
+
+for (const [fontName, isWide] of [['system font', false], ['wide font', true]]) {
+  test(`on a landscape phone the emblems cut no French mode description (${fontName})`, async () => {
+    const { context, page } = await openPage({ viewport: { width: 844, height: 390 }, locale: 'fr-FR', serviceWorkers: 'block' });
+    try {
+      await page.addInitScript((save) => {
+        for (const [key, value] of Object.entries(save)) localStorage.setItem(key, value);
+      }, VETERAN_SAVE);
+      await page.goto(server.origin, { waitUntil: 'networkidle' });
+      if (isWide) {
+        await useWideFont(page);
+      }
+      await openHub(page);
+      await page.locator('#tab-play-arcade').click();
+      const descriptions = page.locator('#modal-play .arcade-mode-card .arcade-card-desc').filter({ visible: true });
+      await descriptions.first().waitFor({ timeout: WAIT_MS });
+      const cut = await descriptions.evaluateAll((elements) =>
+        elements.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.closest('.arcade-mode-card').id)
+      );
+      assert.deepEqual(cut, []);
+      const [first, second] = await page
+        .locator('#modal-play .play-hub-arcade .arcade-mode-card')
+        .filter({ visible: true })
+        .evaluateAll((cards) => cards.slice(0, 2).map((card) => card.getBoundingClientRect().toJSON()));
+      assert.equal(first.top, second.top);
+      assert.equal(first.height, second.height);
+      // The header leaves less than a card: the row must start on screen, title included.
+      const title = await page.locator('#modal-play .play-hub-arcade .arcade-card-title').filter({ visible: true }).first().boundingBox();
+      assert.ok(title.y + title.height <= 390, `first title ends at ${title.y + title.height}`);
+    } finally {
+      await context.close();
+    }
+  });
+}

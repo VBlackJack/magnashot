@@ -83,11 +83,15 @@
   align-self: flex-start;
 }
 
-/* Landscape phones: the emblem narrows the text, which gets a third line to say as much. */
+/*
+ * Landscape phones: the emblem narrows the text and fonts differ between systems, so no
+ * description is clamped. The grid keeps the cards of a row the same height.
+ */
 @media (orientation: landscape) and (max-height: 500px) {
-  #modal-play .play-hub-arcade .arcade-mode-card:not(.is-locked) .arcade-card-desc {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+  #modal-play .play-hub-arcade .arcade-mode-card:not(.is-locked) .arcade-card-desc,
+  #modal-play .play-hub-arcade .arcade-mode-card.is-locked .arcade-card-desc {
+    -webkit-line-clamp: none;
+    line-clamp: none;
   }
 }
 
