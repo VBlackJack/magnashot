@@ -1,0 +1,192 @@
+/*
+ * Copyright 2026 Julien Bombled
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Mode emblems of the Play hub (src/ui/ModeEmblems.js). The frame has a fixed size, so the
+ * emoji it holds and the image that replaces it take exactly the same room.
+ */
+.mode-emblem-frame {
+  --emblem-size: 52px;
+  --emblem-gap: 12px;
+  --mode-accent: var(--accent-blue);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 75%, transparent);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--mode-accent) 30%, transparent);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.mode-emblem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.mode-emblem-frame.has-emblem .mode-emblem {
+  opacity: 1;
+}
+
+.mode-emblem-frame.has-emblem .mode-emblem-fallback {
+  visibility: hidden;
+}
+
+/* Cards: the emblem stands at the start, the text is centred beside it. */
+#modal-play .arcade-mode-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 76px;
+  padding-inline-start: calc(52px + 24px);
+}
+
+#modal-play .arcade-mode-card > .arcade-card-icon.mode-emblem-frame {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: calc(50% - var(--emblem-size) / 2);
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+#modal-play .arcade-mode-card .mode-mastery-meter {
+  flex: none;
+}
+
+/* The reward chips keep the width of their text. */
+#modal-play .arcade-mode-card > #daily-reward,
+#modal-play .arcade-mode-card > #weekly-reward {
+  align-self: flex-start;
+}
+
+/* Campaign hero: a larger emblem beside the chapter line and its star meter. */
+#modal-play .play-hub-campaign {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+}
+
+#modal-play .play-hub-campaign > * {
+  grid-column: 2;
+}
+
+#modal-play .play-hub-campaign > .play-hero-emblem {
+  --emblem-size: 64px;
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+
+#modal-play .play-hub-campaign > .play-hub-campaign-actions {
+  grid-column: 1 / -1;
+}
+
+/* The mastery star is placed on the card, not inside the text column. */
+#modal-play .play-hub-campaign > .mode-mastered-badge {
+  grid-column: auto;
+}
+
+/* Hover, keyboard focus, press and the running mode answer on the emblem too. */
+#modal-play .arcade-mode-card:not(.is-locked):hover .mode-emblem-frame,
+#modal-play .arcade-mode-card:not(.is-locked):focus-visible .mode-emblem-frame,
+#modal-play .arcade-mode-card.active-mode .mode-emblem-frame {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--mode-accent) 70%, transparent);
+  transform: scale(1.05);
+}
+
+#modal-play .arcade-mode-card:not(.is-locked):active .mode-emblem-frame {
+  transform: scale(0.96);
+}
+
+#modal-play .arcade-mode-card.is-locked .mode-emblem-frame {
+  border: 1px dashed var(--border-strong);
+  box-shadow: none;
+  filter: grayscale(1) brightness(0.65);
+}
+
+/* Phones: the arcade grid has two narrow columns, so its cards are tiles with the emblem on top. */
+@media (max-width: 680px) {
+  #modal-play .play-hub-arcade .arcade-mode-card {
+    justify-content: flex-start;
+    align-items: center;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  #modal-play .play-hub-arcade .arcade-mode-card > .arcade-card-icon.mode-emblem-frame {
+    --emblem-size: 56px;
+    position: relative;
+    inset-inline-start: auto;
+    top: auto;
+    margin-bottom: 4px;
+  }
+
+  #modal-play .play-hub-arcade .arcade-mode-card .mode-mastery-meter {
+    align-self: stretch;
+  }
+
+  /* The title is centred: the room kept for the mastery star would push it aside. */
+  #modal-play .play-hub-arcade .arcade-mode-card.is-mastered:not(.is-locked) .arcade-card-title {
+    padding-inline-end: 0;
+  }
+}
+
+:root.reduced-motion #modal-play .arcade-mode-card .mode-emblem-frame {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modal-play .arcade-mode-card .mode-emblem-frame {
+    transform: none;
+  }
+}
+
+/* High contrast: a solid, opaque border and no glow. */
+:root.high-contrast .mode-emblem-frame {
+  border-width: 2px;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  .mode-emblem-frame {
+    border-width: 2px;
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mode-emblem-frame {
+    border: 1px solid ButtonText;
+  }
+
+  #modal-play .arcade-mode-card.is-locked .mode-emblem-frame {
+    border: 1px dashed GrayText;
+  }
+}

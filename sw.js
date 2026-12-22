@@ -16,6 +16,10 @@
 
 const APP_VERSION = '1.36.1';
 const CACHE_NAME = `magnashot-cache-v${APP_VERSION}`;
+// Illustrations have their own cache, so a game release does not download them again. The
+// version is a digest of the files under art/ (tests/pwa.test.js prints the expected one).
+const ART_VERSION = '0bcf8eab7aae';
+const ART_CACHE_NAME = `magnashot-art-v${ART_VERSION}`;
 
 // The service worker cannot read configs/*.json before it has a cache, so its
 // tuning lives here as named constants.
@@ -23,7 +27,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 const NAVIGATION_FALLBACK_URL = './index.html';
 // Only caches created by this app (current and legacy names) are cleaned up: the
 // origin is shared with other apps whose Cache Storage must stay untouched.
-const OWN_CACHE_PREFIXES = Object.freeze(['magnashot-cache-', 'flux-spheres-cache-', 'magnet-balls-cache-']);
+const OWN_CACHE_PREFIXES = Object.freeze(['magnashot-cache-', 'flux-spheres-cache-', 'magnet-balls-cache-', 'magnashot-art-']);
 const CACHE_MATCH_OPTIONS = Object.freeze({ ignoreSearch: true });
 const HTTP_STATUS_OK = 200;
 // The host lets browsers reuse files for minutes without asking (GitHub Pages sends
@@ -48,6 +52,7 @@ const PRECACHE_ASSETS = [
   './styles/modals.css',
   './styles/responsive.css',
   './styles/versus.css',
+  './styles/art.css',
   './src/main.js',
   './src/core/AliasSanitizer.js',
   './src/core/AudioManager.js',
@@ -128,6 +133,7 @@ const PRECACHE_ASSETS = [
   './src/physics/SpatialHashGrid.js',
   './src/ui/CanvasInput.js',
   './src/ui/CodexView.js',
+  './src/ui/ModeEmblems.js',
   './src/ui/FluxPerkView.js',
   './src/ui/UIGamepad.js',
   './src/ui/PlayHubView.js',
@@ -167,6 +173,37 @@ const PRECACHE_ASSETS = [
   './locales/fr.json'
 ];
 
+// Not part of the atomic install: one failed image must never stop the game from installing.
+// Filled in the background after activation, and served cache first.
+const ART_ASSETS = [
+  './art/modes/mode-blitz.webp',
+  './art/modes/mode-boss-rush.webp',
+  './art/modes/mode-campaign.webp',
+  './art/modes/mode-cascade.webp',
+  './art/modes/mode-classic.webp',
+  './art/modes/mode-convoy.webp',
+  './art/modes/mode-daily.webp',
+  './art/modes/mode-endless.webp',
+  './art/modes/mode-flux.webp',
+  './art/modes/mode-hex-grid.webp',
+  './art/modes/mode-merge.webp',
+  './art/modes/mode-orbital.webp',
+  './art/modes/mode-pinball.webp',
+  './art/modes/mode-puzzle.webp',
+  './art/modes/mode-slingshot.webp',
+  './art/modes/mode-versus.webp',
+  './art/themes/theme-cryo.webp',
+  './art/themes/theme-forge.webp',
+  './art/themes/theme-synthwave.webp',
+  './art/worlds/world-drift.webp',
+  './art/worlds/world-ember.webp',
+  './art/worlds/world-glacier.webp',
+  './art/worlds/world-prism.webp',
+  './art/worlds/world-singularity.webp',
+  './art/worlds/world-storm.webp',
+  './art/worlds/world-verdant.webp'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -181,13 +218,68 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME && OWN_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
+          .filter((key) => key !== CACHE_NAME && key !== ART_CACHE_NAME && OWN_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
           .map((key) => caches.delete(key))
       )
     )
   );
   self.clients.claim();
+  // Deliberately outside waitUntil: pages must not wait for the art to be downloaded.
+  fillArtCache();
 });
+
+let artFill = null;
+
+async function addMissingArt() {
+  const cache = await caches.open(ART_CACHE_NAME);
+  await Promise.all(
+    ART_ASSETS.map(async (asset) => {
+      try {
+        if (!(await cache.match(asset))) {
+          await cache.add(new Request(asset, PRECACHE_FETCH_OPTIONS));
+        }
+      } catch {
+        // Offline, a missing file or a full disk: the next page load tries again.
+      }
+    })
+  );
+}
+
+/** Downloads the illustrations that are not cached yet; never rejects. */
+function fillArtCache() {
+  if (!artFill) {
+    artFill = addMissingArt()
+      .catch(() => undefined)
+      .finally(() => {
+        artFill = null;
+      });
+  }
+  return artFill;
+}
+
+/** Art paths are matched by suffix: the game may be served from a sub folder. */
+function isArtRequest(url) {
+  return ART_ASSETS.some((asset) => url.pathname.endsWith(asset.slice(1)));
+}
+
+async function respondArtCacheFirst(request) {
+  const cache = await caches.open(ART_CACHE_NAME);
+  const cached = await cache.match(request, CACHE_MATCH_OPTIONS);
+  if (cached) {
+    return cached;
+  }
+  try {
+    const response = await fetch(request, NETWORK_FETCH_OPTIONS);
+    if (response.status === HTTP_STATUS_OK) {
+      const cacheKey = new URL(request.url);
+      cacheKey.search = '';
+      await cache.put(cacheKey.href, response.clone()).catch(() => undefined);
+    }
+    return response;
+  } catch {
+    return Response.error();
+  }
+}
 
 async function matchCached(request) {
   const cached = await caches.match(request, CACHE_MATCH_OPTIONS);
@@ -234,6 +326,13 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
     return;
+  }
+  if (isArtRequest(new URL(request.url))) {
+    event.respondWith(respondArtCacheFirst(request));
+    return;
+  }
+  if (request.mode === 'navigate') {
+    event.waitUntil(fillArtCache());
   }
   const networkFetch = fetch(request, NETWORK_FETCH_OPTIONS);
   // Clone synchronously, before the page can start reading the body, and keep

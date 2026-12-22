@@ -34,7 +34,8 @@ export const PAGES_ENTRIES = Object.freeze([
   'configs',
   'locales',
   'styles',
-  'icons'
+  'icons',
+  'art'
 ]);
 
 export const PAGES_OUTPUT_DIR = '_site';

@@ -22,6 +22,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Arena Theme Grids** (`configs/game.json`, `src/game/Renderer.js`): paid themes now tint the grid lines and nodes, and toggling high contrast rebuilds the board background.
 - **Workshop** (`src/ui/WorkshopView.js`, `styles/responsive.css`, `locales/*.json`): cosmetics say *Buy* rather than *Upgrade*, and all five tabs are visible on phones.
 - **Victory Stars** (`styles/modals.css`, `src/ui/UIManager.js`): the stars have a large row of their own above their count.
+- **Illustrated mode emblems** (`art/`, `src/ui/ModeEmblems.js`, `styles/art.css`, `sw.js`, `configs/game.json`): each mode card of the Play Hub, and the Campaign card, now shows its own emblem, greyed out while the mode is locked. The images are kept for offline play, and a card falls back to its emoji when one is not available.
 
 ## [1.36.1] - 2026-11-22
 

@@ -68,6 +68,7 @@ export default [
       'src/physics/PhysicsWorld.js',
       'src/physics/SpatialHashGrid.js',
       'src/ui/CodexView.js',
+      'src/ui/ModeEmblems.js',
       'src/ui/PlayHubView.js',
       'src/ui/ProgressBackupView.js',
       'src/ui/PuzzleBuilderView.js',
