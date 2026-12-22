@@ -151,3 +151,125 @@ test('the service worker serves the emblems offline', async () => {
     await context.close();
   }
 });
+
+/** Highest relative luminance allowed to 95% of the play area of a painted board. */
+const MAX_PLAY_AREA_LUMINANCE = 0.03;
+/** Least contrast of every sphere colour against that 95th percentile (WCAG ratio). */
+const MIN_SPHERE_CONTRAST = 3;
+const MEASURED_PERCENTILE = 0.95;
+const CONTRAST_OFFSET = 0.05;
+
+/** Builds the static layer of every world and theme in the page and measures the play area. */
+const measureBackdrops = async ({ percentile, waitMs, pollMs }) => {
+  const { Renderer } = await import('/src/game/Renderer.js');
+  const read = async (name) => (await fetch(`/configs/${name}.json`)).json();
+  const [game, balls, obstacles, modes] = await Promise.all(['game', 'balls', 'obstacles', 'modes'].map(read));
+  const linear = (channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  const canvas = document.createElement('canvas');
+  document.body.append(canvas);
+  const modeOfWorld = Object.fromEntries(Object.entries(game.art.modeWorlds).map(([mode, world]) => [world, mode]));
+  const cases = [
+    ...Object.keys(game.art.worlds).map((world) => ({ name: world, theme: 'world', mode: modeOfWorld[world] })),
+    ...Object.keys(game.art.themes).map((theme) => ({ name: theme, theme, mode: 'flux' }))
+  ];
+  const measured = [];
+  for (const { name, theme, mode } of cases) {
+    const renderer = new Renderer(canvas, game, balls, obstacles, { modesConfig: modes });
+    renderer.setArenaTheme(theme);
+    renderer.syncBackdrop({ mode });
+    renderer.requestBackdrop();
+    const deadline = Date.now() + waitMs;
+    while (!renderer.readyBackdrop() && Date.now() < deadline) {
+      await new Promise((done) => setTimeout(done, pollMs));
+    }
+    renderer.buildStaticLayer();
+    // Where spheres sit: inside the walls, above the danger line.
+    const margin = game.canvas.wallMargin;
+    const { data } = renderer.staticLayer.getContext('2d').getImageData(
+      margin * renderer.scaleX,
+      margin * renderer.scaleY,
+      (renderer.logicalWidth - 2 * margin) * renderer.scaleX,
+      (renderer.logicalHeight - game.canvas.dangerLineBottomOffset - margin) * renderer.scaleY
+    );
+    const values = [];
+    for (let i = 0; i < data.length; i += 4) {
+      values.push(luminance(data[i], data[i + 1], data[i + 2]));
+    }
+    values.sort((a, b) => a - b);
+    measured.push({ name, painted: Boolean(renderer.readyBackdrop()), value: values[Math.floor(values.length * percentile)] });
+    renderer.dispose();
+  }
+  const spheres = balls.standardColors.map(({ id, fill }) => ({
+    id,
+    value: luminance(...[1, 3, 5].map((start) => parseInt(fill.slice(start, start + 2), 16)))
+  }));
+  return { measured, spheres };
+};
+
+test('every painted board stays dark enough for every sphere colour', async () => {
+  const { context, page } = await openPage({ serviceWorkers: 'block' });
+  try {
+    await page.goto(`${server.origin}/manifest.webmanifest`);
+    const { measured, spheres } = await page.evaluate(measureBackdrops, {
+      percentile: MEASURED_PERCENTILE,
+      waitMs: WAIT_MS,
+      pollMs: POLL_MS
+    });
+    assert.equal(measured.length, 10);
+    for (const { name, painted, value } of measured) {
+      assert.ok(painted, `${name} was not painted`);
+      assert.ok(value <= MAX_PLAY_AREA_LUMINANCE, `${name}: ${value}`);
+      for (const sphere of spheres) {
+        const contrast = (sphere.value + CONTRAST_OFFSET) / (value + CONTRAST_OFFSET);
+        assert.ok(contrast >= MIN_SPHERE_CONTRAST, `${sphere.id} on ${name}: ${contrast}`);
+      }
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+/** A player with a two digit rank, so the medallion shows its widest number. */
+const VETERAN_SAVE = {
+  magnashot_v1_unlocked_level: '225',
+  magnashot_v1_level_stats: JSON.stringify(
+    Object.fromEntries(Array.from({ length: 224 }, (_, i) => [i + 1, { stars: 2, bestScore: 4000 }]))
+  )
+};
+
+test('the menu medallion is illustrated, and drawn when blocked or in high contrast', async () => {
+  for (const blocked of [false, true]) {
+    const { context, page } = await openPage({ serviceWorkers: 'block' });
+    try {
+      if (blocked) {
+        await context.route('**/art/ranks/**', (route) => route.abort());
+      }
+      await page.goto(`${server.origin}/manifest.webmanifest`);
+      await page.evaluate((save) => Object.entries(save).forEach(([key, value]) => localStorage.setItem(key, value)), VETERAN_SAVE);
+      await page.goto(server.origin, { waitUntil: 'networkidle' });
+      await page.locator('#btn-menu').click();
+      const badge = page.locator('#drawer .rank-badge, .rank-badge').filter({ visible: true }).first();
+      await badge.waitFor({ timeout: WAIT_MS });
+      const read = () =>
+        badge.evaluate((el) => ({
+          picture: getComputedStyle(el).backgroundImage.includes('art/ranks/'),
+          number: el.textContent,
+          fits: el.scrollWidth <= el.clientWidth
+        }));
+      if (!blocked) {
+        await page.locator('.rank-badge[data-has-art]').first().waitFor({ state: 'attached', timeout: WAIT_MS });
+      }
+      const shown = await read();
+      assert.equal(shown.picture, !blocked);
+      assert.ok(shown.number.length === 2 && shown.fits, shown.number);
+      await page.evaluate(() => document.documentElement.classList.add('high-contrast'));
+      assert.equal((await read()).picture, false);
+    } finally {
+      await context.close();
+    }
+  }
+});
