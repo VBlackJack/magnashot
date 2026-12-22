@@ -104,6 +104,7 @@ const PRECACHE_ASSETS = [
   './src/game/RendererParticles.js',
   './src/game/Resonance.js',
   './src/game/RunSnapshot.js',
+  './src/game/BoardHeight.js',
   './src/game/Discovery.js',
   './src/game/LevelCatalog.js',
   './src/game/SpecialBallController.js',

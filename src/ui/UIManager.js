@@ -58,7 +58,7 @@ import {
   setAttributeIfChanged,
   setPowerupsDrawerOpen,
   refreshPowerupsDrawerButton,
-  syncAdaptiveCanvasHeight,
+  bindBoardGeometry,
   syncSwapCue
 } from './UIHelpers.js';
 import { uiGamepadMethods } from './UIGamepad.js';
@@ -875,7 +875,7 @@ export class UIManager {
   }
 
   init() {
-    syncAdaptiveCanvasHeight(this);
+    bindBoardGeometry(this);
     this.applyCanvasLayoutVariables();
     this.applyInputMode();
     this.buildPowerupButtons();

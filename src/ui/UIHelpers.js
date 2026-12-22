@@ -1061,12 +1061,20 @@ export function syncSwapCue(ui) {
   style.setProperty('--swap-cue-y', `${y}%`);
 }
 
+/** Sizes the board for the first time and lets the engine ask for a new fit (see BoardHeight.js). */
+export function bindBoardGeometry(ui) {
+  if (ui.engine) {
+    ui.engine.boardGeometrySync = (options) => syncAdaptiveCanvasHeight(ui, options);
+  }
+  syncAdaptiveCanvasHeight(ui);
+}
+
 /**
  * Adapts the logical board height to fill tall portrait screens without stretching spheres.
  * Desktop, tablet and landscape viewports keep the authored base height.
  * @param {object} ui - UIManager instance.
  */
-export function syncAdaptiveCanvasHeight(ui) {
+export function syncAdaptiveCanvasHeight(ui, { isFullRebuild = false } = {}) {
   const canvasCfg = ui.gameConfig?.canvas;
   const stage = ui.elements?.stageContainer;
   if (!canvasCfg || !stage || typeof stage.getBoundingClientRect !== 'function') {
@@ -1075,8 +1083,12 @@ export function syncAdaptiveCanvasHeight(ui) {
   if (ui.baseLogicalHeight === undefined) {
     ui.baseLogicalHeight = canvasCfg.logicalHeight;
   }
-  const targetH = computeAdaptiveLogicalHeight(ui, stage.getBoundingClientRect());
-  if (canvasCfg.logicalHeight === targetH) {
+  // A started run keeps its height: the canvas is scaled to fit instead (see BoardHeight.js).
+  const targetH = ui.engine?.isBoardFrozen && !isFullRebuild
+    ? canvasCfg.logicalHeight
+    : computeAdaptiveLogicalHeight(ui, stage.getBoundingClientRect());
+  const isRendererStale = Boolean(ui.renderer) && ui.renderer.logicalHeight !== targetH;
+  if (canvasCfg.logicalHeight === targetH && !isRendererStale) {
     return;
   }
   canvasCfg.logicalHeight = targetH;

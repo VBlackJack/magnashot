@@ -37,6 +37,7 @@ import {
   shiftObstacleDefsX,
   shiftSpecX
 } from '../core/WorldGeometry.js';
+import { refitRebuiltBoard } from './BoardHeight.js';
 import {
   listLevelMechanics,
   pickNextDiscovery
@@ -357,6 +358,7 @@ export const engineModeMethods = {
    * @param {number} stage - 1-based stage number.
    */
   buildClassicStage(stage) {
+    refitRebuiltBoard(this);
     const classicCfg = this.gameConfig.classic;
     const rows = Math.min(classicCfg.maxRows, classicCfg.baseRows + (stage - 1) * classicCfg.rowsPerStage);
     const paletteSize = Math.min(
@@ -913,6 +915,7 @@ export const engineModeMethods = {
    *   save. stageOptions are extra generateFluxStage options (the settle calibration forces a family).
    */
   buildFluxStage({ persist, stageOptions = null }) {
+    refitRebuiltBoard(this);
     // Runs of the generation that settles its shapes draw only shapes that hang clear of the line.
     const isSettled = this.fluxContentVersion >= this.fluxConfig.shapeSettle.sinceContentVersion;
     const stageDef = generateFluxStage({
