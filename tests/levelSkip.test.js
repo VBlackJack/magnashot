@@ -182,3 +182,38 @@ test('importing a backup without skips clears the stored ones', () => {
     assert.equal(local.getItem(SKIPPED_KEY), null);
   }, { skippedLevels: `[${STUCK_LEVEL}]`, unlockedLevel: String(STUCK_LEVEL + 1) });
 });
+
+test('with full storage a skip unlocks nothing', () => {
+  const stuck = {
+    unlockedLevel: String(STUCK_LEVEL),
+    playerStats: JSON.stringify({
+      v: 1, since: 1, shots: 9, playMs: 9, seq: 1, modes: {},
+      levels: { [STUCK_LEVEL]: { a: CFG.lossesRequired, f: CFG.lossesRequired, q: 0, t: 1 } }
+    })
+  };
+  withStorage((storage, local) => {
+    assert.equal(storage.canSkipLevel(STUCK_LEVEL), true);
+    local.setItem = () => { throw Object.assign(new Error('quota'), { name: 'QuotaExceededError' }); };
+    assert.equal(storage.skipLevel(STUCK_LEVEL), false);
+    assert.equal(storage.getUnlockedLevel(), STUCK_LEVEL);
+    assert.deepEqual(storage.getSkippedLevels(), []);
+    assert.equal(local.getItem(SKIPPED_KEY), null);
+  }, stuck);
+});
+
+test('skips follow the unlocked level of a backup, not its coins or stars', () => {
+  const restore = (fields, local) => {
+    const text = JSON.stringify({
+      format: gameConfig.storage.progressBackup.format,
+      version: gameConfig.storage.progressBackup.version,
+      fields
+    });
+    importProgress(local, gameConfig.storage, parseProgress(text, gameConfig.storage));
+    return local.getItem(SKIPPED_KEY);
+  };
+  withStorage((storage, local) => {
+    assert.equal(restore({ unlockedLevel: '5', skippedLevels: '[1,2,3]' }, local), '[1,2,3]');
+    assert.equal(restore({ coins: '10', levelStats: '{}' }, local), '[1,2,3]', 'no unlocked level: kept');
+    assert.equal(restore({ unlockedLevel: '5' }, local), null);
+  });
+});

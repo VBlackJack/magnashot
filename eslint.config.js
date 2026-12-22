@@ -43,6 +43,7 @@ export default [
       'src/core/ChapterChests.js',
       'src/core/DailyReminder.js',
       'src/core/StorageReminder.js',
+      'src/core/StorageWrite.js',
       'src/core/LevelSkip.js',
       'src/core/StorageLevelSkip.js',
       'src/core/ConfigRegistry.js',

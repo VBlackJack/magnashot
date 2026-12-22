@@ -932,7 +932,10 @@
           "ready": "Chest {{index}}: ready to open, {{coins}} coins",
           "opened": "Chest {{index}}: opened"
         },
-        "lockedHint": "{{count}} more stars in this chapter open this chest.",
+        "lockedHint": {
+          "one": "{{count}} more star in this chapter opens this chest.",
+          "other": "{{count}} more stars in this chapter open this chest."
+        },
         "claimAll": "Open all ({{count}})",
         "opened": {
           "one": "Chest opened: +{{coins}} coins.",

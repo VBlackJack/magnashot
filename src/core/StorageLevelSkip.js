@@ -15,6 +15,7 @@
  */
 
 import { isSkipOffered, normalizeSkippedLevels } from './LevelSkip.js';
+import { persistOrRevert } from './StorageWrite.js';
 
 /** Skipped level storage methods installed on StorageManager.prototype. */
 export const storageLevelSkipMethods = {
@@ -56,8 +57,11 @@ export const storageLevelSkipMethods = {
     if (!this.canSkipLevel(levelId)) {
       return false;
     }
-    // The skip is written first, so an unlock is never mistaken for a cleared level.
-    this.safeSetItem(this.storageConfig.keys.skippedLevels, JSON.stringify([...this.getSkippedLevels(), levelId]));
+    // The skip is stored before the unlock, so an unlock is never mistaken for a cleared level.
+    const skipped = JSON.stringify([...this.getSkippedLevels(), levelId]);
+    if (!persistOrRevert(this, this.storageConfig.keys.skippedLevels, skipped)) {
+      return false;
+    }
     this.unlockLevel(levelId + 1);
     return true;
   }

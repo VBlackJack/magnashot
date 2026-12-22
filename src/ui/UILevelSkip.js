@@ -15,6 +15,7 @@
  */
 
 import { t, formatNumber } from '../core/I18n.js';
+import { setTextIfChanged } from './UIHelpers.js';
 
 /** Skip offer of the game over dialog, installed on UIManager.prototype. */
 export const uiLevelSkipMethods = {
@@ -31,7 +32,14 @@ export const uiLevelSkipMethods = {
     }
     const level = engine.currentLevelId;
     this.hideAllModals();
-    engine.skipLevel();
+    if (!engine.skipLevel()) {
+      // Storage refused the skip mark: the result comes back and says why.
+      this.refresh(engine, this.lastExtra);
+      const message = t('modals.settings.progress.status.quotaExceeded');
+      setTextIfChanged(this.elements.gameOverReason, message);
+      this.announce(message);
+      return;
+    }
     this.announce(t('modals.gameOver.skipped', { level: formatNumber(level), next: formatNumber(level + 1) }));
   },
 

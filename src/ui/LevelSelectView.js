@@ -628,9 +628,12 @@ export const uiLevelSelectMethods = {
       }
     }
     const isSkipped = listOpenSkips(this.storageManager, this.storageManager.getLevelStats()).has(lvl.id);
-    const bestText = isSkipped
-      ? t('modals.levelSelect.card.skipped')
-      : t('modals.levelSelect.card.bestScore', { score: formatNumber(stat.bestScore || 0) });
+    let bestText = stat.bestScore > 0
+      ? t('modals.levelSelect.card.bestScore', { score: formatNumber(stat.bestScore) })
+      : t('modals.play.arcade.notPlayed');
+    if (isSkipped) {
+      bestText = t('modals.levelSelect.card.skipped');
+    }
     setTextIfChanged(els.levelsDetailBest, isUnlocked ? bestText : '');
     setTextIfChanged(
       els.levelsDetailLock,

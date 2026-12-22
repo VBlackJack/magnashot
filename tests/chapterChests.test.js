@@ -172,3 +172,30 @@ test('a backup carries the claims, and importing one without them clears the sto
     assert.equal(local.getItem(prefix + keys.coins), '7');
   }, { levelStats: JSON.stringify(starsIn(first, 40)) });
 });
+
+test('with full storage no chest is paid, now or after a reload', () => {
+  const entries = { levelStats: JSON.stringify(starsIn(tutorial, CFG.thresholds.tutorial[0])), coins: '0' };
+  const previous = globalThis.localStorage;
+  const local = createFakeStorage();
+  local.setItem(`${prefix}${keys.schemaVersion}`, '9');
+  for (const [name, value] of Object.entries(entries)) {
+    local.setItem(prefix + keys[name], value);
+  }
+  Object.defineProperty(globalThis, 'localStorage', { value: local, configurable: true, writable: true });
+  try {
+    const open = () => {
+      const storage = new StorageManager();
+      storage.init();
+      local.setItem = () => { throw Object.assign(new Error('quota'), { name: 'QuotaExceededError' }); };
+      const result = storage.claimChapterChests([tutorial]);
+      return { storage, result };
+    };
+    const { storage, result } = open();
+    assert.deepEqual(result, { count: 0, coins: 0, isStorageFull: true });
+    assert.equal(storage.getCoins(), 0);
+    assert.equal(storage.listReadyChests([tutorial]).length, 1, 'the chest still waits');
+    assert.equal(local.getItem(CHESTS_KEY), null);
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', { value: previous, configurable: true, writable: true });
+  }
+});

@@ -25,6 +25,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
+  /* Clear of the ready chest halo, so the bulk button never touches a chest. */
+  row-gap: 10px;
 }
 
 /* The bulk claim shares the line of the star count, so the level grid keeps its height. */
@@ -199,10 +201,30 @@
   }
 }
 
-/* Short portrait phones: a one-line map title leaves the height to the level grid. */
+/*
+ * Short portrait phones: the map gives its height to the level grid. The title holds on one line,
+ * the detail panel keeps the level name, its stars, its record and Play, and one full row of
+ * levels always shows: the dialog scrolls before the grid shrinks below it.
+ */
 @media (orientation: portrait) and (max-height: 700px) {
   #modal-levels-title {
     font-size: 1.15rem;
+  }
+
+  #modal-levels .levels-map-body {
+    flex: 1 0 auto;
+  }
+
+  #modal-levels #levels-grid {
+    /* Square tiles grow with the column, up to about 71px on the narrowest screens, plus padding. */
+    --level-row-height: calc(var(--level-tile-size) + 24px);
+    flex: 1 1 var(--level-row-height);
+    min-height: var(--level-row-height);
+  }
+
+  #modal-levels #levels-detail-header,
+  #modal-levels #levels-detail-desc {
+    display: none;
   }
 }
 

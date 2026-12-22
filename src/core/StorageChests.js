@@ -15,6 +15,7 @@
  */
 
 import { claimChests, describeChapter, listReadyChests, normalizeChestState } from './ChapterChests.js';
+import { persistOrRevert } from './StorageWrite.js';
 
 /** The chest config, storage key and validated stored state, or null when chests are not set up. */
 function readChests(storage) {
@@ -45,7 +46,8 @@ export const storageChestMethods = {
    * Opens ready chests of the given chapters and pays them once.
    * @param {Array} chapters - Catalog chapters to look into.
    * @param {number|null} [index] - Only this chest of each chapter; every ready chest when null.
-   * @returns {{count: number, coins: number}|null} What was opened.
+   * @returns {{count: number, coins: number, isStorageFull?: boolean}|null} What was opened;
+   *   nothing when the claim mark could not be stored.
    */
   claimChapterChests(chapters, index = null) {
     const read = readChests(this);
@@ -56,8 +58,10 @@ export const storageChestMethods = {
       .filter((chest) => index === null || chest.index === index);
     const { state, count, coins } = claimChests(read.state, ready);
     if (count > 0) {
-      // The mark is written first: an interrupted payment is lost rather than repeated.
-      this.safeSetItem(read.key, JSON.stringify(state));
+      // The mark comes first, and coins follow only a stored one: a payment is never repeated.
+      if (!persistOrRevert(this, read.key, JSON.stringify(state))) {
+        return { count: 0, coins: 0, isStorageFull: true };
+      }
       this.addCoins(coins);
     }
     return { count, coins };

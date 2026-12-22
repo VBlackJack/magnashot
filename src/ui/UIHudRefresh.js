@@ -983,7 +983,10 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
         : roundResult
     );
   }
-  ui.elements.modalGameOver.classList.remove('hidden');
+  // A menu open over the result keeps it covered: closing that menu reveals it (see closeOverlayModal).
+  if (!ui.isAnyOverlayModalOpen()) {
+    ui.elements.modalGameOver.classList.remove('hidden');
+  }
   if (transitionedState) {
     ui.focusInTopModal(ui.elements.btnRetry);
   }

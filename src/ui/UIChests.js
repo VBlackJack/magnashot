@@ -31,6 +31,7 @@ const chestKey = (suffix) => `${CHEST_KEY_PREFIX}${suffix}`;
 function createChestButton(index) {
   const button = document.createElement('button');
   button.type = 'button';
+  button.className = 'chest';
   button.dataset.chest = String(index);
   const glyph = document.createElement('span');
   glyph.className = 'chest-glyph';
@@ -44,7 +45,10 @@ function createChestButton(index) {
 
 /** Writes the state of one chest; shape and glyph tell the states apart, not colour alone. */
 function fillChestButton(button, chest, maxStars) {
-  button.className = `chest chest--${chest.status}`;
+  // Only the state classes change: others, such as the gamepad focus ring, stay.
+  for (const status of Object.values(CHEST_STATUS)) {
+    button.classList.toggle(`chest--${status}`, status === chest.status);
+  }
   button.style.left = `${(chest.threshold / maxStars) * FULL_PERCENT}%`;
   const [glyph, threshold] = button.children;
   setTextIfChanged(glyph, t(chestKey(`glyph.${chest.status}`)));
@@ -125,8 +129,19 @@ export const uiChestMethods = {
     if (chest.status === CHEST_STATUS.READY) {
       this.claimChests([chapter], chest.index);
     } else if (chest.status === CHEST_STATUS.LOCKED) {
-      this.showChestMessage(t(chestKey('lockedHint'), { count: formatNumber(chest.threshold - view.stars) }));
+      const missing = chest.threshold - view.stars;
+      const form = missing === 1 ? 'lockedHint.one' : 'lockedHint.other';
+      this.showChestMessage(t(chestKey(form), { count: formatNumber(missing) }));
+    } else {
+      // Already opened elsewhere, such as in another tab: the track catches up.
+      this.syncChests();
     }
+  },
+
+  /** Redraws the shown track, the bulk button and the badge from what is stored. */
+  syncChests() {
+    this.renderChapterChests(this.engine.levelCatalog.listChapters()[this.levelsChapterIndex]);
+    this.syncChestBadge();
   },
 
   /** Opens every waiting chest of the campaign at once. */
@@ -138,12 +153,20 @@ export const uiChestMethods = {
 
   claimChests(chapters, index) {
     const result = this.storageManager.claimChapterChests?.(chapters, index);
-    if (!result || result.count === 0) {
+    if (!result) {
+      return;
+    }
+    if (result.count === 0) {
+      this.syncChests();
+      if (result.isStorageFull) {
+        // The refresh also raises the storage warning of the HUD.
+        this.refresh(this.engine, this.lastExtra);
+        this.showChestMessage(t('modals.settings.progress.status.quotaExceeded'));
+      }
       return;
     }
     this.audioManager.playEffect(SOUND_CHEST);
-    this.renderChapterChests(this.engine.levelCatalog.listChapters()[this.levelsChapterIndex]);
-    this.syncChestBadge();
+    this.syncChests();
     this.refresh(this.engine, this.lastExtra);
     this.showChestMessage(t(chestKey(result.count === 1 ? 'opened.one' : 'opened.other'), {
       count: formatNumber(result.count),
@@ -192,8 +215,19 @@ export const uiChestMethods = {
     els.levelsChests?.addEventListener('click', (event) => this.handleChestClick(event));
     els.btnClaimAllChests?.addEventListener('click', () => this.claimAllChests());
     els.btnVictoryChest?.addEventListener('click', () => {
-      this.hideAllModals();
-      this.openLevelsModal();
+      this.openChestMap();
     });
+  },
+
+  /** Opens the map on the chapter of the level just won, with the focus on its ready chest. */
+  openChestMap() {
+    this.hideAllModals();
+    this.openLevelsModal();
+    const catalog = this.engine.levelCatalog;
+    const chapterIndex = catalog.chapterIndexOf(this.engine.currentLevelId);
+    if (chapterIndex !== this.levelsChapterIndex) {
+      this.selectLevelChapter(chapterIndex);
+    }
+    this.elements.levelsChests?.querySelector('.chest--ready')?.focus();
   }
 };

@@ -932,7 +932,10 @@
           "ready": "Coffre {{index}} : prêt à ouvrir, {{coins}} pièces",
           "opened": "Coffre {{index}} : ouvert"
         },
-        "lockedHint": "Encore {{count}} étoiles dans ce chapitre pour ouvrir ce coffre.",
+        "lockedHint": {
+          "one": "Encore {{count}} étoile dans ce chapitre pour ouvrir ce coffre.",
+          "other": "Encore {{count}} étoiles dans ce chapitre pour ouvrir ce coffre."
+        },
         "claimAll": "Tout ouvrir ({{count}})",
         "opened": {
           "one": "Coffre ouvert : +{{coins}} pièces.",

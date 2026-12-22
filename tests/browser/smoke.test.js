@@ -4496,6 +4496,7 @@ describe('reasons to come back (desktop)', () => {
 
       const chest = page.locator('#levels-chests [data-chest="0"]');
       assert.equal(await chest.getAttribute('class'), 'chest chest--ready');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.chest), '0', 'focus is on the chest');
       const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
       await chest.click();
       assert.equal(await chest.getAttribute('class'), 'chest chest--opened');
@@ -4504,6 +4505,9 @@ describe('reasons to come back (desktop)', () => {
         localeText('en', 'modals.levelSelect.chests.opened.one', { count: 1, coins: firstChestCoins }));
       await chest.click({ force: true });
       assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + firstChestCoins);
+      await page.click('#btn-close-levels');
+      await waitShown(page, '#modal-victory');
+      assert.equal(await page.locator('#btn-victory-chest').isVisible(), false, 'no chest waits any more');
       assert.deepEqual(errors, []);
     } finally {
       await context.close();
@@ -4594,6 +4598,80 @@ describe('reasons to come back (desktop)', () => {
       });
       await page.waitForFunction(() => document.querySelector('#btn-quick-play .daily-dot').classList.contains('hidden'));
       assert.equal(await page.locator('#btn-menu').getAttribute('aria-label'), localeText('en', 'app.drawer.button.openAria'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('opening chests from the map after a defeat keeps the map usable', async () => {
+    const tutorialLevels = GAME_CONFIG.chapterChests.thresholds.tutorial.at(-1) / GAME_CONFIG.scoring.maxStars;
+    const level = tutorialLevels + 1;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(tutorialLevels)), unlockedLevel: String(level) })
+    });
+    try {
+      await startLevel(page, level);
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+      await waitShown(page, '#modal-gameover');
+      await page.click('#btn-levels-gameover');
+      await waitShown(page, '#modal-play');
+      await page.click('#tab-play-featured');
+      await page.click('#btn-campaign-map');
+      await waitShown(page, '#modal-levels');
+      await page.selectOption('#levels-chapter-select', '0');
+      const isGameOverHidden = () => page.locator('#modal-gameover').evaluate((el) => el.classList.contains('hidden'));
+      await page.click('#levels-chests [data-chest="0"]');
+      assert.equal(await isGameOverHidden(), true, 'the result stays under the map');
+      await page.click('#btn-claim-all-chests');
+      assert.equal(await isGameOverHidden(), true);
+      await page.click('#btn-levels-filter-incomplete');
+      await page.click('#btn-close-levels');
+      assert.equal(await isGameOverHidden(), true, 'the hub is not covered');
+      await page.click('#tab-play-arcade');
+      await page.click('#btn-close-play');
+      await waitShown(page, '#modal-gameover');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const [width, height] of [[360, 640], [320, 568]]) {
+    test(`at ${width}x${height} the map keeps a full row of levels while chests wait`, async () => {
+      const phone = { ...VIEWPORTS.find((entry) => entry.name === 'phone portrait'), width, height };
+      const tutorialLevels = GAME_CONFIG.chapterChests.thresholds.tutorial.at(-1) / GAME_CONFIG.scoring.maxStars;
+      const { context, page, errors } = await openGame(phone, {
+        initStorage: saveWith({
+          levelStats: JSON.stringify(starredLevels(tutorialLevels)),
+          unlockedLevel: String(tutorialLevels + 1)
+        })
+      });
+      try {
+        await openCampaignMap(page, phone);
+        await waitShown(page, '#btn-claim-all-chests');
+        const layout = await page.evaluate(() => {
+          const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+          return {
+            grid: document.querySelector('#levels-grid').clientHeight,
+            tile: box('#levels-grid .level-tile').height,
+            gap: box('#levels-chests [data-chest]').top - box('#btn-claim-all-chests').bottom
+          };
+        });
+        assert.ok(layout.grid >= layout.tile, JSON.stringify(layout));
+        assert.ok(layout.gap >= 8, JSON.stringify(layout));
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test('a level never cleared reads as not played on the map', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await openCampaignMap(page, desktop);
+      assert.equal(await textOf(page, '#levels-detail-best'), localeText('en', 'modals.play.arcade.notPlayed'));
       assert.deepEqual(errors, []);
     } finally {
       await context.close();
