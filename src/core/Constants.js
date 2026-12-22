@@ -164,10 +164,12 @@ export const ARENA_THEMES = Object.freeze({
   DEEP_SPACE: 'deepSpace',
   SOLAR_FORGE: 'solarForge',
   CRYO_LAB: 'cryoLab',
-  SYNTHWAVE: 'synthwave'
+  SYNTHWAVE: 'synthwave',
+  WORLD: 'world'
 });
 
 export const ARENA_THEMES_ORDER = Object.freeze([
+  ARENA_THEMES.WORLD,
   ARENA_THEMES.DEEP_SPACE,
   ARENA_THEMES.SOLAR_FORGE,
   ARENA_THEMES.CRYO_LAB,

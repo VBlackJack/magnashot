@@ -32,6 +32,8 @@ import { ringVisual } from './Resonance.js';
 import { resolveModesConfig } from './modes/index.js';
 import { installMethods } from '../core/installMethods.js';
 import { rendererArenaMethods } from './RendererArena.js';
+import { rendererBackdropMethods } from './RendererBackdrop.js';
+import { BackdropLoader } from './BackdropLoader.js';
 import { rendererMagnetarChargesMethods } from './RendererMagnetarCharges.js';
 import { rendererParticlesMethods } from './RendererParticles.js';
 
@@ -194,6 +196,16 @@ function initRendererGradientAndPairState(renderer) {
   renderer.colorPatterns = false;
   renderer.isReducedMotion = false;
   renderer.magnetarView = null;
+}
+
+function initRendererBackdrop(renderer, gameConfig, options) {
+  renderer.backdropLoader = options?.backdropLoader
+    ?? new BackdropLoader({ limit: gameConfig.art?.backdrop?.cacheLimit ?? 0 });
+  renderer.illustratedBackdrops = true;
+  renderer.backdrop = null;
+  renderer.backdropRequested = false;
+  renderer.backdropKey = { themeId: null, mode: null, levelId: null };
+  renderer.onBackdropChange = null;
 }
 
 function prepareFrameCanvas(renderer, engineState, theme, width, height) {
@@ -1064,7 +1076,7 @@ function drawLauncherNextBall(renderer, ctx, engineState, theme, launcherGeom, l
     );
   }
   if (!layout.spec?.compactQueue) {
-    renderer.drawUpcomingBalls(ctx, engineState.upcomingColorIds, nx, ny, engineState.nextBall.radius, now);
+    renderer.drawUpcomingBalls(ctx, engineState.upcomingColorIds, nx, ny, engineState.nextBall.radius, now, layout.nextOffsetX);
   }
 }
 
@@ -1174,6 +1186,7 @@ export class Renderer {
     initRendererColors(this, ballsConfig, options);
     initRendererMetricsAndCaches(this, gameConfig);
     initRendererGradientAndPairState(this);
+    initRendererBackdrop(this, gameConfig, options);
     this.activeBallStyle = gameConfig.defaults?.ballStyle || BALL_STYLES.CLASSIC;
     this.ballSpriteKeySuffix = '';
     this.refreshBallSpriteKeySuffix();
@@ -1341,6 +1354,7 @@ export class Renderer {
       this.highContrast = next;
       this.refreshBallSpriteKeySuffix();
       this.ballSpriteCache?.clear();
+      this.staticLayerDirty = true;
     }
   }
 
@@ -1445,6 +1459,7 @@ export class Renderer {
 
   render(engineState, alpha = 1.0) {
     this.updateCanvasResolution();
+    this.syncBackdrop(engineState);
     if (this.staticLayerDirty) {
       this.buildStaticLayer();
     }
@@ -1468,6 +1483,7 @@ export class Renderer {
     renderForegroundAction(this, ctx, engineState, theme, behavior, chrome, now, alpha);
     renderForegroundChrome(this, ctx, engineState, width, height, theme, behavior, magnetarView, now, alpha);
     ctx.restore();
+    this.requestBackdrop();
   }
 
   /**
@@ -2332,14 +2348,16 @@ export class Renderer {
   }
 
   /** The queued colors after the next ball, smaller and in loading order, away from the launcher. */
-  drawUpcomingBalls(ctx, colorIds, nextX, nextY, radius, now) {
+  drawUpcomingBalls(ctx, colorIds, nextX, nextY, radius, now, nextOffsetX) {
     if (!colorIds || colorIds.length === 0) {
       return;
     }
     const canvasCfg = this.gameConfig.canvas;
     const scale = canvasCfg.upcomingBallScale;
+    // The queue always steps away from the launcher, on whichever side the next sphere sits.
+    const stepX = Math.abs(canvasCfg.upcomingBallSpacingX) * (nextOffsetX > 0 ? 1 : -1);
     colorIds.forEach((colorId, index) => {
-      const x = nextX + canvasCfg.upcomingBallSpacingX * (index + 1);
+      const x = nextX + stepX * (index + 1);
       this.upcomingPreviewBall.colorId = colorId;
       this.upcomingPreviewBall.specialType = null;
       this.upcomingPreviewBall.radius = radius;
@@ -2363,5 +2381,6 @@ export class Renderer {
 }
 
 installMethods(Renderer, rendererArenaMethods);
+installMethods(Renderer, rendererBackdropMethods);
 installMethods(Renderer, rendererMagnetarChargesMethods);
 installMethods(Renderer, rendererParticlesMethods);

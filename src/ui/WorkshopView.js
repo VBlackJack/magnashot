@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { campaignWorld } from '../core/Worlds.js';
 import {
   ARENA_THEMES,
   ARENA_THEMES_ORDER,
@@ -120,11 +121,15 @@ const ACHIEVEMENT_FIELD_FALLBACKS = Object.freeze([
   ['targetWave', 'endlessWave']
 ]);
 
+/** A skipped level is unlocked past but not cleared, so the cleared level counts when known. */
+function clearedCampaignLevels({ clearedCampaignLevel, unlockedLevel }) {
+  return clearedCampaignLevel ?? Math.max(0, (unlockedLevel || 1) - 1);
+}
+
 function resolveAchievementMetricAndTarget(familyId, achSpec, threshold, progressContext) {
   if (familyId === 'campaignComplete') {
     const levelCount = progressContext.campaignLevelCount || 1;
-    const unlockedLevel = progressContext.unlockedLevel || 1;
-    return { target: Math.max(1, levelCount), rawCurrent: Math.max(0, unlockedLevel - 1) };
+    return { target: Math.max(1, levelCount), rawCurrent: clearedCampaignLevels(progressContext) };
   }
   const entry = ACHIEVEMENT_FAMILY_SPECS[familyId];
   if (entry) {
@@ -494,7 +499,7 @@ function buildBallStyleCard(ui, styleId, spec, activeStyle, coins, slotIndex) {
     });
   } else {
     actionBtn.disabled = coins < cost;
-    actionBtn.textContent = t('modals.shop.card.buy', { cost: formatNumber(cost) });
+    actionBtn.textContent = t('modals.shop.card.buyCosmetic', { cost: formatNumber(cost) });
     actionBtn.addEventListener('click', () => {
       if (ui.storageManager.purchaseBallStyle(styleId, cost)) {
         ui.renderer?.setBallStyle?.(styleId);
@@ -509,6 +514,27 @@ function buildBallStyleCard(ui, styleId, spec, activeStyle, coins, slotIndex) {
 
   card.append(header, title, desc, actionBtn);
   return card;
+}
+
+/** The picture a swatch previews: the theme's own, or the world the campaign has reached. */
+function previewPicture(ui, themeId) {
+  const art = ui.gameConfig?.art;
+  if (themeId !== ARENA_THEMES.WORLD) {
+    return art?.themes[themeId];
+  }
+  const catalog = ui.engine?.levelCatalog;
+  if (!art || !catalog?.chapterIndexOf) {
+    return undefined;
+  }
+  const levelId = ui.storageManager.getUnlockedLevel();
+  return art.worlds[campaignWorld(catalog, levelId, art.worldRotation).id];
+}
+
+/** Layers the picture over the swatch's gradient, which stays if the file cannot be loaded. */
+function showArenaPicture(swatch, path) {
+  if (path && swatch.style?.setProperty && document.baseURI) {
+    swatch.style.setProperty('--arena-picture', `url("${new URL(path, document.baseURI).href}")`);
+  }
 }
 
 function buildArenaThemeCard(ui, themeId, spec, activeTheme, coins, slotIndex) {
@@ -526,6 +552,7 @@ function buildArenaThemeCard(ui, themeId, spec, activeTheme, coins, slotIndex) {
   swatch.className = 'arena-theme-swatch';
   swatch.dataset.arenaTheme = themeId;
   swatch.setAttribute('aria-hidden', 'true');
+  showArenaPicture(swatch, previewPicture(ui, themeId));
   const status = document.createElement('span');
   status.className = `upgrade-level${isActive ? ' style-status-active' : ''}`;
   status.textContent = isActive
@@ -694,7 +721,7 @@ function readNonNegative(value) {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-function buildAchievementProgressContext(ui) {
+export function buildAchievementProgressContext(ui) {
   const { storageManager, engine } = ui;
   const persistedRecords = storageManager.getAchievementRecords?.() ?? {};
   const liveEndlessWave = engine.mode === GAME_MODES.ENDLESS ? readNonNegative(engine.waveCount) : 0;
@@ -708,6 +735,7 @@ function buildAchievementProgressContext(ui) {
     totalStars: storageManager.getTotalStars(),
     fluxStage: readNonNegative(storageManager.getFluxBestStage?.()),
     bossRushWave: readNonNegative(storageManager.getBossRushBestWave?.()),
+    clearedCampaignLevel: storageManager.getClearedCampaignLevel?.(),
     unlockedLevel: storageManager.getUnlockedLevel(),
     campaignLevelCount: engine.levelCatalog.count
   };

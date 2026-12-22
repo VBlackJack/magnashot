@@ -1,4 +1,16 @@
 {
+  "worlds": {
+    "intro": "World {{number}}: {{name}}.",
+    "names": {
+      "drift": "The Drift",
+      "ember": "The Burning Forge",
+      "glacier": "The Frozen Reach",
+      "prism": "The Prism Caves",
+      "verdant": "The Green Reactor",
+      "storm": "The Storm Spires",
+      "singularity": "The Singularity"
+    }
+  },
   "app": {
     "header": {
       "title": {
@@ -102,6 +114,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Play the Daily today to keep your streak",
         "openAria": "Open menu",
         "closeAria": "Close menu",
         "stats": "My stats",
@@ -889,6 +903,8 @@
       },
       "starsTotal": "Campaign stars: {{stars}} / {{maxStars}} ★",
       "card": {
+        "notCleared": "Not cleared yet",
+        "skipped": "Skipped: no star yet",
         "locked": "Locked: clear level {{previous}}",
         "ariaLocked": "Level {{id}}: {{name}}, locked, clear level {{previous}}",
         "aria": "Level {{id}}: {{name}}, {{stars}} of {{maxStars}} stars, {{best}}",
@@ -908,14 +924,42 @@
         "play": "Play level {{level}}"
       },
       "chapters": {
+        "worldLine": "{{world}} - {{stars}}",
         "label": "Chapters",
         "tutorial": "Basics",
         "numbered": "Ch. {{chapter}}: {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Mastered",
         "prev": "Previous chapter",
         "next": "Next chapter",
         "optionLocked": "{{name}} (locked)"
+      },
+      "chests": {
+        "group": "Chapter chests",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Chest {{index}}: locked, {{stars}} stars needed, {{coins}} coins",
+          "ready": "Chest {{index}}: ready to open, {{coins}} coins",
+          "opened": "Chest {{index}}: opened"
+        },
+        "lockedHint": {
+          "one": "{{count}} more star in this chapter opens this chest.",
+          "other": "{{count}} more stars in this chapter open this chest."
+        },
+        "claimAll": "Open all ({{count}})",
+        "opened": {
+          "one": "Chest opened: +{{coins}} coins.",
+          "other": "{{count}} chests opened: +{{coins}} coins."
+        },
+        "badge": {
+          "one": "{{count}} chest to open",
+          "other": "{{count}} chests to open"
+        },
+        "victory": "A chapter chest is ready. Open the map"
       },
       "chapterLockedHint": "Complete level {{level}} to unlock this chapter.",
       "cardLockedHint": "Complete level {{level}} to unlock this level.",
@@ -970,8 +1014,10 @@
         "aria": "Levels of {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, skipped",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -995,7 +1041,7 @@
         "ammo": "Ammo"
       },
       "styles": {
-        "free": "Default",
+        "free": "Free",
         "unlocked": "Unlocked",
         "equipped": "Equipped ✓",
         "equip": "Equip",
@@ -1021,9 +1067,13 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "World",
+            "description": "The backdrop follows the campaign and each mode."
+          },
           "deepSpace": {
             "name": "Deep Space Arena",
-            "description": "Default midnight magnetic chamber with cool blue rim glow."
+            "description": "Midnight magnetic chamber with cool blue rim glow."
           },
           "solarForge": {
             "name": "Solar Forge Arena",
@@ -1623,6 +1673,7 @@
         "level": "Lv. {{level}} / {{maxLevel}}",
         "maxed": "MAX",
         "buy": "Upgrade ({{cost}} ⬡)",
+        "buyCosmetic": "Buy ({{cost}} ⬡)",
         "maxedAria": "Maximum level reached"
       },
       "upgrades": {
@@ -1695,6 +1746,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Level {{level}} skipped. Level {{next}} starts.",
       "title": {
         "main": "Magnetic Breach!"
       },
@@ -1721,6 +1773,7 @@
         "mergeSummary": "Best Calibre: {{tier}} (best: {{best}}) • Coins: +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Skip this level",
         "continueShots": "+{{shots}} Shots ({{cost}} ⬡)",
         "retry": "Try Again",
         "sameSeed": "Same Seed (#{{seed}})",
@@ -1828,6 +1881,7 @@
       }
     },
     "settings": {
+      "backdrops": "Illustrated backdrops",
       "progress": {
         "export": "Export progress",
         "import": "Import progress",
@@ -1933,7 +1987,9 @@
         "empty": "Play a round and your stats will appear here.",
         "privacy": "Stored on this device only. Nothing is sent anywhere.",
         "bestClassicStage": "Best {{score}}, stage {{stage}}",
-        "bestTier": "Best {{score}}, calibre {{tier}}"
+        "bestTier": "Best {{score}}, calibre {{tier}}",
+        "records": "Records",
+        "campaign": "Campaign"
       },
       "button": {
         "copy": "Copy my stats",
@@ -2005,7 +2061,7 @@
         "emptyGeneric": "No arcade modes match this filter."
       },
       "smartPick": {
-        "nextUnmastered": "Next to master: {{mode}}"
+        "nextUnmastered": "To master: {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2063,6 +2119,7 @@
         }
       },
       "arcade": {
+        "notPlayed": "Not played yet",
         "endlessDesc": "Endless waves. Every miss brings the cluster closer.",
         "fluxDesc": "Generated shapes, one bonus to pick after each.",
         "fluxRecord": "Shape {{stage}} • Best: {{score}}"
@@ -2604,6 +2661,35 @@
     "gamepad": {
       "connected": "Controller connected",
       "disconnected": "Controller disconnected"
+    }
+  },
+  "rank": {
+    "label": "Rank",
+    "badge": "Rank {{rank}}",
+    "gain": "+{{xp}} XP",
+    "up": "Rank {{rank}} reached! +{{coins}} ⬡",
+    "upNoCoins": "Rank {{rank}} reached!",
+    "reward": "Rank reward: +{{coins}} ⬡",
+    "announce": "{{gain}}. Rank {{rank}}, {{title}}.",
+    "toNext": "{{xp}} XP to rank {{rank}}",
+    "max": "Highest rank reached",
+    "profile": {
+      "label": "Player profile",
+      "stars": "Stars",
+      "achievements": "Achievements",
+      "achievementsValue": "{{done}} / {{total}}"
+    },
+    "titles": {
+      "1": "Drifter",
+      "2": "Spark",
+      "3": "Coil",
+      "4": "Dynamo",
+      "5": "Fluxbinder",
+      "6": "Polarist",
+      "7": "Stormcaller",
+      "8": "Magnetar",
+      "9": "Singularity",
+      "10": "Grand Magnate"
     }
   }
 }

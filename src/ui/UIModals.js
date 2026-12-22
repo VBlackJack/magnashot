@@ -622,6 +622,8 @@ export const uiModalMethods = {
       } else if (this.engine.state === GAME_STATES.VICTORY && !this.engine.isVictoryCelebrating()) {
         this.isVictoryModalRevealed = true;
         this.updateNextLevelButton(this.engine);
+        // A chest may have been opened from the menu that just closed.
+        this.syncVictoryChestLine?.(this.engine, this.engine.victorySummary, false);
         this.elements.modalVictory.classList.remove('hidden');
         if (isMapOrHub) {
           this.stackedModalOpener = this.elements.btnLevelsVictory;

@@ -1,4 +1,16 @@
 {
+  "worlds": {
+    "intro": "Monde {{number}} : {{name}}.",
+    "names": {
+      "drift": "La Dérive",
+      "ember": "La Forge ardente",
+      "glacier": "Le Glacier",
+      "prism": "Les Grottes de prisme",
+      "verdant": "Le Réacteur verdoyant",
+      "storm": "Les Flèches d'orage",
+      "singularity": "La Singularité"
+    }
+  },
   "app": {
     "header": {
       "title": {
@@ -102,6 +114,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Jouez le Défi du jour pour garder votre série",
         "openAria": "Ouvrir le menu",
         "closeAria": "Fermer le menu",
         "stats": "Mes statistiques",
@@ -889,6 +903,8 @@
       },
       "starsTotal": "Étoiles de campagne : {{stars}} / {{maxStars}} ★",
       "card": {
+        "notCleared": "Pas encore terminé",
+        "skipped": "Niveau passé : aucune étoile pour le moment",
         "locked": "Verrouillé : terminez le niveau {{previous}}",
         "ariaLocked": "Niveau {{id}} : {{name}}, verrouillé, terminez le niveau {{previous}}",
         "aria": "Niveau {{id}} : {{name}}, {{stars}} étoiles sur {{maxStars}}, {{best}}",
@@ -908,14 +924,42 @@
         "play": "Jouer le niveau {{level}}"
       },
       "chapters": {
+        "worldLine": "{{world}} - {{stars}}",
         "label": "Chapitres",
         "tutorial": "Apprentissage",
         "numbered": "Ch. {{chapter}} : {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Maîtrisé",
         "prev": "Chapitre précédent",
         "next": "Chapitre suivant",
         "optionLocked": "{{name}} (verrouillé)"
+      },
+      "chests": {
+        "group": "Coffres du chapitre",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Coffre {{index}} : verrouillé, {{stars}} étoiles requises, {{coins}} pièces",
+          "ready": "Coffre {{index}} : prêt à ouvrir, {{coins}} pièces",
+          "opened": "Coffre {{index}} : ouvert"
+        },
+        "lockedHint": {
+          "one": "Encore {{count}} étoile dans ce chapitre pour ouvrir ce coffre.",
+          "other": "Encore {{count}} étoiles dans ce chapitre pour ouvrir ce coffre."
+        },
+        "claimAll": "Tout ouvrir ({{count}})",
+        "opened": {
+          "one": "Coffre ouvert : +{{coins}} pièces.",
+          "other": "{{count}} coffres ouverts : +{{coins}} pièces."
+        },
+        "badge": {
+          "one": "{{count}} coffre à ouvrir",
+          "other": "{{count}} coffres à ouvrir"
+        },
+        "victory": "Un coffre de chapitre est prêt. Voir la carte"
       },
       "chapterLockedHint": "Terminez le niveau {{level}} pour débloquer ce chapitre.",
       "cardLockedHint": "Terminez le niveau {{level}} pour débloquer ce niveau.",
@@ -970,8 +1014,10 @@
         "aria": "Niveaux de {{chapter}}"
       },
       "tile": {
+        "skippedName": "{{name}}, niveau passé",
         "withBadge": "{{name}} ({{badge}})",
         "mark": {
+          "skipped": ">>",
           "landmark": "👑",
           "precision": "◎",
           "arsenal": "✦",
@@ -995,7 +1041,7 @@
         "ammo": "Munitions"
       },
       "styles": {
-        "free": "Par défaut",
+        "free": "Gratuit",
         "unlocked": "Débloqué",
         "equipped": "Équipé ✓",
         "equip": "Équiper",
@@ -1021,9 +1067,13 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "Monde",
+            "description": "Le décor suit la campagne et les modes."
+          },
           "deepSpace": {
             "name": "Arène Espace Profond",
-            "description": "Chambre magnétique nocturne par défaut avec lueur bleue."
+            "description": "Chambre magnétique nocturne avec lueur bleue."
           },
           "solarForge": {
             "name": "Arène Forge Solaire",
@@ -1623,6 +1673,7 @@
         "level": "Niv. {{level}} / {{maxLevel}}",
         "maxed": "MAX",
         "buy": "Améliorer ({{cost}} ⬡)",
+        "buyCosmetic": "Acheter ({{cost}} ⬡)",
         "maxedAria": "Niveau maximum atteint"
       },
       "upgrades": {
@@ -1695,6 +1746,7 @@
       }
     },
     "gameOver": {
+      "skipped": "Niveau {{level}} passé. Le niveau {{next}} commence.",
       "title": {
         "main": "Rupture Magnétique !"
       },
@@ -1721,6 +1773,7 @@
         "mergeSummary": "Calibre atteint : {{tier}} (record : {{best}}) • Pièces : +{{coins}} ⬡"
       },
       "button": {
+        "skipLevel": "Passer ce niveau",
         "continueShots": "+{{shots}} tirs ({{cost}} ⬡)",
         "retry": "Réessayer",
         "sameSeed": "Même Graine (#{{seed}})",
@@ -1828,6 +1881,7 @@
       }
     },
     "settings": {
+      "backdrops": "Décors illustrés",
       "progress": {
         "export": "Exporter la progression",
         "import": "Importer la progression",
@@ -1933,7 +1987,9 @@
         "empty": "Jouez une partie et vos statistiques apparaîtront ici.",
         "privacy": "Stocké uniquement sur cet appareil. Rien n'est envoyé nulle part.",
         "bestClassicStage": "Record {{score}}, étape {{stage}}",
-        "bestTier": "Record {{score}}, calibre {{tier}}"
+        "bestTier": "Record {{score}}, calibre {{tier}}",
+        "records": "Records",
+        "campaign": "Campagne"
       },
       "button": {
         "copy": "Copier mes statistiques",
@@ -2005,7 +2061,7 @@
         "emptyGeneric": "Aucun mode Arcade ne correspond à ce filtre."
       },
       "smartPick": {
-        "nextUnmastered": "Prochain à maîtriser : {{mode}}"
+        "nextUnmastered": "À maîtriser : {{mode}}"
       },
       "mastery": {
         "summary": "{{mastered}}/{{total}} {{star}}",
@@ -2063,6 +2119,7 @@
         }
       },
       "arcade": {
+        "notPlayed": "Pas encore joué",
         "endlessDesc": "Vagues sans fin. Chaque raté rapproche l'amas.",
         "fluxDesc": "Formes générées, un bonus à choisir après chacune.",
         "fluxRecord": "Forme {{stage}} • Record : {{score}}"
@@ -2604,6 +2661,35 @@
     "gamepad": {
       "connected": "Manette connectée",
       "disconnected": "Manette déconnectée"
+    }
+  },
+  "rank": {
+    "label": "Rang",
+    "badge": "Rang {{rank}}",
+    "gain": "+{{xp}} XP",
+    "up": "Rang {{rank}} atteint ! +{{coins}} ⬡",
+    "upNoCoins": "Rang {{rank}} atteint !",
+    "reward": "Récompense de rang : +{{coins}} ⬡",
+    "announce": "{{gain}}. Rang {{rank}}, {{title}}.",
+    "toNext": "Encore {{xp}} XP avant le rang {{rank}}",
+    "max": "Rang maximum atteint",
+    "profile": {
+      "label": "Profil du joueur",
+      "stars": "Étoiles",
+      "achievements": "Succès",
+      "achievementsValue": "{{done}} / {{total}}"
+    },
+    "titles": {
+      "1": "Particule libre",
+      "2": "Étincelle",
+      "3": "Bobine",
+      "4": "Dynamo",
+      "5": "Tisse-flux",
+      "6": "Polariste",
+      "7": "Tempête magnétique",
+      "8": "Magnétar",
+      "9": "Singularité",
+      "10": "Aimant suprême"
     }
   }
 }
