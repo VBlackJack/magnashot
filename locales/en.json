@@ -1040,7 +1040,7 @@
         "ammo": "Ammo"
       },
       "styles": {
-        "free": "Default",
+        "free": "Free",
         "unlocked": "Unlocked",
         "equipped": "Equipped ✓",
         "equip": "Equip",
@@ -1072,7 +1072,7 @@
           },
           "deepSpace": {
             "name": "Deep Space Arena",
-            "description": "Default midnight magnetic chamber with cool blue rim glow."
+            "description": "Midnight magnetic chamber with cool blue rim glow."
           },
           "solarForge": {
             "name": "Solar Forge Arena",

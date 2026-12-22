@@ -1040,7 +1040,7 @@
         "ammo": "Munitions"
       },
       "styles": {
-        "free": "Par défaut",
+        "free": "Gratuit",
         "unlocked": "Débloqué",
         "equipped": "Équipé ✓",
         "equip": "Équiper",
@@ -1072,7 +1072,7 @@
           },
           "deepSpace": {
             "name": "Arène Espace Profond",
-            "description": "Chambre magnétique nocturne par défaut avec lueur bleue."
+            "description": "Chambre magnétique nocturne avec lueur bleue."
           },
           "solarForge": {
             "name": "Arène Forge Solaire",
