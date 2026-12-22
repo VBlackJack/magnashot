@@ -26,7 +26,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Launcher Queue and Swap Cue** (`src/game/Renderer.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): the queue steps away from the launcher in Orbital, and the tap-to-swap cue sits between the launcher and the next sphere in every posture (hidden where they overlap).
 - **Arena Theme Grids** (`configs/game.json`, `src/game/Renderer.js`): paid themes now tint the grid lines and nodes.
 - **Workshop** (`src/ui/WorkshopView.js`, `styles/responsive.css`, `locales/*.json`): cosmetics say *Buy* rather than *Upgrade*, and all five tabs are visible on phones.
-- **Narrowest Phones** (`styles/responsive.css`): at 340 px wide and under, a long score no longer runs under the hint button (the HUD fullscreen button gives way to the one in the Settings), and the storage warning badge has a full-size tap area.
+- **Narrowest Phones** (`styles/responsive.css`): at 340 px wide and under, a long score no longer runs under the hint button (the HUD fullscreen button gives way to the one in the Settings), and the storage warning badge has a full-size tap area. The HUD labels stay whole in their columns under the wider system fonts of Linux and Android.
 - **Victory Stars** (`styles/modals.css`, `src/ui/UIManager.js`): the stars have a large row of their own above their count.
 
 ## [1.36.1] - 2026-11-22

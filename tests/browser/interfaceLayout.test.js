@@ -219,11 +219,27 @@ async function forceAllBadges(page, text) {
   await settle(page);
 }
 
+/**
+ * Windows fonts are narrower than the Linux and Android ones: the second pass renders the HUD
+ * about 15% wider, so a text that only just fits on this machine is caught.
+ */
+const FONT_PASSES = Object.freeze({
+  'system font': null,
+  'wide font': '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }'
+});
+
 for (const viewport of PHONES) {
-  for (const language of ['fr', 'en']) {
-    test(`${viewport.width}x${viewport.height} ${language}: scores, badges and labels never move the danger line`, async () => {
+  for (const [language, [fontName, fontCss]] of ['fr', 'en'].flatMap((id) => Object.entries(FONT_PASSES).map((pass) => [id, pass]))) {
+    test(`${viewport.width}x${viewport.height} ${language} ${fontName}: scores, badges and labels never move the danger line`, async () => {
       const { context, page, errors } = await openPhone(viewport, language);
       try {
+        if (fontCss) {
+          // Through the CSSOM: the page's policy refuses an injected style element.
+          await page.evaluate((rule) => {
+            const sheet = document.styleSheets[document.styleSheets.length - 1];
+            sheet.insertRule(rule, sheet.cssRules.length);
+          }, fontCss);
+        }
         for (const mode of MODES) {
           await startMode(page, mode);
           const start = await measure(page);
