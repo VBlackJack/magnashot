@@ -199,6 +199,38 @@ function resolveLevelTileMarkKind(summary) {
   return LABELLED_LEVEL_FORMATS.has(summary.format) ? summary.format : null;
 }
 
+/** Levels skipped and still without a result: the ones the map marks. */
+function listOpenSkips(storage, stats) {
+  return new Set((storage.getSkippedLevels?.() ?? []).filter((id) => !stats[id]));
+}
+
+/**
+ * Record line of a level: its best score once cleared, else whether it was ever tried. The score
+ * is only saved on a clear, so a level counts as untried only when the attempts are known: the
+ * statistics have started, or the profile has not moved past its first level.
+ * @param {number} bestScore - Stored best score, 0 when never cleared.
+ * @param {number} levelId
+ * @param {{playerStats?: {since: number, levels: object}, unlockedLevel?: number}} history
+ * @returns {string}
+ */
+export function describeLevelBest(bestScore, levelId, { playerStats, unlockedLevel } = {}) {
+  if (bestScore > 0) {
+    return t('modals.levelSelect.card.bestScore', { score: formatNumber(bestScore) });
+  }
+  const isKnown = playerStats?.since > 0 || unlockedLevel <= 1;
+  const isUntried = isKnown && !playerStats?.levels?.[levelId];
+  return t(isUntried ? 'modals.play.arcade.notPlayed' : 'modals.levelSelect.card.notCleared');
+}
+
+/** Corner mark of a skipped level; its meaning is in the accessible name of the tile. */
+function createSkipMark() {
+  const mark = document.createElement('span');
+  mark.className = 'level-tile-skip';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.textContent = t(`${LEVEL_TILE_MARK_KEY_PREFIX}skipped`);
+  return mark;
+}
+
 /** Tile elements of the level grid, in display order. */
 function listLevelTiles(grid) {
   return Array.from(grid?.children || []).filter((child) => child.dataset?.levelId !== undefined);
@@ -423,6 +455,7 @@ export const uiLevelSelectMethods = {
       const pct = summary.maxStars > 0 ? Math.round((summary.stars / summary.maxStars) * FULL_PERCENT) : 0;
       fill.style.width = `${pct}%`;
     }
+    this.renderChapterChests?.(chapter);
   },
 
   /**
@@ -438,6 +471,8 @@ export const uiLevelSelectMethods = {
     const unlocked = this.storageManager.getUnlockedLevel();
     const stats = this.storageManager.getLevelStats();
     const maxStars = this.gameConfig.scoring.maxStars;
+    const skipped = listOpenSkips(this.storageManager, stats);
+    const history = { playerStats: this.storageManager.getPlayerStats?.(), unlockedLevel: unlocked };
     const fragment = document.createDocumentFragment();
     const tiles = new Map();
 
@@ -448,8 +483,10 @@ export const uiLevelSelectMethods = {
       const tile = this.createLevelTile(catalog.summarize(levelId), {
         isUnlocked: levelId <= unlocked,
         isCurrent: levelId === suggestedLevelId,
+        isSkipped: skipped.has(levelId),
         stat: stats[levelId] || { bestScore: 0, stars: 0 },
-        maxStars
+        maxStars,
+        history
       });
       tiles.set(levelId, tile);
       fragment.appendChild(tile);
@@ -478,9 +515,9 @@ export const uiLevelSelectMethods = {
   /**
    * Builds one tile: number, stars, corner mark, and the accessible name of the level.
    * @param {object} lvl - Level summary.
-   * @param {{isUnlocked: boolean, isCurrent: boolean, stat: object, maxStars: number}} state
+   * @param {{isUnlocked: boolean, isCurrent: boolean, isSkipped?: boolean, stat: object, maxStars: number, history?: object}} state
    */
-  createLevelTile(lvl, { isUnlocked, isCurrent, stat, maxStars }) {
+  createLevelTile(lvl, { isUnlocked, isCurrent, isSkipped = false, stat, maxStars, history }) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = `level-tile ${isUnlocked ? 'unlocked' : 'locked'}${isCurrent ? ' current' : ''}`;
@@ -491,10 +528,14 @@ export const uiLevelSelectMethods = {
 
     const formatBadgeKey = resolveLevelFormatBadgeKey(lvl);
     const levelName = this.formatLevelName(lvl);
-    const accessibleName =
+    const badgedName =
       lvl.isLandmark && formatBadgeKey
         ? t('modals.levelSelect.tile.withBadge', { name: levelName, badge: t(formatBadgeKey) })
         : levelName;
+    const accessibleName = isSkipped ? t('modals.levelSelect.tile.skippedName', { name: badgedName }) : badgedName;
+    if (isSkipped) {
+      tile.appendChild(createSkipMark());
+    }
 
     const number = document.createElement('span');
     number.className = 'level-tile-number';
@@ -528,7 +569,7 @@ export const uiLevelSelectMethods = {
           name: accessibleName,
           stars: clampedStars,
           maxStars,
-          best: t('modals.levelSelect.card.bestScore', { score: formatNumber(stat.bestScore || 0) })
+          best: describeLevelBest(stat.bestScore, lvl.id, history)
         })
       );
     } else {
@@ -606,10 +647,14 @@ export const uiLevelSelectMethods = {
         els.levelsDetailStars.replaceChildren();
       }
     }
-    setTextIfChanged(
-      els.levelsDetailBest,
-      isUnlocked ? t('modals.levelSelect.card.bestScore', { score: formatNumber(stat.bestScore || 0) }) : ''
-    );
+    const isSkipped = listOpenSkips(this.storageManager, this.storageManager.getLevelStats()).has(lvl.id);
+    const bestText = isSkipped
+      ? t('modals.levelSelect.card.skipped')
+      : describeLevelBest(stat.bestScore, lvl.id, {
+        playerStats: this.storageManager.getPlayerStats?.(),
+        unlockedLevel: this.storageManager.getUnlockedLevel()
+      });
+    setTextIfChanged(els.levelsDetailBest, isUnlocked ? bestText : '');
     setTextIfChanged(
       els.levelsDetailLock,
       isUnlocked ? '' : t('modals.levelSelect.card.locked', { previous: Math.max(1, lvl.id - 1) })

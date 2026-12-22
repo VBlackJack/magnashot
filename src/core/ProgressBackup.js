@@ -159,15 +159,18 @@ export function recoverProgressImport(storage, config) {
 }
 
 /**
- * The values an import writes, null meaning a removal. A derived field is only replaced or
- * cleared by a backup that carries everything it is built from; otherwise the local one stays.
+ * The values an import writes, null meaning a removal. Each derived field names the fields it is
+ * built from: only a backup that carries all of them replaces or clears it, otherwise the local
+ * one stays.
  */
-function plannedWrites(fields, { derivedFields = [], derivedSources = [] }) {
-  const replaceDerived = derivedSources.every((field) => Object.hasOwn(fields, field));
-  const supplied = Object.entries(fields).filter(([field]) => replaceDerived || !derivedFields.includes(field));
-  const cleared = replaceDerived
-    ? derivedFields.filter((field) => !Object.hasOwn(fields, field)).map((field) => [field, null])
-    : [];
+function plannedWrites(fields, { derivedFields = {} }) {
+  const has = (field) => Object.hasOwn(fields, field);
+  const isSettled = (field) => derivedFields[field].every(has);
+  const supplied = Object.entries(fields)
+    .filter(([field]) => !Object.hasOwn(derivedFields, field) || isSettled(field));
+  const cleared = Object.keys(derivedFields)
+    .filter((field) => !has(field) && isSettled(field))
+    .map((field) => [field, null]);
   return [...supplied, ...cleared];
 }
 

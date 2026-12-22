@@ -283,3 +283,13 @@ test('a hidden page still pauses a two-player scene through its controller', () 
     assert.deepEqual(controller.calls, [['pause']]);
   }, true);
 });
+
+test('a page that comes back into view refreshes the daily reminder', () => {
+  let refreshed = 0;
+  const { ui } = makeUi();
+  ui.syncDailyReminder = () => { refreshed++; };
+  withDocument(() => ui.handleVisibilityChange(), true);
+  assert.equal(refreshed, 0);
+  withDocument(() => ui.handleVisibilityChange(), false);
+  assert.equal(refreshed, 1);
+});

@@ -877,6 +877,7 @@ function syncVictoryModal(ui, engine, extra) {
   if (canRevealVictory) {
     revealVictoryContent(ui, engine, engine.victorySummary || extra, isVictoryJustRevealed);
     ui.showRunRank?.(ui.elements.victoryRank, ui.rankReport);
+    ui.syncVictoryChestLine?.(engine, engine.victorySummary, isVictoryJustRevealed);
   }
 }
 
@@ -970,6 +971,7 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
   ui.closeDrawer({ resume: false });
   const { reasonKey, scoreText, nearMissText, duelText } = syncGameOverStatsSummary(ui, engine, extra, bestScore);
   syncGameOverActionButtons(ui, engine);
+  ui.syncSkipOffer?.(engine);
   if (transitionedState) {
     ui.shareCopied = false;
     ui.refreshChallengeUrl();
@@ -984,7 +986,10 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
         : roundResult
     );
   }
-  ui.elements.modalGameOver.classList.remove('hidden');
+  // A menu open over the result keeps it covered: closing that menu reveals it (see closeOverlayModal).
+  if (!ui.isAnyOverlayModalOpen()) {
+    ui.elements.modalGameOver.classList.remove('hidden');
+  }
   if (transitionedState) {
     ui.focusInTopModal(ui.elements.btnRetry);
   }
@@ -1476,5 +1481,7 @@ export const uiHudRefreshMethods = {
     } else {
       button.removeAttribute('aria-label');
     }
+    // The reminder shares these names: it is applied over the one just written.
+    this.syncDailyReminder?.();
   },
 };

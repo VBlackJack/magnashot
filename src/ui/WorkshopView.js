@@ -120,11 +120,15 @@ const ACHIEVEMENT_FIELD_FALLBACKS = Object.freeze([
   ['targetWave', 'endlessWave']
 ]);
 
+/** A skipped level is unlocked past but not cleared, so the cleared level counts when known. */
+function clearedCampaignLevels({ clearedCampaignLevel, unlockedLevel }) {
+  return clearedCampaignLevel ?? Math.max(0, (unlockedLevel || 1) - 1);
+}
+
 function resolveAchievementMetricAndTarget(familyId, achSpec, threshold, progressContext) {
   if (familyId === 'campaignComplete') {
     const levelCount = progressContext.campaignLevelCount || 1;
-    const unlockedLevel = progressContext.unlockedLevel || 1;
-    return { target: Math.max(1, levelCount), rawCurrent: Math.max(0, unlockedLevel - 1) };
+    return { target: Math.max(1, levelCount), rawCurrent: clearedCampaignLevels(progressContext) };
   }
   const entry = ACHIEVEMENT_FAMILY_SPECS[familyId];
   if (entry) {
@@ -694,7 +698,7 @@ function readNonNegative(value) {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-function buildAchievementProgressContext(ui) {
+export function buildAchievementProgressContext(ui) {
   const { storageManager, engine } = ui;
   const persistedRecords = storageManager.getAchievementRecords?.() ?? {};
   const liveEndlessWave = engine.mode === GAME_MODES.ENDLESS ? readNonNegative(engine.waveCount) : 0;
@@ -708,6 +712,7 @@ function buildAchievementProgressContext(ui) {
     totalStars: storageManager.getTotalStars(),
     fluxStage: readNonNegative(storageManager.getFluxBestStage?.()),
     bossRushWave: readNonNegative(storageManager.getBossRushBestWave?.()),
+    clearedCampaignLevel: storageManager.getClearedCampaignLevel?.(),
     unlockedLevel: storageManager.getUnlockedLevel(),
     campaignLevelCount: engine.levelCatalog.count
   };

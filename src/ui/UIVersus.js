@@ -1638,9 +1638,12 @@ export const uiVersusMethods = {
       (sum, entry) => ({ wins: sum.wins + entry.w, losses: sum.losses + entry.l }),
       { wins: 0, losses: 0 }
     );
+    const hasPlayed = totals.wins + totals.losses > 0;
     setTextIfChanged(
       this.elements.arcadeBestVersus,
-      t('versus.card.best', { wins: formatNumber(totals.wins), losses: formatNumber(totals.losses) })
+      hasPlayed
+        ? t('versus.card.best', { wins: formatNumber(totals.wins), losses: formatNumber(totals.losses) })
+        : t('modals.play.arcade.notPlayed')
     );
   }
 };
