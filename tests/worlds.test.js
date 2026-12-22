@@ -24,6 +24,7 @@ import { LevelCatalog } from '../src/game/LevelCatalog.js';
 import { BackdropLoader } from '../src/game/BackdropLoader.js';
 import { Renderer } from '../src/game/Renderer.js';
 import { StorageManager } from '../src/core/StorageManager.js';
+import { engineModeMethods } from '../src/game/EngineModes.js';
 import { buildLevelIntroText } from '../src/ui/UIHelpers.js';
 
 const readJson = (name) => JSON.parse(readFileSync(new URL(`../configs/${name}.json`, import.meta.url), 'utf8'));
@@ -276,4 +277,21 @@ test('illustrated backdrops are on until turned off, and stay out of the progres
   storage.setIllustratedBackdrops(false);
   assert.equal(storage.getIllustratedBackdrops(), false);
   assert.equal('illustratedBackdrops' in gameConfig.storage.progressBackup.fields, false);
+});
+
+test('the engine puts the world in the intro of the level that opens it', () => {
+  const introOf = (levelId) =>
+    engineModeMethods.buildLevelIntro.call(
+      {
+        storageManager: { getLevelStats: () => ({}), getDiscoveries: () => ({}) },
+        introducedLevelIds: new Set(),
+        gameConfig,
+        levelCatalog: { ...catalog, summarize: (id) => ({ id }) },
+        shotsRemaining: 20
+      },
+      { id: levelId }
+    );
+  // Level 105 is the first one of chapter 3, where the second world starts.
+  assert.deepEqual(introOf(firstLevelOfChapter(3)).world, { id: 'ember', number: 2 });
+  assert.equal('world' in introOf(firstLevelOfChapter(3) + 1), false);
 });
