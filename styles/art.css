@@ -83,6 +83,14 @@
   align-self: flex-start;
 }
 
+/* Landscape phones: the emblem narrows the text, which gets a third line to say as much. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #modal-play .play-hub-arcade .arcade-mode-card:not(.is-locked) .arcade-card-desc {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
 /* Campaign hero: a larger emblem beside the chapter line and its star meter. */
 #modal-play .play-hub-campaign {
   display: grid;
