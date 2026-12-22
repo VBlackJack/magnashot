@@ -4678,6 +4678,115 @@ describe('reasons to come back (desktop)', () => {
     }
   });
 
+  test('a level lost several times reads as not cleared, one never tried as not played', async () => {
+    const stats = { v: 1, since: 1, shots: 9, playMs: 9, seq: 1, modes: {}, levels: { 3: { a: 4, f: 4, q: 0, t: 1 } } };
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(2)),
+        unlockedLevel: '4',
+        playerStats: JSON.stringify(stats)
+      })
+    });
+    try {
+      await openCampaignMap(page, desktop);
+      for (const [level, key] of [[3, 'modals.levelSelect.card.notCleared'], [4, 'modals.play.arcade.notPlayed']]) {
+        const tile = page.locator(`#levels-grid [data-level-id="${level}"]`);
+        await tile.click();
+        assert.equal(await textOf(page, '#levels-detail-best'), localeText('en', key));
+        assert.ok((await tile.getAttribute('aria-label')).endsWith(localeText('en', key)), `level ${level}`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  const shortLandscape = Object.freeze({ ...VIEWPORTS.find((entry) => entry.name === 'phone landscape'), width: 844, height: 390 });
+  /** Opens the map at 844x390 with one tutorial chest ready and returns the boxes that matter. */
+  const openLandscapeMap = async () => {
+    const thresholds = GAME_CONFIG.chapterChests.thresholds.tutorial;
+    const levels = thresholds[0] / GAME_CONFIG.scoring.maxStars;
+    const game = await openGame(shortLandscape, {
+      initStorage: saveWith({ levelStats: JSON.stringify(starredLevels(levels)), unlockedLevel: String(levels + 1) })
+    });
+    await openCampaignMap(game.page, shortLandscape);
+    const read = () => game.page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      return {
+        grid: document.querySelector('#levels-grid').clientHeight,
+        tile: box('#levels-grid .level-tile').height,
+        playTop: box('#btn-play-level-modal').top,
+        playBottom: box('#btn-play-level-modal').bottom,
+        fold: Math.min(box('#levels-detail').bottom, window.innerHeight)
+      };
+    });
+    return { ...game, read };
+  };
+
+  test('at 844x390 a map message takes no height from the level grid', async () => {
+    const { context, page, errors, read } = await openLandscapeMap();
+    try {
+      const before = await read();
+      await page.click('#levels-chests [data-chest="0"]');
+      await waitShown(page, '#levels-chapter-hint');
+      const after = await read();
+      assert.equal(after.grid, before.grid);
+      assert.ok(after.grid >= after.tile, JSON.stringify(after));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('at 844x390 the Play button of the map shows without scrolling', async () => {
+    const { context, errors, read } = await openLandscapeMap();
+    try {
+      const layout = await read();
+      assert.ok(layout.playBottom <= layout.fold, JSON.stringify(layout));
+      assert.ok(layout.playBottom - layout.playTop >= 44, JSON.stringify(layout));
+      assert.ok(layout.grid >= layout.tile, JSON.stringify(layout));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a skip refused by a full storage leaves the focus off the paid button', async () => {
+    const level = 3;
+    const losses = GAME_CONFIG.levelSkip.lossesRequired;
+    const stats = {
+      v: 1, since: 1, shots: 9, playMs: 9, seq: 1, modes: {}, levels: { [level]: { a: losses, f: losses, q: 0, t: 1 } }
+    };
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(level - 1)),
+        unlockedLevel: String(level),
+        coins: '500',
+        playerStats: JSON.stringify(stats)
+      })
+    });
+    try {
+      await startLevel(page, level);
+      await page.evaluate((reason) => {
+        window.__fluxEngine.shotsRemaining = 0;
+        window.__fluxEngine.triggerGameOver(reason);
+      }, GAME_OVER_REASONS.OUT_OF_SHOTS);
+      await waitShown(page, '#btn-skip-level');
+      await page.evaluate(() => {
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+      });
+      await page.focus('#btn-skip-level');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((text) => document.querySelector('#gameover-reason')?.textContent === text
+        || document.body.textContent.includes(text), localeText('en', 'modals.settings.progress.status.quotaExceeded'));
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-skip-level');
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getUnlockedLevel()), level);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('a new player sees no reminder dot', async () => {
     const { context, page, errors } = await openGame(desktop);
     try {

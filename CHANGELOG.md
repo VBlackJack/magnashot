@@ -18,7 +18,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Daily reminder** (`src/core/DailyReminder.js`, `src/core/StorageReminder.js`, `src/ui/UIDailyReminder.js`): a dot on the menu button and the Play buttons while today's Daily is not played, stronger and named for screen readers when a day off would end the streak. It starts after the first campaign clear; no system notification is used.
 
 ### Changed
-- **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0, and so does a campaign level never cleared on the map.
+- **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0, and on the campaign map a level never cleared reads as not cleared yet, or as not played yet when it was never tried.
 - **Arcade header on phones** (`styles/rewards.css`, `src/ui/PlayHubView.js`, `locales/*.json`): the two buttons share one line and the filters scroll on one line with a fading edge, so the first cards show without scrolling.
 - **Portrait Phone HUD** (`styles/responsive.css`): the bar now has a fixed height, with the live badges on a reserved second line that swipes sideways when they do not all fit. With no badge to show, the first line sits in the middle of the bar.
 - **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
@@ -32,7 +32,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Launcher Queue and Swap Cue** (`src/game/Renderer.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): the queue steps away from the launcher in Orbital, and the tap-to-swap cue sits between the launcher and the next sphere in every posture (hidden where they overlap).
 - **Arena Theme Grids** (`configs/game.json`, `src/game/Renderer.js`): paid themes now tint the grid lines and nodes.
 - **Workshop** (`src/ui/WorkshopView.js`, `styles/responsive.css`, `locales/*.json`): cosmetics say *Buy* rather than *Upgrade*, and all five tabs are visible on phones.
-- **Narrowest Phones** (`styles/responsive.css`): at 340 px wide and under, a long score no longer runs under the hint button (the HUD fullscreen button gives way to the one in the Settings), and the storage warning badge has a full-size tap area.
+- **Narrowest Phones** (`styles/responsive.css`): at 340 px wide and under, a long score no longer runs under the hint button (the HUD fullscreen button gives way to the one in the Settings), and the storage warning badge has a full-size tap area. The HUD labels stay whole in their columns under the wider system fonts of Linux and Android.
 - **Victory Stars** (`styles/modals.css`, `src/ui/UIManager.js`): the stars have a large row of their own above their count.
 
 ## [1.36.1] - 2026-11-22
