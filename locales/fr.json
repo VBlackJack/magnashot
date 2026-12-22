@@ -1934,7 +1934,9 @@
         "empty": "Jouez une partie et vos statistiques apparaîtront ici.",
         "privacy": "Stocké uniquement sur cet appareil. Rien n'est envoyé nulle part.",
         "bestClassicStage": "Record {{score}}, étape {{stage}}",
-        "bestTier": "Record {{score}}, calibre {{tier}}"
+        "bestTier": "Record {{score}}, calibre {{tier}}",
+        "records": "Records",
+        "campaign": "Campagne"
       },
       "button": {
         "copy": "Copier mes statistiques",
@@ -2605,6 +2607,35 @@
     "gamepad": {
       "connected": "Manette connectée",
       "disconnected": "Manette déconnectée"
+    }
+  },
+  "rank": {
+    "label": "Rang",
+    "badge": "Rang {{rank}}",
+    "gain": "+{{xp}} XP",
+    "up": "Rang {{rank}} atteint ! +{{coins}} ⬡",
+    "upNoCoins": "Rang {{rank}} atteint !",
+    "reward": "Récompense de rang : +{{coins}} ⬡",
+    "announce": "{{gain}}. Rang {{rank}}, {{title}}.",
+    "toNext": "Encore {{xp}} XP avant le rang {{rank}}",
+    "max": "Rang maximum atteint",
+    "profile": {
+      "label": "Profil du joueur",
+      "stars": "Étoiles",
+      "achievements": "Succès",
+      "achievementsValue": "{{done}} / {{total}}"
+    },
+    "titles": {
+      "1": "Particule libre",
+      "2": "Étincelle",
+      "3": "Bobine",
+      "4": "Dynamo",
+      "5": "Tisse-flux",
+      "6": "Polariste",
+      "7": "Tempête magnétique",
+      "8": "Magnétar",
+      "9": "Singularité",
+      "10": "Aimant suprême"
     }
   }
 }

@@ -1269,6 +1269,67 @@ describe('precise aim (desktop)', () => {
 describe('end of round (desktop)', () => {
   const desktop = VIEWPORTS[0];
 
+  const readRankStrip = (page, hostId) => page.evaluate((id) => {
+    const host = document.getElementById(id);
+    return {
+      shown: !host.classList.contains('hidden'),
+      rank: host.querySelector('.rank-badge').textContent,
+      gain: host.querySelector('.rank-gain').textContent,
+      note: host.querySelector('.rank-note').textContent,
+      filled: host.querySelector('.rank-bar-fill').style.width
+    };
+  }, hostId);
+
+  test('the victory and game over screens show the rank strip, and a new rank pays once', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await startLevelOne(page);
+      const before = await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        const storage = engine.storageManager;
+        const state = { coins: storage.getCoins(), achievements: Object.keys(storage.getUnlockedAchievements()) };
+        engine.physicsWorld.balls.length = 0;
+        engine.physicsWorld.ballMap.clear();
+        engine.evaluateRoundEnd();
+        return state;
+      });
+      await waitShown(page, '#modal-victory');
+      const after = await page.evaluate((known) => {
+        const { storageManager: storage, victorySummary } = window.__fluxEngine;
+        const rewards = Object.keys(storage.getUnlockedAchievements())
+          .filter((id) => !known.includes(id))
+          .reduce((sum, id) => sum + (storage.achievementsConfig[id].rewardCoins || 0), 0);
+        return { coins: storage.getCoins(), earned: victorySummary.earnedCoins + rewards };
+      }, before.achievements);
+      assert.equal(
+        after.coins - before.coins,
+        after.earned + GAME_CONFIG.playerRank.coinsPerRank,
+        'the victory pays its own rewards and the one new rank'
+      );
+      const victory = await readRankStrip(page, 'victory-rank');
+      assert.equal(victory.shown, true);
+      assert.equal(victory.rank, '2', 'the first cleared level reaches rank 2');
+      assert.ok(victory.gain.includes('XP'));
+      assert.ok(victory.note.includes(String(GAME_CONFIG.playerRank.coinsPerRank)), 'the rank up names the coins');
+      await page.waitForFunction(() => document.querySelector('#sr-announcer').textContent.includes('XP'));
+
+      await page.click('#btn-next-level');
+      await page.waitForFunction((playing) => window.__fluxEngine.state === playing, GAME_STATES.PLAYING);
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.OUT_OF_SHOTS);
+      await waitShown(page, '#modal-gameover');
+      const lost = await readRankStrip(page, 'gameover-rank');
+      assert.equal(lost.shown, true);
+      assert.equal(lost.rank, '2');
+      assert.equal(lost.note, '', 'no rank was reached: nothing to celebrate');
+      assert.ok(lost.filled.endsWith('%'));
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('clearing the board shows the victory screen, and Next Level starts level 2', async () => {
     const { context, page, errors } = await openGame(desktop);
     try {
@@ -4378,6 +4439,137 @@ describe('Lot E and audit smoke checks', () => {
       await page.check('#input-pb-ghost');
       assert.equal(await page.locator('#input-pb-ghost').isChecked(), true);
       await page.click('#btn-close-settings');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+describe('player rank and stats reading', () => {
+  const desktop = VIEWPORTS[0];
+  const shortPhone = Object.freeze({ name: 'short phone', width: 390, height: 640, isTouch: true, hasDrawer: true });
+  const landscape = VIEWPORTS.find((v) => v.name === 'phone landscape');
+  /** Records in most modes, so the stats window is longer than any short screen. */
+  const LONG_STATS_STORAGE = Object.freeze(Object.fromEntries(
+    ['endlessHighScore', 'classicHighScore', 'blitzHighScore', 'fluxHighScore', 'cascadeHighScore',
+      'bossRushHighScore', 'hexGridHighScore', 'orbitalHighScore', 'pinballHighScore', 'convoyHighScore',
+      'mergeHighScore', 'slingshotHighScore']
+      .map((name) => [`${STORAGE_PREFIX}${STORAGE_KEYS[name]}`, '4200'])
+  ));
+  /** Upper bound of pad presses needed to read the window from top to bottom. */
+  const MAX_PRESSES = 30;
+
+  /** Scroll offsets of the pane and of the card around it: whichever scrolls at this size. */
+  const readScroll = (page) => page.evaluate(() => ({
+    pane: document.querySelector('#stats-overview-pane').scrollTop,
+    card: document.querySelector('#modal-stats .modal-card').scrollTop,
+    left: [document.querySelector('#stats-overview-pane'), document.querySelector('#modal-stats .modal-card')]
+      .reduce((sum, el) => sum + (getComputedStyle(el).overflowY === 'visible' ? 0
+        : el.scrollHeight - el.clientHeight - el.scrollTop), 0)
+  }));
+
+  async function openStats(page, viewport) {
+    await clickMenuButton(page, viewport, '#btn-stats');
+    await waitShown(page, '#modal-stats');
+  }
+
+  for (const viewport of [shortPhone, landscape]) {
+    test(`${viewport.name}: the d-pad reads My stats to the bottom, and it reopens at the top`, async () => {
+      const { context, page, errors } = await openGame(viewport, {
+        initScript: installPadStub,
+        initStorage: LONG_STATS_STORAGE
+      });
+      try {
+        await openStats(page, viewport);
+        await connectPad(page);
+        assert.equal(await focusedId(page), 'tab-stats-overview');
+        const overflow = await page.$eval('#stats-overview-pane', (el) => getComputedStyle(el).overflowY);
+        assert.equal(overflow, viewport === landscape ? 'visible' : 'auto', 'short landscape screens scroll the card');
+        await tapPad(page, PAD_BUTTONS.dpadDown);
+        assert.equal(await focusedId(page), 'stats-overview-pane', 'the first press goes into the pane');
+        await tapPad(page, PAD_BUTTONS.dpadDown);
+        const first = await readScroll(page);
+        assert.ok(first.pane + first.card > 0, 'the next press scrolls');
+        for (let i = 0; i < MAX_PRESSES && (await focusedId(page)) === 'stats-overview-pane'; i++) {
+          await tapPad(page, PAD_BUTTONS.dpadDown);
+        }
+        assert.notEqual(await focusedId(page), 'stats-overview-pane', 'focus moves on once the end is reached');
+        const end = await readScroll(page);
+        assert.ok(end.pane + end.card > first.pane + first.card);
+
+        await page.click('#btn-close-stats');
+        await openStats(page, viewport);
+        const reopened = await readScroll(page);
+        assert.deepEqual([reopened.pane, reopened.card], [0, 0]);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    test(`${viewport.name}: ArrowDown and PageDown from a stats tab scroll the window`, async () => {
+      const { context, page, errors } = await openGame(viewport, { initStorage: LONG_STATS_STORAGE });
+      try {
+        await openStats(page, viewport);
+        await page.focus('#tab-stats-overview');
+        await page.keyboard.press('PageDown');
+        assert.equal(await focusedId(page), 'stats-overview-pane');
+        const paged = await readScroll(page);
+        assert.ok(paged.pane + paged.card > 0, 'PageDown scrolls at the first press');
+        await page.focus('#tab-stats-overview');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await focusedId(page), 'stats-overview-pane');
+        const before = await readScroll(page);
+        await page.keyboard.press('ArrowDown');
+        await page.waitForFunction((top) => document.querySelector('#stats-overview-pane').scrollTop
+          + document.querySelector('#modal-stats .modal-card').scrollTop > top, before.pane + before.card);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test('a rank announced before Continue is not announced again at the next game over', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      await startLevelOne(page);
+      await page.evaluate((reason) => {
+        const engine = window.__fluxEngine;
+        engine.storageManager.setCoins(10000);
+        engine.storageManager.applyPlayerStatsDelta({ shots: 100, playMs: 600000 });
+        engine.shotsRemaining = 0;
+        engine.triggerGameOver(reason);
+      }, GAME_OVER_REASONS.OUT_OF_SHOTS);
+      await waitShown(page, '#modal-gameover');
+      assert.notEqual(await textOf(page, '#gameover-rank .rank-note'), '');
+      await page.click('#btn-continue-gameover');
+      await page.waitForFunction((playing) => window.__fluxEngine.state === playing, GAME_STATES.PLAYING);
+      await page.evaluate((reason) => window.__fluxEngine.triggerGameOver(reason), GAME_OVER_REASONS.LINE_CROSSED);
+      await waitShown(page, '#modal-gameover');
+      assert.equal(await textOf(page, '#gameover-rank .rank-note'), '');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a duel won while a run is held is not counted again in that run', async () => {
+    const { context, page, errors } = await openGame(desktop, { initStorage: VERSUS_PLAYER_STORAGE });
+    try {
+      await captureVersusEngines(page);
+      const read = () => page.evaluate(() => ({
+        start: window.__fluxEngine.runStartXp,
+        xp: window.__fluxEngine.storageManager.getPlayerRank().xp
+      }));
+      const before = await read();
+      await startVersusMatch(page, desktop, 'easy');
+      await winVersusMatch(page);
+      await waitShown(page, '#modal-duel-result');
+      const after = await read();
+      assert.ok(after.xp > before.xp);
+      assert.equal(after.start - before.start, after.xp - before.xp);
       assert.deepEqual(errors, []);
     } finally {
       await context.close();

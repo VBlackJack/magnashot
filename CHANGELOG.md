@@ -4,8 +4,16 @@ All notable changes to **MagnaShot** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Player rank** (`src/core/PlayerRank.js`, `src/core/StorageRank.js`, `configs/game.json`): a long-term progression from rank 1 to 50 with ten localized titles. XP is derived from what the game already stores (shots backed by play time, campaign and Puzzle stars, achievements, Polarity Duel wins against the CPU), so continuing or restarting a run never pays twice. Each rank pays 20 coins once; existing profiles are credited for their cleared levels and paid in one lump.
+- **Rank on screen** (`src/ui/UIRank.js`, `index.html`, `styles/modals.css`, `locales/*.json`): a rank strip with XP gained on the victory, game over and Polarity Duel (versus CPU) result cards, a rank line in the menu's stats card, and a profile header in *My stats*.
+- **Persistent storage request**: when the game runs installed, the browser is asked once, after a finished run, to keep the local profile. Nothing is asked in a browser tab.
+
 ### Changed
 - **Portrait Phone HUD** (`styles/responsive.css`): the bar now has a fixed height, with the live badges on a reserved second line that swipes sideways when they do not all fit. With no badge to show, the first line sits in the middle of the bar.
+- **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
+- **Result dialogs on short screens** (`index.html`, `styles/modals.css`): victory and game over set their facts beside the buttons on landscape phones and tighten their spacing below 700 px of height.
+- **Progress backup** (`src/core/ProgressBackup.js`): the backup carries the rank object; importing a backup that has coins and campaign stars but no rank object clears the stored one so it is computed again. A backup lacking either keeps the local rank.
 
 ### Fixed
 - **Danger Line Moving Mid-Run on Phones** (`src/game/BoardHeight.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): from the first shot of a run, the board height, the danger line and the launcher stay put. A longer score or badge in the HUD, the browser toolbar, a rotation, leaving fullscreen or plugging in a gamepad now scale the board to fit instead of moving the line under the spheres, and a resumed run keeps the height it was played on. A new run, and a new Classic or Flux board, take the current screen.

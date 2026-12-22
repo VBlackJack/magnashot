@@ -67,6 +67,7 @@ import { uiModalMethods } from './UIModals.js';
 import { uiSettingsControlMethods } from './UISettingsControls.js';
 import { uiHudRefreshMethods } from './UIHudRefresh.js';
 import { uiStatsMethods, STATS_TABS } from './UIStats.js';
+import { uiRankMethods } from './UIRank.js';
 import { uiGhostDuelMethods } from './UIGhostDuel.js';
 import { uiVersusMethods } from './UIVersus.js';
 import { uiCalibrationMethods } from './UICalibration.js';
@@ -211,6 +212,7 @@ function cacheControlAndDrawerElements() {
     stageContainer: document.querySelector('.stage-container'),
     launcherControlsDock: document.querySelector('.launcher-controls-dock'),
     drawerMode: document.getElementById('drawer-mode'),
+    drawerRank: document.getElementById('drawer-rank'),
     drawerStarProgress: document.getElementById('drawer-star-progress'),
     drawerCoins: document.getElementById('drawer-coins'),
     drawerBest: document.getElementById('drawer-best'),
@@ -349,6 +351,7 @@ function cacheShopAndModalElements() {
     victoryScore: document.getElementById('victory-score'),
     victoryBonus: document.getElementById('victory-bonus'),
     victoryStars: document.getElementById('victory-stars'),
+    victoryRank: document.getElementById('victory-rank'),
     victoryNextStar: document.getElementById('victory-next-star'),
     btnNextLevel: document.getElementById('btn-next-level'),
     btnReplayVictory: document.getElementById('btn-replay-victory'),
@@ -364,6 +367,7 @@ function cacheShopAndModalElements() {
     gameOverNearMiss: document.getElementById('gameover-near-miss'),
     gameOverDuel: document.getElementById('gameover-duel'),
     gameOverDailyNext: document.getElementById('gameover-daily-next'),
+    gameOverRank: document.getElementById('gameover-rank'),
     btnContinueGameOver: document.getElementById('btn-continue-gameover'),
     btnRetry: document.getElementById('btn-retry'),
     btnEditPuzzleGameOver: document.getElementById('btn-edit-puzzle-gameover'),
@@ -409,6 +413,12 @@ function cacheStatsAndGamepadElements() {
     statsOverviewPane: document.getElementById('stats-overview-pane'),
     statsDailyPane: document.getElementById('stats-daily-pane'),
     statsSince: document.getElementById('stats-since'),
+    statsProfile: document.getElementById('stats-profile'),
+    statsProfileRank: document.getElementById('stats-profile-rank'),
+    statsProfileNext: document.getElementById('stats-profile-next'),
+    statsProfileTiles: document.getElementById('stats-profile-tiles'),
+    statsRecordsTitle: document.getElementById('stats-records-title'),
+    statsCampaignTitle: document.getElementById('stats-campaign-title'),
     statsOverviewEmpty: document.getElementById('stats-overview-empty'),
     statsOverviewList: document.getElementById('stats-overview-list'),
     statsCampaignList: document.getElementById('stats-campaign-list'),
@@ -485,6 +495,7 @@ function cacheVersusElements() {
     versusResultNeutralised: document.getElementById('versus-result-neutralised'),
     versusResultPulses: document.getElementById('versus-result-pulses'),
     versusResultCoins: document.getElementById('versus-result-coins'),
+    versusResultRank: document.getElementById('versus-result-rank'),
     versusResultNeutralisedB: document.getElementById('versus-result-neutralised-b'),
     versusResultPulsesB: document.getElementById('versus-result-pulses-b'),
     btnVersusChangePlayers: document.getElementById('btn-versus-change-players'),
@@ -541,6 +552,8 @@ function initUiRuntimeState(ui, engine, renderer) {
   ui.isVictoryModalRevealed = false;
   ui.isVictoryPresented = false;
   ui.victoryStarsLabel = null;
+  // What the result screen says about the rank, built once per round end.
+  ui.rankReport = null;
   ui.scoreCountUpFrame = null;
   ui.inputMode = ui.detectInitialInputMode();
   ui.gamepadInput = null;
@@ -1203,6 +1216,7 @@ export class UIManager {
     }
     // Another tab may have unlocked a mode since the last refresh.
     this.refreshModeLocks(this.getModeAccess());
+    this.renderDrawerRank();
     this.syncDrawerState();
     if (this.elements.btnCloseDrawer) {
       this.elements.btnCloseDrawer.focus();
@@ -1573,6 +1587,7 @@ installMethods(UIManager, uiModalMethods);
 installMethods(UIManager, uiSettingsControlMethods);
 installMethods(UIManager, uiHudRefreshMethods);
 installMethods(UIManager, uiStatsMethods);
+installMethods(UIManager, uiRankMethods);
 installMethods(UIManager, uiGhostDuelMethods);
 installMethods(UIManager, uiVersusMethods);
 installMethods(UIManager, uiVersusLocalMethods);

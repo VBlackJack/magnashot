@@ -342,22 +342,213 @@
   text-align: left;
 }
 
-.stats-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 4px 12px;
-  margin: 0;
+/* Player rank: a round metal medallion, the title and the XP bar. One class per title. */
+.rank-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  text-align: left;
 }
 
-.stats-list dt {
-  font-weight: 700;
-  color: var(--text-gold-soft);
+.rank-strip.is-rank-up {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 14px var(--accent-blue-alpha-45);
 }
 
-.stats-list dd {
+.rank-strip-plain {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.rank-badge {
+  --medal-light: var(--medal-1-light);
+  --medal-dark: var(--medal-1-dark);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--medal-light);
+  background: radial-gradient(circle at 32% 28%, var(--medal-light), var(--medal-dark) 75%);
+  box-shadow: inset 0 0 0 2px var(--medal-dark), 0 2px 6px var(--shadow-alpha-75);
+  color: var(--medal-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.rank-badge--2 { --medal-light: var(--medal-2-light); --medal-dark: var(--medal-2-dark); }
+.rank-badge--3 { --medal-light: var(--medal-3-light); --medal-dark: var(--medal-3-dark); }
+.rank-badge--4 { --medal-light: var(--medal-4-light); --medal-dark: var(--medal-4-dark); }
+.rank-badge--5 { --medal-light: var(--medal-5-light); --medal-dark: var(--medal-5-dark); }
+.rank-badge--6 { --medal-light: var(--medal-6-light); --medal-dark: var(--medal-6-dark); }
+.rank-badge--7 { --medal-light: var(--medal-7-light); --medal-dark: var(--medal-7-dark); }
+.rank-badge--8 { --medal-light: var(--medal-8-light); --medal-dark: var(--medal-8-dark); }
+.rank-badge--9 { --medal-light: var(--medal-9-light); --medal-dark: var(--medal-9-dark); }
+.rank-badge--10 { --medal-light: var(--medal-10-light); --medal-dark: var(--medal-10-dark); }
+
+.rank-strip-large .rank-badge {
+  width: 64px;
+  height: 64px;
+  font-size: 1.5rem;
+}
+
+.rank-strip-large .rank-title {
+  font-size: 1.25rem;
+}
+
+.rank-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0;
-  grid-column: 2;
   color: var(--text-main);
+}
+
+.rank-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.rank-gain {
+  color: var(--accent-blue);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rank-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+.rank-bar-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-blue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rank-bar-fill {
+    transition: width 0.9s ease-out;
+  }
+}
+
+.rank-note {
+  margin: 0;
+  color: var(--text-gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Below this height the pane would be a slit: the whole card scrolls instead. */
+@media (min-height: 501px) {
+  .modal-card > .stats-pane {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+.stats-pane > * {
+  flex-shrink: 0;
+}
+
+.stats-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.stats-profile.hidden {
+  display: none;
+}
+
+.stats-profile .modal-subtext {
+  margin: 0;
+}
+
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.stats-tile-label {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.stats-tile-value {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 800;
+}
+
+.stats-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.stats-mode-card {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.stats-mode-card dt {
+  color: var(--text-gold-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stats-mode-card dd {
+  margin: 0;
+}
+
+.stats-mode-best {
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.stats-mode-line {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 480px) {
+  .stats-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .stats-campaign-list {
@@ -432,10 +623,7 @@
 
 @media (max-width: 480px) {
   .stats-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stats-list dd {
-    grid-column: 1;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
   .stats-table thead {
     position: absolute;
@@ -2311,4 +2499,57 @@
 .puzzle-builder-slot-load:hover,
 .puzzle-builder-slot-del:hover {
   color: var(--text-bright);
+}
+.stats-campaign-list.stats-notes {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* The result dialogs: their facts form one block, set beside the buttons on a short landscape screen. */
+.modal-end-info {
+  display: contents;
+}
+
+@media (max-height: 700px) {
+  .modal-card.modal-end {
+    gap: 8px;
+    padding: 16px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal-card.modal-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    column-gap: 16px;
+    max-width: 760px;
+  }
+
+  .modal-end > * {
+    grid-column: 1 / -1;
+  }
+
+  .modal-end > .modal-end-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    grid-column: 1;
+  }
+
+  .modal-end > .modal-actions {
+    grid-column: 2;
+  }
+
+  .modal-card > .stats-pane .stats-profile {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .stats-profile .rank-badge {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
 }

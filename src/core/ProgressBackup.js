@@ -159,7 +159,21 @@ export function recoverProgressImport(storage, config) {
 }
 
 /**
- * Replaces supplied fields only. An import is committed when the journal is removed.
+ * The values an import writes, null meaning a removal. A derived field is only replaced or
+ * cleared by a backup that carries everything it is built from; otherwise the local one stays.
+ */
+function plannedWrites(fields, { derivedFields = [], derivedSources = [] }) {
+  const replaceDerived = derivedSources.every((field) => Object.hasOwn(fields, field));
+  const supplied = Object.entries(fields).filter(([field]) => replaceDerived || !derivedFields.includes(field));
+  const cleared = replaceDerived
+    ? derivedFields.filter((field) => !Object.hasOwn(fields, field)).map((field) => [field, null])
+    : [];
+  return [...supplied, ...cleared];
+}
+
+/**
+ * Replaces supplied fields only, except the derived ones: a backup without them clears the stored
+ * value, which is then built again from the imported progress. An import is committed when the journal is removed.
  * If restoration fails, the journal remains available for recovery on the next boot.
  */
 export function importProgress(storage, config, validated) {
@@ -171,7 +185,7 @@ export function importProgress(storage, config, validated) {
     throw new Error('A previous progress import needs recovery');
   }
 
-  const changes = Object.entries(fields).map(([field, value]) => {
+  const changes = plannedWrites(fields, config.progressBackup).map(([field, value]) => {
     const key = progressKey(config, field);
     return { field, key, value, previous: storage.getItem(key) };
   }).filter(({ value, previous }) => value !== previous);
@@ -183,7 +197,11 @@ export function importProgress(storage, config, validated) {
 
   try {
     for (const { key, value } of changes) {
-      storage.setItem(key, value);
+      if (value === null) {
+        storage.removeItem(key);
+      } else {
+        storage.setItem(key, value);
+      }
     }
     storage.removeItem(journalKey);
   } catch (importError) {
