@@ -24,6 +24,7 @@ import {
   MATH_CONSTANTS,
   FLUX_PERK_IDS
 } from '../core/Constants.js';
+import { openedWorld } from '../core/Worlds.js';
 import { t } from '../core/I18n.js';
 import { SeededRandom } from '../core/SeededRandom.js';
 import { Ball } from '../entities/Ball.js';
@@ -37,6 +38,7 @@ import {
   shiftObstacleDefsX,
   shiftSpecX
 } from '../core/WorldGeometry.js';
+import { refitRebuiltBoard } from './BoardHeight.js';
 import {
   listLevelMechanics,
   pickNextDiscovery
@@ -183,7 +185,7 @@ function initPuzzleLauncherQueue(engine, puzzleDef) {
  * @returns {{ arcadeMode: string } | null}
  */
 function maybeBuildArcadeModeIntro(engine, mode) {
-  if (engine.isRestoringRun || engine.activeDiscoveryId || !engine.introducedModes || engine.introducedModes.has(mode)) {
+  if (engine.isRestoringRun || !engine.introducedModes || engine.introducedModes.has(mode)) {
     return null;
   }
   engine.introducedModes.add(mode);
@@ -265,7 +267,9 @@ export const engineModeMethods = {
       ) ||
       onboarding.order.find((id) => levelDef.tutorialKey && onboarding.mechanics[id]?.hintKey === levelDef.tutorialKey) ||
       null;
+    const world = openedWorld(this.levelCatalog, levelDef.id, this.gameConfig.art?.worldRotation);
     return {
+      ...(world && { world }),
       levelId: levelDef.id,
       summary: this.levelCatalog.summarize(levelDef.id),
       maxShots: this.shotsRemaining,
@@ -357,6 +361,7 @@ export const engineModeMethods = {
    * @param {number} stage - 1-based stage number.
    */
   buildClassicStage(stage) {
+    refitRebuiltBoard(this);
     const classicCfg = this.gameConfig.classic;
     const rows = Math.min(classicCfg.maxRows, classicCfg.baseRows + (stage - 1) * classicCfg.rowsPerStage);
     const paletteSize = Math.min(
@@ -792,8 +797,7 @@ export const engineModeMethods = {
         this.gameConfig.theme.coinPopupColor
       );
     }
-    this.levelIntro =
-      isRestart || this.isRestoringRun || this.activeDiscoveryId ? null : this.buildDailyIntro(seed);
+    this.levelIntro = isRestart || this.isRestoringRun ? null : this.buildDailyIntro(seed);
     attachPersonalBestGhostIfEnabled(this);
     this.notifyUI();
   },
@@ -914,6 +918,7 @@ export const engineModeMethods = {
    *   save. stageOptions are extra generateFluxStage options (the settle calibration forces a family).
    */
   buildFluxStage({ persist, stageOptions = null }) {
+    refitRebuiltBoard(this);
     // Runs of the generation that settles its shapes draw only shapes that hang clear of the line.
     const isSettled = this.fluxContentVersion >= this.fluxConfig.shapeSettle.sinceContentVersion;
     const stageDef = generateFluxStage({

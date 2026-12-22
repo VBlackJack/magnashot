@@ -63,7 +63,9 @@ import { StorageManager } from '../src/core/StorageManager.js';
 import { LevelCatalog, LEVEL_FORMATS } from '../src/game/LevelCatalog.js';
 import { t } from '../src/core/I18n.js';
 import { buildCodexPane } from '../src/ui/CodexView.js';
-import { formatAchievementDescription, groupAchievementTiers, renderWorkshopContents } from '../src/ui/WorkshopView.js';
+import {
+  buildAchievementProgressContext, formatAchievementDescription, groupAchievementTiers, renderWorkshopContents
+} from '../src/ui/WorkshopView.js';
 import { syncFluxPerkModal } from '../src/ui/FluxPerkView.js';
 import { MATCH_EVENTS } from '../src/game/VersusMatch.js';
 import { parseFluxSeedInput, stripFluxSeedFromUrl } from '../src/game/DailyShare.js';
@@ -4058,4 +4060,12 @@ test('Polarity Duel layout and local hostability keep versusConfigs base logical
   } finally {
     globalThis.window = prevWindow;
   }
+});
+
+test('the campaign achievement counts cleared levels, not unlocked ones', () => {
+  const context = buildAchievementProgressContext({
+    engine: { levelCatalog: { count: 50 } },
+    storageManager: { getTotalStars: () => 0, getUnlockedLevel: () => 11, getClearedCampaignLevel: () => 7 }
+  });
+  assert.equal(computeAchievementProgress('campaignComplete', {}, false, context).current, 7);
 });

@@ -80,6 +80,15 @@ class Application {
       renderer.setColorPatterns(storageManager.getColorPatterns());
       renderer.setBallStyle(storageManager.getActiveBallStyle());
       renderer.setArenaTheme(storageManager.getActiveArenaTheme());
+      renderer.setIllustratedBackdrops(storageManager.getIllustratedBackdrops());
+      renderer.onBackdropChange = (accent) => {
+        const pageStyle = document.documentElement.style;
+        if (accent) {
+          pageStyle.setProperty('--world-accent', accent);
+        } else {
+          pageStyle.removeProperty('--world-accent');
+        }
+      };
       renderer.setLaserTrail(storageManager.getActiveLaserTrail());
 
       const campaignTuning = configRegistry.get('campaign_tuning') ?? null;

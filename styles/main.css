@@ -71,6 +71,31 @@
   --shadow-alpha-45: rgba(0, 0, 0, 0.45);
   --shadow-alpha-60: rgba(0, 0, 0, 0.6);
   --shadow-alpha-75: rgba(0, 0, 0, 0.75);
+  /* Accent of the world being played, set from the config; nothing while the board is plain. */
+  --world-accent: transparent;
+
+  /* Rank medallions: one metal per title. */
+  --medal-ink: #0b1020;
+  --medal-1-light: #e8c39e;
+  --medal-1-dark: #8a5a32;
+  --medal-2-light: #f4b183;
+  --medal-2-dark: #a04f24;
+  --medal-3-light: #e2e8f0;
+  --medal-3-dark: #7b8794;
+  --medal-4-light: #cfe3f5;
+  --medal-4-dark: #4f7ea8;
+  --medal-5-light: #fde68a;
+  --medal-5-dark: #b7791f;
+  --medal-6-light: #fff1b8;
+  --medal-6-dark: #d97706;
+  --medal-7-light: #bff3ff;
+  --medal-7-dark: #1891b4;
+  --medal-8-light: #d9ccff;
+  --medal-8-dark: #6d4bd0;
+  --medal-9-light: #ffc9ee;
+  --medal-9-dark: #b83292;
+  --medal-10-light: #ffffff;
+  --medal-10-dark: #38bdf8;
   --surface-sunken-alpha-86: rgba(15, 23, 42, 0.86);
   --surface-sunken-alpha-94: rgba(15, 23, 42, 0.94);
   --touch-target: 44px;
@@ -145,6 +170,15 @@ body {
   display: flex;
   justify-content: center;
   overflow: hidden;
+}
+
+/* The wide layout leaves room around the board: it takes a faint light in the world's colour. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 75% at 50% 100%, color-mix(in srgb, var(--world-accent) 22%, transparent), transparent),
+      radial-gradient(circle at top, var(--bg-glow) 0%, var(--bg-dark) 100%);
+  }
 }
 
 .visually-hidden {

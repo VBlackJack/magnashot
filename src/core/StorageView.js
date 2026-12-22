@@ -85,6 +85,7 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   getLanguage: P.FORWARD,
   getMuted: P.FORWARD,
   getHighContrast: P.FORWARD,
+  getIllustratedBackdrops: P.FORWARD,
   getTilt: P.FORWARD,
   getMergeShakeGesture: P.FALSE,
   setMergeShakeGesture: P.NOOP,
@@ -126,6 +127,7 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   setLanguage: P.NOOP,
   setMuted: P.NOOP,
   setHighContrast: P.NOOP,
+  setIllustratedBackdrops: P.NOOP,
   setTilt: P.NOOP,
   setColorPatterns: P.NOOP,
   setReducedMotion: P.NOOP,
@@ -225,6 +227,20 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   getSlingshotHighScore: P.ZERO,
   getSlingshotBestStage: P.ZERO,
   setSlingshotRecord: P.NOOP,
+  // Player rank: a duel board has none and never pays one.
+  getPlayerRank: P.NULL,
+  claimPlayerRank: P.NULL,
+  claimStoragePersistRequest: P.FALSE,
+  // Chapter chests: a duel board sees none and never opens one.
+  describeChapterChests: P.NULL,
+  listReadyChests: P.EMPTY_ARRAY,
+  claimChapterChests: P.NULL,
+  // Skipping a stuck campaign level: a duel board never does.
+  getSkippedLevels: P.EMPTY_ARRAY,
+  canSkipLevel: P.FALSE,
+  skipLevel: P.FALSE,
+  getDailyReminder: P.EMPTY_STRING,
+
   getVersusTiers: P.EMPTY_ARRAY,
   getVersusRecords: P.EMPTY_OBJECT,
   recordVersusResult: P.NOOP,
