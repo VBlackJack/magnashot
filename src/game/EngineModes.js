@@ -183,7 +183,7 @@ function initPuzzleLauncherQueue(engine, puzzleDef) {
  * @returns {{ arcadeMode: string } | null}
  */
 function maybeBuildArcadeModeIntro(engine, mode) {
-  if (engine.isRestoringRun || engine.activeDiscoveryId || !engine.introducedModes || engine.introducedModes.has(mode)) {
+  if (engine.isRestoringRun || !engine.introducedModes || engine.introducedModes.has(mode)) {
     return null;
   }
   engine.introducedModes.add(mode);
@@ -792,8 +792,7 @@ export const engineModeMethods = {
         this.gameConfig.theme.coinPopupColor
       );
     }
-    this.levelIntro =
-      isRestart || this.isRestoringRun || this.activeDiscoveryId ? null : this.buildDailyIntro(seed);
+    this.levelIntro = isRestart || this.isRestoringRun ? null : this.buildDailyIntro(seed);
     attachPersonalBestGhostIfEnabled(this);
     this.notifyUI();
   },

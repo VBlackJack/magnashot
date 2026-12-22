@@ -42,7 +42,7 @@ import { installMethods } from '../core/installMethods.js';
 import { engineModeMethods, FLUX_PERK_IDS } from './EngineModes.js';
 import { engineBoardMethods } from './EngineBoard.js';
 import { engineLauncherMethods } from './EngineLauncher.js';
-import { engineDiscoveryMethods } from './EngineDiscovery.js';
+import { closeLevelIntroForShot, engineDiscoveryMethods } from './EngineDiscovery.js';
 import { engineControlsMethods } from './EngineControls.js';
 import { engineVersusMethods } from './EngineVersus.js';
 import { engineMagnetarMethods } from './EngineMagnetar.js';
@@ -294,6 +294,7 @@ function resetRoundTransientFields(engine) {
   engine.hintReplayQueue = [];
   engine.isReplayingHints = false;
   engine.levelIntro = null;
+  engine.isHintHeldForShot = false;
   engine.levelTutorialKey = null;
   engine.isAimCancelled = false;
   engine.isAimLocked = false;
@@ -502,7 +503,7 @@ function launchPreparedProjectile(engine) {
   const ballCfg = engine.physicsConfig.ball;
   const launcherSpec = engine.getLauncherSpec();
   const projectile = engine.currentBall;
-  engine.levelIntro = null;
+  closeLevelIntroForShot(engine);
   engine.isHintShownThisTurn = false;
   engine.recordDiscoveryInteraction(DISCOVERY_INTERACTIONS.SHOT);
   if (projectile.specialType) {
