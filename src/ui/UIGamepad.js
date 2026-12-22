@@ -18,7 +18,14 @@ import { GAME_STATES, INPUT_MODES, MATH_CONSTANTS, SPECIAL_TYPES_ORDER } from '.
 import { GAMEPAD_ACTIONS, GAMEPAD_EVENTS } from '../core/GamepadInput.js';
 import { t } from '../core/I18n.js';
 import { slotForPad } from './LocalInput.js';
-import { filterFocusTrapCandidates, GAMEPAD_HINT_KEYS, MODAL_FOCUSABLE_SELECTOR } from './UIHelpers.js';
+import {
+  filterFocusTrapCandidates,
+  GAMEPAD_HINT_KEYS,
+  MODAL_FOCUSABLE_SELECTOR,
+  SCROLL_PANE_SELECTOR,
+  scrollPane,
+  scrollPaneOfTab
+} from './UIHelpers.js';
 
 const A = GAMEPAD_ACTIONS;
 
@@ -442,6 +449,9 @@ export const uiGamepadMethods = {
       return;
     }
     const vector = NAV_VECTORS[action];
+    if (this.readScrollPane(action, items)) {
+      return;
+    }
     // The campaign map's tiles are roving (tabindex -1 but one), so spatial navigation cannot see
     // them: while focus is on a tile the press moves the selection through the grid, and a null
     // result (an edge) lets spatial navigation take over.
@@ -480,6 +490,29 @@ export const uiGamepadMethods = {
       this.padLastMove = { from: focused, to: items[target], action };
       this.focusFromPad(items[target]);
     }
+  },
+
+  /**
+   * Reading a long pane: up and down scroll the focused pane until its end, and down from a tab
+   * goes into the pane that tab controls.
+   * @returns {boolean} True when the press was used.
+   */
+  readScrollPane(action, items) {
+    const { y } = NAV_VECTORS[action];
+    const focused = document.activeElement;
+    if (y === 0 || !focused) {
+      return false;
+    }
+    if (focused.matches?.(SCROLL_PANE_SELECTOR)) {
+      return scrollPane(focused, y, this.gameConfig.gamepad.paneScrollFraction);
+    }
+    const pane = y > 0 ? scrollPaneOfTab(focused) : null;
+    if (!pane || !items.includes(pane)) {
+      return false;
+    }
+    this.padLastMove = { from: focused, to: pane, action };
+    this.focusFromPad(pane);
+    return true;
   },
 
   /** A select changes value with left and right, like a stepper; disabled options are skipped. */
@@ -620,6 +653,14 @@ export const uiGamepadMethods = {
       syncLeftHanded(el.inputLeftHanded.checked);
     });
     syncLeftHanded(this.storageManager.getLeftHanded?.() ?? false);
+    el.inputBackdrops = document.getElementById?.('input-backdrops') ?? null;
+    if (el.inputBackdrops) {
+      el.inputBackdrops.checked = this.storageManager.getIllustratedBackdrops?.() ?? true;
+      el.inputBackdrops.addEventListener('change', () => {
+        this.storageManager.setIllustratedBackdrops?.(el.inputBackdrops.checked);
+        this.renderer?.setIllustratedBackdrops?.(el.inputBackdrops.checked);
+      });
+    }
     el.inputPbGhost = document.getElementById?.('input-pb-ghost') ?? null;
     if (el.inputPbGhost) {
       el.inputPbGhost.checked = Boolean(this.storageManager.getPbGhostEnabled?.());

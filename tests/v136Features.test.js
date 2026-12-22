@@ -206,6 +206,19 @@ describe('v1.36 Signature Evolutions', () => {
       const third = resolvePlayHubSpotlight(storage, gameConfig);
       assert.equal(third?.kind, 'campaign');
     });
+
+    it('counts skipped levels out of the next mode unlock', () => {
+      const storage = createTestStorage();
+      storage.hasClaimedDailyPuzzle = () => true;
+      storage.getWeeklyMasteryState = () => ({ bounties: [] });
+      const next = Math.min(...Object.values(gameConfig.modeUnlocks.campaignLevelCleared));
+      // Unlocked far past the threshold by skips, with the last clear two levels short of it.
+      storage.getUnlockedLevel = () => next + 20;
+      storage.getClearedCampaignLevel = () => next - 2;
+      const spotlight = resolvePlayHubSpotlight(storage, gameConfig);
+      assert.equal(spotlight?.kind, 'campaign');
+      assert.equal(spotlight.params.level, String(next));
+    });
   });
 
   describe('Puzzle Previous-Shot Ghost Angle & My Puzzles Library', () => {

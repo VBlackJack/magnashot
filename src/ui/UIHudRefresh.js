@@ -18,6 +18,7 @@ import { GAME_MODES, GAME_STATES, INPUT_MODES, LAUNCHER_POSTURES, OBJECTIVE_TYPE
 import { t, formatNumber } from '../core/I18n.js';
 import { SeededRandom } from '../core/SeededRandom.js';
 import { resolveHintText } from '../game/Discovery.js';
+import { isHintOnHold } from '../game/EngineDiscovery.js';
 import { MAGNETAR_PHASES } from '../game/MagnetarRules.js';
 import { getMergeEventTextKey } from '../game/modes/MergeEvents.js';
 import { MERGE_CONTRACT_OUTCOMES, getMergeContractPluralKey } from '../game/modes/MergeContracts.js';
@@ -35,6 +36,7 @@ import {
   describeModeLock,
   setPowerupsDrawerOpen,
   syncAdaptiveCanvasHeight,
+  syncSwapCue,
   setModeLabel,
   formatUnlockedModesText,
   formatUnlockedModeNames,
@@ -578,7 +580,7 @@ function refreshTutorialAndSpecialBanners(ui, engine) {
   // Both banners are polite live regions: rewriting identical text on every
   // engine event would make screen readers repeat them.
   if (ui.elements.tutorialBanner) {
-    const hintText = engine.activeDiscoveryId
+    const hintText = engine.activeDiscoveryId && !isHintOnHold(engine)
       ? resolveHintText(engine.activeDiscoveryId, ui.gameConfig.onboarding, ui.ballsConfig, t, ui.inputMode)
       : '';
     if (hintText && engine.state === GAME_STATES.PLAYING) {
@@ -633,6 +635,7 @@ function syncLauncherPostureAndDrawer(ui, engine, offersSpecialBalls, hidesOverc
     ui.lastAdaptiveInputMode = ui.inputMode;
     syncAdaptiveCanvasHeight(ui);
   }
+  syncSwapCue(ui);
 }
 
 function refreshSpecialPanelsVisibility(ui, engine) {
@@ -873,6 +876,8 @@ function syncVictoryModal(ui, engine, extra) {
   }
   if (canRevealVictory) {
     revealVictoryContent(ui, engine, engine.victorySummary || extra, isVictoryJustRevealed);
+    ui.showRunRank?.(ui.elements.victoryRank, ui.rankReport);
+    ui.syncVictoryChestLine?.(engine, engine.victorySummary, isVictoryJustRevealed);
   }
 }
 
@@ -966,6 +971,7 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
   ui.closeDrawer({ resume: false });
   const { reasonKey, scoreText, nearMissText, duelText } = syncGameOverStatsSummary(ui, engine, extra, bestScore);
   syncGameOverActionButtons(ui, engine);
+  ui.syncSkipOffer?.(engine);
   if (transitionedState) {
     ui.shareCopied = false;
     ui.refreshChallengeUrl();
@@ -980,10 +986,14 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
         : roundResult
     );
   }
-  ui.elements.modalGameOver.classList.remove('hidden');
+  // A menu open over the result keeps it covered: closing that menu reveals it (see closeOverlayModal).
+  if (!ui.isAnyOverlayModalOpen()) {
+    ui.elements.modalGameOver.classList.remove('hidden');
+  }
   if (transitionedState) {
     ui.focusInTopModal(ui.elements.btnRetry);
   }
+  ui.showRunRank?.(ui.elements.gameOverRank, ui.rankReport);
 }
 
 function syncRoundStateModals(ui, engine, extra, bestScore, transitionedState) {
@@ -1018,6 +1028,9 @@ function refreshFooterAndDrawerSync(ui, engine, transitionedState) {
     && (engine.state === GAME_STATES.VICTORY || engine.state === GAME_STATES.GAME_OVER);
   updateQuotaWarning(ui, engine, transitionedRoundEnd);
   ui.syncDrawerStats();
+  if (transitionedState) {
+    ui.renderDrawerRank?.();
+  }
 }
 
 export const uiHudRefreshMethods = {
@@ -1358,6 +1371,7 @@ export const uiHudRefreshMethods = {
     this.lastExtra = persistentExtra;
     const magnetarView = engine.getMagnetarView?.() ?? null;
 
+    this.syncRunRank?.(engine);
     refreshHeaderMetrics(this, engine);
     refreshModeSelectionHighlights(this, engine);
     const bestScore = refreshOverchargeAndBestScore(this, engine);
@@ -1467,5 +1481,7 @@ export const uiHudRefreshMethods = {
     } else {
       button.removeAttribute('aria-label');
     }
+    // The reminder shares these names: it is applied over the one just written.
+    this.syncDailyReminder?.();
   },
 };

@@ -132,7 +132,9 @@ export const rendererArenaMethods = {
     const override = this.activeArenaTheme && this.activeArenaTheme !== ARENA_THEMES.DEEP_SPACE
       ? this.gameConfig.arenaThemes?.[this.activeArenaTheme]
       : null;
-    const theme = override ? { ...this.gameConfig.theme, ...override } : this.gameConfig.theme;
+    const backdrop = this.readyBackdrop();
+    const palette = backdrop?.look.palette;
+    const theme = override || palette ? { ...this.gameConfig.theme, ...override, ...palette } : this.gameConfig.theme;
     const width = this.logicalWidth;
     const height = this.logicalHeight;
 
@@ -142,6 +144,9 @@ export const rendererArenaMethods = {
     bgGradient.addColorStop(1, theme.backgroundBottom);
     layerCtx.fillStyle = bgGradient;
     layerCtx.fillRect(0, 0, width, height);
+    if (backdrop) {
+      this.drawBackdrop(layerCtx, backdrop, width, height, theme);
+    }
     drawHorizonGlow(layerCtx, theme, width, height, this.gameConfig.canvas);
     this.drawGrid(layerCtx, width, height, theme);
     drawVignette(layerCtx, theme, width, height);
@@ -215,7 +220,7 @@ export const rendererArenaMethods = {
       return;
     }
     const id = this.activeArenaTheme;
-    if (!id || id === ARENA_THEMES.DEEP_SPACE) {
+    if (!id || id === ARENA_THEMES.DEEP_SPACE || id === ARENA_THEMES.WORLD) {
       return;
     }
     ctx.save();
