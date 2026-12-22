@@ -29,6 +29,7 @@ import { storageRankMethods } from './StorageRank.js';
 import { storageChestMethods } from './StorageChests.js';
 import { storageLevelSkipMethods } from './StorageLevelSkip.js';
 import { highestClearedByUnlock } from './LevelSkip.js';
+import { storageReminderMethods } from './StorageReminder.js';
 
 export { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION };
 
@@ -1880,3 +1881,4 @@ installMethods(StorageManager, storageCosmeticsMethods);
 installMethods(StorageManager, storageRankMethods);
 installMethods(StorageManager, storageChestMethods);
 installMethods(StorageManager, storageLevelSkipMethods);
+installMethods(StorageManager, storageReminderMethods);

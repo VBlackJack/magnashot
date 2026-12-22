@@ -1475,5 +1475,7 @@ export const uiHudRefreshMethods = {
     } else {
       button.removeAttribute('aria-label');
     }
+    // The reminder shares these names: it is applied over the one just written.
+    this.syncDailyReminder?.();
   },
 };

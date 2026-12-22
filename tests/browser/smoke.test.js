@@ -4554,4 +4554,44 @@ describe('reasons to come back (desktop)', () => {
       await context.close();
     }
   });
+
+  test('the Play buttons carry a dot until the Daily is played, stronger when a streak is at stake', async () => {
+    const twoDaysAgo = new Date(Date.now() - 2 * MS_PER_DAY).toISOString().slice(0, 10);
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(1)),
+        unlockedLevel: '2',
+        dailyStreak: '3',
+        dailyStreakDate: twoDaysAgo,
+        dailyLastPlayedDate: twoDaysAgo
+      })
+    });
+    try {
+      for (const host of ['#btn-quick-play', '#btn-menu', '#btn-play']) {
+        assert.equal(await page.locator(`${host} .daily-dot`).getAttribute('class'), 'daily-dot is-streak', host);
+        const name = await page.locator(host).getAttribute('aria-label');
+        assert.ok(name.includes('streak'), `${host} says the streak is at stake: ${name}`);
+      }
+      await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        engine.startDailyChallenge();
+        engine.notifyUI();
+      });
+      await page.waitForFunction(() => document.querySelector('#btn-quick-play .daily-dot').classList.contains('hidden'));
+      assert.equal(await page.locator('#btn-menu').getAttribute('aria-label'), localeText('en', 'app.drawer.button.openAria'));
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('a new player sees no reminder dot', async () => {
+    const { context, page, errors } = await openGame(desktop);
+    try {
+      assert.equal(await page.locator('.daily-dot:not(.hidden)').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
 });

@@ -102,6 +102,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Play the Daily today to keep your streak",
         "openAria": "Open menu",
         "closeAria": "Close menu",
         "stats": "My stats",

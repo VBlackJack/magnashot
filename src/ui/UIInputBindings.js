@@ -1018,6 +1018,8 @@ export const uiInputBindingMethods = {
   /** Pauses the run (or the versus match) when the page is hidden. */
   handleVisibilityChange() {
     if (!document.hidden) {
+      // The day may have changed while the page was hidden.
+      this.syncDailyReminder?.();
       return;
     }
     const sceneController = this.getSceneController();

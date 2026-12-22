@@ -122,6 +122,36 @@
   color: var(--text-info-soft);
 }
 
+/* Daily reminder: a dot on the Play and menu buttons, larger and marked when a streak is at stake. */
+.daily-dot-host {
+  position: relative;
+}
+
+.daily-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  border: 2px solid var(--bg-dark);
+  box-sizing: content-box;
+  pointer-events: none;
+}
+
+.daily-dot.is-streak {
+  width: 14px;
+  height: 14px;
+  background: var(--text-gold);
+  color: var(--text-on-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 14px;
+  text-align: center;
+}
+
+.daily-dot.hidden,
 .chest-badge.hidden,
 .chest-claim-all.hidden,
 .victory-chest-line.hidden {
@@ -158,7 +188,8 @@
 @media (forced-colors: active) {
   .chest,
   .chest-badge,
-  .victory-chest-line {
+  .victory-chest-line,
+  .daily-dot {
     border-color: CanvasText;
   }
 

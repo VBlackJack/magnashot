@@ -237,6 +237,7 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   getSkippedLevels: P.EMPTY_ARRAY,
   canSkipLevel: P.FALSE,
   skipLevel: P.FALSE,
+  getDailyReminder: P.EMPTY_STRING,
 
   getVersusTiers: P.EMPTY_ARRAY,
   getVersusRecords: P.EMPTY_OBJECT,

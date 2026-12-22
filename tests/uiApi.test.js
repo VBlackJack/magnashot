@@ -394,7 +394,8 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'bindChestEvents',
   'syncSkipOffer',
   'skipStuckLevel',
-  'bindLevelSkipEvents'
+  'bindLevelSkipEvents',
+  'syncDailyReminder'
 ];
 
 test('UIManager.prototype exposes exactly the same members after the module split', () => {

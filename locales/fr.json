@@ -102,6 +102,8 @@
         "label": "Menu"
       },
       "button": {
+        "streakMark": "!",
+        "streakAria": "{{name}}. Jouez le Défi du jour pour garder votre série",
         "openAria": "Ouvrir le menu",
         "closeAria": "Fermer le menu",
         "stats": "Mes statistiques",
