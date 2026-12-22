@@ -38,6 +38,9 @@ export const uiLevelSkipMethods = {
       const message = t('modals.settings.progress.status.quotaExceeded');
       setTextIfChanged(this.elements.gameOverReason, message);
       this.announce(message);
+      // Never left on the paid Continue button, which a second Enter would buy.
+      const skip = this.elements.btnSkipLevel;
+      this.focusInTopModal(skip?.classList.contains('hidden') ? this.elements.btnRetry : skip);
       return;
     }
     this.announce(t('modals.gameOver.skipped', { level: formatNumber(level), next: formatNumber(level + 1) }));

@@ -891,6 +891,7 @@
       },
       "starsTotal": "Campaign stars: {{stars}} / {{maxStars}} ★",
       "card": {
+        "notCleared": "Not cleared yet",
         "skipped": "Skipped: no star yet",
         "locked": "Locked: clear level {{previous}}",
         "ariaLocked": "Level {{id}}: {{name}}, locked, clear level {{previous}}",

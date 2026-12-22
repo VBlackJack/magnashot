@@ -891,6 +891,7 @@
       },
       "starsTotal": "Étoiles de campagne : {{stars}} / {{maxStars}} ★",
       "card": {
+        "notCleared": "Pas encore terminé",
         "skipped": "Niveau passé : aucune étoile pour le moment",
         "locked": "Verrouillé : terminez le niveau {{previous}}",
         "ariaLocked": "Niveau {{id}} : {{name}}, verrouillé, terminez le niveau {{previous}}",

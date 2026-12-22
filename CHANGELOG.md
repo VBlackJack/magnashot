@@ -13,7 +13,7 @@ All notable changes to **MagnaShot** are documented in this file.
 - **Daily reminder** (`src/core/DailyReminder.js`, `src/core/StorageReminder.js`, `src/ui/UIDailyReminder.js`): a dot on the menu button and the Play buttons while today's Daily is not played, stronger and named for screen readers when a day off would end the streak. It starts after the first campaign clear; no system notification is used.
 
 ### Changed
-- **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0, and so does a campaign level never cleared on the map.
+- **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0, and on the campaign map a level never cleared reads as not cleared yet, or as not played yet when it was never tried.
 - **Arcade header on phones** (`styles/rewards.css`, `src/ui/PlayHubView.js`, `locales/*.json`): the two buttons share one line and the filters scroll on one line with a fading edge, so the first cards show without scrolling.
 - **Portrait Phone HUD** (`styles/responsive.css`): the bar now has a fixed height, with the live badges on a reserved second line that swipes sideways when they do not all fit. With no badge to show, the first line sits in the middle of the bar.
 - **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
