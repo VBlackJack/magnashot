@@ -21,6 +21,8 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -173,6 +175,9 @@ const measureBackdrops = async ({ percentile, waitMs, pollMs }) => {
   };
   const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   const canvas = document.createElement('canvas');
+  // The size of a real board: without one the layer measured is the 300x150 default.
+  canvas.style.width = `${game.canvas.logicalWidth}px`;
+  canvas.style.height = `${game.canvas.logicalHeight}px`;
   document.body.append(canvas);
   const modeOfWorld = Object.fromEntries(Object.entries(game.art.modeWorlds).map(([mode, world]) => [world, mode]));
   const cases = [
@@ -190,6 +195,7 @@ const measureBackdrops = async ({ percentile, waitMs, pollMs }) => {
       await new Promise((done) => setTimeout(done, pollMs));
     }
     renderer.buildStaticLayer();
+    const size = [renderer.staticLayer.width, renderer.staticLayer.height].join('x');
     // Where spheres sit: inside the walls, above the danger line.
     const margin = game.canvas.wallMargin;
     const { data } = renderer.staticLayer.getContext('2d').getImageData(
@@ -203,7 +209,7 @@ const measureBackdrops = async ({ percentile, waitMs, pollMs }) => {
       values.push(luminance(data[i], data[i + 1], data[i + 2]));
     }
     values.sort((a, b) => a - b);
-    measured.push({ name, painted: Boolean(renderer.readyBackdrop()), value: values[Math.floor(values.length * percentile)] });
+    measured.push({ name, size, painted: Boolean(renderer.readyBackdrop()), value: values[Math.floor(values.length * percentile)] });
     renderer.dispose();
   }
   const spheres = balls.standardColors.map(({ id, fill }) => ({
@@ -223,7 +229,8 @@ test('every painted board stays dark enough for every sphere colour', async () =
       pollMs: POLL_MS
     });
     assert.equal(measured.length, 10);
-    for (const { name, painted, value } of measured) {
+    for (const { name, size, painted, value } of measured) {
+      assert.equal(size, '470x820', name);
       assert.ok(painted, `${name} was not painted`);
       assert.ok(value <= MAX_PLAY_AREA_LUMINANCE, `${name}: ${value}`);
       for (const sphere of spheres) {
@@ -274,5 +281,46 @@ test('the menu medallion is illustrated, and drawn when blocked or in high contr
     } finally {
       await context.close();
     }
+  }
+});
+
+test('the previous config, without art, still boots, introduces the level and opens the map', async () => {
+  const config = JSON.parse(await readFile(join(REPO_ROOT, 'configs/game.json'), 'utf8'));
+  delete config.art;
+  const { context, page } = await openPage({ serviceWorkers: 'block' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  try {
+    await page.route('**/configs/game.json*', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify(config) })
+    );
+    await page.goto(server.origin, { waitUntil: 'networkidle' });
+    await openHub(page);
+    await page.locator('#btn-campaign-map').click();
+    await page.locator('#levels-chapter-progress').filter({ hasText: /\d/ }).waitFor({ timeout: WAIT_MS });
+    assert.equal(await page.locator('#bootstrap-error').isVisible(), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test('on a landscape phone the emblems cut no French mode description', async () => {
+  const { context, page } = await openPage({ viewport: { width: 844, height: 390 }, locale: 'fr-FR', serviceWorkers: 'block' });
+  try {
+    await page.addInitScript((save) => {
+      for (const [key, value] of Object.entries(save)) localStorage.setItem(key, value);
+    }, VETERAN_SAVE);
+    await page.goto(server.origin, { waitUntil: 'networkidle' });
+    await openHub(page);
+    await page.locator('#tab-play-arcade').click();
+    const descriptions = page.locator('#modal-play .arcade-mode-card .arcade-card-desc').filter({ visible: true });
+    await descriptions.first().waitFor({ timeout: WAIT_MS });
+    const cut = await descriptions.evaluateAll((elements) =>
+      elements.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.closest('.arcade-mode-card').id)
+    );
+    assert.deepEqual(cut, []);
+  } finally {
+    await context.close();
   }
 });

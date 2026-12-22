@@ -627,7 +627,7 @@
       },
       "cryoLab": {
         "accent": "#38bdf8",
-        "scrimColor": "rgba(2, 6, 23, 0.04)"
+        "scrimColor": "rgba(2, 6, 23, 0.11)"
       },
       "synthwave": {
         "accent": "#e879f9",
