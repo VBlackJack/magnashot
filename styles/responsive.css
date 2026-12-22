@@ -1030,6 +1030,10 @@
   }
   .hud-stat-shots .hud-label {
     grid-column: 1 / -1;
+    /* Last resort under an unforeseen font: cut inside the column, never over the bar. */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .hud-stat-shots .hud-value {
     grid-column: 1;
@@ -1135,6 +1139,11 @@
   }
   .hud-bar .hud-fullscreen-btn {
     display: none;
+  }
+  /* The longest words ("Affaissement") stay whole in the fixed column under wide fonts. */
+  .hud-bar .hud-label {
+    font-size: 0.64rem;
+    text-transform: none;
   }
 }
 
