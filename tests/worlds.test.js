@@ -18,11 +18,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { ARENA_THEMES, GAME_MODES } from '../src/core/Constants.js';
+import { ARENA_THEMES, ARENA_THEMES_ORDER, GAME_MODES } from '../src/core/Constants.js';
 import { campaignWorld, nextWorldId, openedWorld, worldOfRun } from '../src/core/Worlds.js';
 import { LevelCatalog } from '../src/game/LevelCatalog.js';
 import { BackdropLoader } from '../src/game/BackdropLoader.js';
 import { Renderer } from '../src/game/Renderer.js';
+import { StorageManager } from '../src/core/StorageManager.js';
 import { buildLevelIntroText } from '../src/ui/UIHelpers.js';
 
 const readJson = (name) => JSON.parse(readFileSync(new URL(`../configs/${name}.json`, import.meta.url), 'utf8'));
@@ -244,4 +245,35 @@ test('turning high contrast on drops a painted picture', async () => {
   log.length = 0;
   frame(renderer, fluxRun);
   assert.deepEqual(drawnImages(log), []);
+});
+
+function createStorage(values = {}) {
+  const storage = new StorageManager();
+  storage.storageConfig = gameConfig.storage;
+  storage.defaultsConfig = gameConfig.defaults;
+  for (const [key, value] of Object.entries(values)) {
+    storage.safeSetItem(gameConfig.storage.keys[key], value);
+  }
+  return storage;
+}
+
+test('World is the arena of a player who never chose one, and Deep Space stays chosen', () => {
+  assert.equal(ARENA_THEMES_ORDER[0], ARENA_THEMES.WORLD);
+  assert.equal(createStorage().getActiveArenaTheme(), ARENA_THEMES.WORLD);
+  assert.equal(createStorage({ activeArenaTheme: 'deepSpace' }).getActiveArenaTheme(), ARENA_THEMES.DEEP_SPACE);
+  const storage = createStorage();
+  assert.ok(storage.isArenaThemeUnlocked('world') && storage.isArenaThemeUnlocked('deepSpace'));
+});
+
+test('World does not count as a collected cosmetic', () => {
+  // One ball style, one arena and one laser trail are free, as before.
+  assert.equal(createStorage().getUnlockedCosmeticCount(), 3);
+});
+
+test('illustrated backdrops are on until turned off, and stay out of the progress backup', () => {
+  const storage = createStorage();
+  assert.equal(storage.getIllustratedBackdrops(), true);
+  storage.setIllustratedBackdrops(false);
+  assert.equal(storage.getIllustratedBackdrops(), false);
+  assert.equal('illustratedBackdrops' in gameConfig.storage.progressBackup.fields, false);
 });

@@ -80,6 +80,7 @@ class Application {
       renderer.setColorPatterns(storageManager.getColorPatterns());
       renderer.setBallStyle(storageManager.getActiveBallStyle());
       renderer.setArenaTheme(storageManager.getActiveArenaTheme());
+      renderer.setIllustratedBackdrops(storageManager.getIllustratedBackdrops());
       renderer.setLaserTrail(storageManager.getActiveLaserTrail());
 
       const campaignTuning = configRegistry.get('campaign_tuning') ?? null;

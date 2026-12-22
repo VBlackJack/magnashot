@@ -3097,6 +3097,7 @@
       "language": "lang",
       "muted": "muted",
       "highContrast": "high_contrast",
+      "illustratedBackdrops": "illustrated_backdrops",
       "colorPatterns": "color_patterns",
       "tilt": "tilt",
       "mergeShakeGesture": "mergeShakeGesture",
@@ -3200,7 +3201,7 @@
     "matchMinCount": 3,
     "initialCoins": 50,
     "ballStyle": "classic",
-    "arenaTheme": "deepSpace",
+    "arenaTheme": "world",
     "laserTrail": "classic",
     "musicEnabled": true,
     "musicVolume": 0.6,
@@ -3263,6 +3264,9 @@
     }
   },
   "arenaThemes": {
+    "world": {
+      "cost": 0
+    },
     "deepSpace": {
       "cost": 0
     },

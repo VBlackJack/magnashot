@@ -1034,6 +1034,10 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "Monde",
+            "description": "Le décor suit la campagne et les modes."
+          },
           "deepSpace": {
             "name": "Arène Espace Profond",
             "description": "Chambre magnétique nocturne par défaut avec lueur bleue."
@@ -1842,6 +1846,7 @@
       }
     },
     "settings": {
+      "backdrops": "Décors illustrés",
       "progress": {
         "export": "Exporter la progression",
         "import": "Importer la progression",

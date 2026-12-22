@@ -250,6 +250,15 @@ export class StorageManager {
     this.safeSetItem(this.storageConfig.keys.highContrast, Boolean(enabled));
   }
 
+  /** @returns {boolean} Whether the board shows its painted backdrop (on unless turned off). */
+  getIllustratedBackdrops() {
+    return this.safeGetItem(this.storageConfig.keys.illustratedBackdrops) !== 'false';
+  }
+
+  setIllustratedBackdrops(enabled) {
+    this.safeSetItem(this.storageConfig.keys.illustratedBackdrops, Boolean(enabled));
+  }
+
   /**
    * @param {boolean} [defaultEnabled] - Answer for a player who never chose.
    * @returns {boolean} Whether tilt control is on.

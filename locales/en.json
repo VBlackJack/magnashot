@@ -1034,6 +1034,10 @@
       },
       "arenaThemes": {
         "items": {
+          "world": {
+            "name": "World",
+            "description": "The backdrop follows the campaign and each mode."
+          },
           "deepSpace": {
             "name": "Deep Space Arena",
             "description": "Default midnight magnetic chamber with cool blue rim glow."
@@ -1842,6 +1846,7 @@
       }
     },
     "settings": {
+      "backdrops": "Illustrated backdrops",
       "progress": {
         "export": "Export progress",
         "import": "Import progress",
