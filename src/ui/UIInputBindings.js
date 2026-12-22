@@ -528,9 +528,13 @@ function bindScrollHint(row) {
   }
   const sync = () => syncScrollHint(row);
   row.addEventListener('scroll', sync, { passive: true });
-  // The row has no size until the hub and its tab are shown.
+  // The row has no size until the hub and its tab are shown. The items are watched too: a font
+  // or a language can change what the row holds without changing its own size.
   if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(sync).observe(row);
+    const observer = new ResizeObserver(sync);
+    for (const element of [row, ...(row.children ?? [])]) {
+      observer.observe(element);
+    }
   }
 }
 

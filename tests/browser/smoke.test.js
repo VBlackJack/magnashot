@@ -4446,6 +4446,11 @@ describe('Lot E and audit smoke checks', () => {
   });
 });
 
+/** Waits past a rendered frame, after which pending size observers have run. */
+const settleObservers = (page) => page.evaluate(() => new Promise((done) => {
+  requestAnimationFrame(() => requestAnimationFrame(done));
+}));
+
 /** Level stats giving three stars to the first `count` levels, plus `extra` stars to the next one. */
 function starredLevels(count, extra = 0) {
   const stats = {};
@@ -4787,6 +4792,41 @@ describe('reasons to come back (desktop)', () => {
     }
   });
 
+  test('the filter hint follows the chips when their width changes in a row of the same size', async () => {
+    const phone = { ...VIEWPORTS.find((entry) => entry.name === 'phone portrait'), width: 360, height: 640 };
+    const { context, page, errors } = await openGame(phone);
+    try {
+      await openPlayHub(page, phone, '#tab-play-arcade');
+      const read = async () => {
+        await settleObservers(page);
+        return page.$eval('#play-hub-filters', (row) => ({
+          overflows: row.scrollWidth - row.clientWidth > 1,
+          hint: row.classList.contains('has-more-right'),
+          height: row.offsetHeight
+        }));
+      };
+      // Through the CSSOM: the page's policy refuses an injected style element.
+      const restyle = (declarations) => page.evaluate((css) => {
+        const sheet = document.styleSheets[document.styleSheets.length - 1];
+        sheet.insertRule(`#play-hub-filters .play-hub-filter-chip { ${css} }`, sheet.cssRules.length);
+      }, declarations);
+
+      // Chips forced narrow enough for any font, then wide enough to overflow with any font.
+      await restyle('font-size: 0 !important; padding: 0 !important; min-width: 44px !important;');
+      const fitting = await read();
+      assert.deepEqual([fitting.overflows, fitting.hint], [false, false]);
+      await restyle('min-width: 120px !important;');
+      const cut = await read();
+      assert.equal(cut.height, fitting.height, 'the row kept its size');
+      assert.deepEqual([cut.overflows, cut.hint], [true, true]);
+      await restyle('min-width: 44px !important;');
+      assert.equal((await read()).hint, false);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('a new player sees no reminder dot', async () => {
     const { context, page, errors } = await openGame(desktop);
     try {
@@ -4822,7 +4862,9 @@ describe('reasons to come back (desktop)', () => {
       });
       try {
         await openPlayHub(page, phone, '#tab-play-arcade');
+        await settleObservers(page);
         const layout = await page.evaluate(() => {
+          const row = document.querySelector('#play-hub-filters');
           const card = document.querySelector('#modal-play .modal-card');
           const boxes = (selector) => [...document.querySelectorAll(selector)]
             .filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect());
@@ -4832,14 +4874,16 @@ describe('reasons to come back (desktop)', () => {
             buttonTops: boxes('.play-hub-head-actions button').map((box) => Math.round(box.top)),
             targets: boxes('.play-hub-head-actions button, #play-hub-filters button').map((box) => box.height),
             filterTops: boxes('#play-hub-filters button').map((box) => Math.round(box.top)),
-            hint: document.querySelector('#play-hub-filters').classList.contains('has-more-right')
+            overflows: row.scrollWidth - row.clientWidth > 1,
+            hint: row.classList.contains('has-more-right')
           };
         });
         assert.ok(layout.cards.every((bottom) => bottom <= layout.fold), JSON.stringify(layout));
         assert.equal(new Set(layout.buttonTops).size, 1, 'the two buttons share a line');
         assert.equal(new Set(layout.filterTops).size, 1, 'the filters share a line');
         assert.ok(layout.targets.every((size) => size >= 44), JSON.stringify(layout.targets));
-        assert.equal(layout.hint, true, 'the filter row shows that it scrolls');
+        // Whether the chips fit depends on the fonts of the system; the hint must tell the truth either way.
+        assert.equal(layout.hint, layout.overflows, `the hint matches the row: ${JSON.stringify(layout)}`);
         assert.deepEqual(errors, []);
       } finally {
         await context.close();
