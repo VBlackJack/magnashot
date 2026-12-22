@@ -310,3 +310,40 @@ test('the engine puts the world in the intro of the level that opens it', () => 
   assert.deepEqual(introOf(firstLevelOfChapter(3)).world, { id: 'ember', number: 2 });
   assert.equal('world' in introOf(firstLevelOfChapter(3) + 1), false);
 });
+
+test('without art in the config, a level has no world', () => {
+  assert.equal(campaignWorld(catalog, 105, undefined), null);
+  assert.equal(openedWorld(catalog, firstLevelOfChapter(3), undefined), null);
+  const intro = engineModeMethods.buildLevelIntro.call(
+    {
+      storageManager: { getLevelStats: () => ({}), getDiscoveries: () => ({}) },
+      introducedLevelIds: new Set(),
+      gameConfig: { ...gameConfig, art: undefined },
+      levelCatalog: { ...catalog, summarize: (id) => ({ id }) },
+      shotsRemaining: 20
+    },
+    { id: firstLevelOfChapter(3) }
+  );
+  assert.equal('world' in intro, false);
+});
+
+test('a picture that failed is asked for again on the next level, once', async () => {
+  const { renderer, images } = arenaRenderer(ARENA_THEMES.WORLD);
+  const run = (levelId) => ({ mode: GAME_MODES.CAMPAIGN, currentLevelId: levelId, levelCatalog: catalog });
+  frame(renderer, run(1));
+  images[0].reject(new Error('offline'));
+  await settle();
+  frame(renderer, run(1));
+  assert.equal(images.length, 1, 'no retry loop within a level');
+  frame(renderer, run(2));
+  frame(renderer, run(2));
+  assert.equal(images.length, 2);
+  assert.equal(images[1].src, images[0].src);
+});
+
+test('forced colours drop the picture', () => {
+  const { renderer, images } = arenaRenderer(ARENA_THEMES.WORLD);
+  renderer.forcedColorsQuery = { matches: true };
+  frame(renderer, fluxRun);
+  assert.equal(images.length, 0);
+});

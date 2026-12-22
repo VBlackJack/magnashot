@@ -17,13 +17,24 @@
 import { ARENA_THEMES, MATH_CONSTANTS } from '../core/Constants.js';
 import { nextWorldId, worldOfRun } from '../core/Worlds.js';
 
+const FORCED_COLORS_QUERY = '(forced-colors: active)';
+
+/** Asked for at the first frame that could show a picture; matches is read live from then on. */
+function forcesColors(renderer) {
+  renderer.forcedColorsQuery ??= globalThis.window?.matchMedia?.(FORCED_COLORS_QUERY) ?? null;
+  return Boolean(renderer.forcedColorsQuery?.matches);
+}
+
 /**
- * The arena whose picture may be shown: none on lite and duel boards, in high contrast, with
- * the setting off or without art in the config.
+ * The arena whose picture may be shown: none on lite and duel boards, in high contrast or
+ * forced colours, with the setting off or without art in the config.
  */
 function shownThemeId(renderer, engineState) {
   const isPlain = !renderer.gameConfig.art || renderer.lite || renderer.highContrast || !renderer.illustratedBackdrops;
-  return isPlain || engineState.versus ? null : renderer.activeArenaTheme;
+  if (isPlain || engineState.versus) {
+    return null;
+  }
+  return forcesColors(renderer) ? null : renderer.activeArenaTheme;
 }
 
 /** The pictures and looks of a run: its own picture, and the one to preload after it. */
@@ -77,6 +88,8 @@ export const rendererBackdropMethods = {
     Object.assign(key, { themeId, mode: engineState.mode, levelId: engineState.currentLevelId });
     const wanted = themeId ? resolveBackdrop(themeId, engineState, this.gameConfig.art) : null;
     if ((wanted?.path ?? null) === (this.backdrop?.path ?? null)) {
+      // A picture that failed is asked for once more on the next level or mode.
+      this.backdropRequested = this.backdropRequested && Boolean(this.readyBackdrop());
       return;
     }
     this.backdrop = wanted;
