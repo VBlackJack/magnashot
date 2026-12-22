@@ -29,10 +29,15 @@ function rotationIndex(chapterIndex, rotation) {
 /**
  * @param {object} catalog - Level catalog.
  * @param {number} levelId - Campaign level.
- * @param {{chaptersPerWorld: number, order: string[]}} rotation - art.worldRotation of the config.
- * @returns {{id: string, number: number}} World of the level; number is its 1-based place.
+ * @param {{chaptersPerWorld: number, order: string[]}|undefined} rotation - art.worldRotation of
+ *   the config. Right after an update a slow network can serve the previous config, without it.
+ * @returns {{id: string, number: number}|null} World of the level (number is its 1-based place);
+ *   null without a rotation.
  */
 export function campaignWorld(catalog, levelId, rotation) {
+  if (!rotation) {
+    return null;
+  }
   const index = rotationIndex(catalog.chapterIndexOf(levelId), rotation);
   return { id: rotation.order[index], number: index + 1 };
 }
@@ -44,7 +49,7 @@ export function campaignWorld(catalog, levelId, rotation) {
 export function openedWorld(catalog, levelId, rotation) {
   const chapterIndex = catalog.chapterIndexOf(levelId);
   const chapter = catalog.listChapters()[chapterIndex];
-  const isOpening = chapterIndex > 0 && chapterIndex % rotation.chaptersPerWorld === 0 && chapter.firstId === levelId;
+  const isOpening = Boolean(rotation) && chapterIndex > 0 && chapterIndex % rotation.chaptersPerWorld === 0 && chapter.firstId === levelId;
   return isOpening ? campaignWorld(catalog, levelId, rotation) : null;
 }
 

@@ -426,14 +426,14 @@ export const uiLevelSelectMethods = {
       this.storageManager.getLevelStats(),
       this.gameConfig.scoring.maxStars
     );
-    const world = campaignWorld(this.engine.levelCatalog, chapter.firstId, this.gameConfig.art.worldRotation);
+    const world = campaignWorld(this.engine.levelCatalog, chapter.firstId, this.gameConfig.art?.worldRotation);
     const stars = t(summary.isCompleted ? 'modals.levelSelect.chapters.starsCompleted' : 'modals.levelSelect.chapters.stars', {
       stars: formatNumber(summary.stars),
       maxStars: formatNumber(summary.maxStars)
     });
     setTextIfChanged(
       this.elements.levelsChapterProgress,
-      t('modals.levelSelect.chapters.worldLine', { world: t(`worlds.names.${world.id}`), stars })
+      world ? t('modals.levelSelect.chapters.worldLine', { world: t(`worlds.names.${world.id}`), stars }) : stars
     );
     const fill = this.elements.levelsChapterMeterFill;
     if (fill?.style) {

@@ -267,7 +267,7 @@ export const engineModeMethods = {
       ) ||
       onboarding.order.find((id) => levelDef.tutorialKey && onboarding.mechanics[id]?.hintKey === levelDef.tutorialKey) ||
       null;
-    const world = openedWorld(this.levelCatalog, levelDef.id, this.gameConfig.art.worldRotation);
+    const world = openedWorld(this.levelCatalog, levelDef.id, this.gameConfig.art?.worldRotation);
     return {
       ...(world && { world }),
       levelId: levelDef.id,
