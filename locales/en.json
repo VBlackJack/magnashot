@@ -912,10 +912,34 @@
         "tutorial": "Basics",
         "numbered": "Ch. {{chapter}}: {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Mastered",
         "prev": "Previous chapter",
         "next": "Next chapter",
         "optionLocked": "{{name}} (locked)"
+      },
+      "chests": {
+        "group": "Chapter chests",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Chest {{index}}: locked, {{stars}} stars needed, {{coins}} coins",
+          "ready": "Chest {{index}}: ready to open, {{coins}} coins",
+          "opened": "Chest {{index}}: opened"
+        },
+        "lockedHint": "{{count}} more stars in this chapter open this chest.",
+        "claimAll": "Open all ({{count}})",
+        "opened": {
+          "one": "Chest opened: +{{coins}} coins.",
+          "other": "{{count}} chests opened: +{{coins}} coins."
+        },
+        "badge": {
+          "one": "{{count}} chest to open",
+          "other": "{{count}} chests to open"
+        },
+        "victory": "A chapter chest is ready. Open the map"
       },
       "chapterLockedHint": "Complete level {{level}} to unlock this chapter.",
       "cardLockedHint": "Complete level {{level}} to unlock this level.",

@@ -912,10 +912,34 @@
         "tutorial": "Apprentissage",
         "numbered": "Ch. {{chapter}} : {{theme}}",
         "stars": "{{stars}} / {{maxStars}} ★",
-        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓",
+        "starsCompleted": "{{stars}} / {{maxStars}} ★ ✓ Maîtrisé",
         "prev": "Chapitre précédent",
         "next": "Chapitre suivant",
         "optionLocked": "{{name}} (verrouillé)"
+      },
+      "chests": {
+        "group": "Coffres du chapitre",
+        "glyph": {
+          "locked": "🔒",
+          "ready": "🎁",
+          "opened": "✓"
+        },
+        "aria": {
+          "locked": "Coffre {{index}} : verrouillé, {{stars}} étoiles requises, {{coins}} pièces",
+          "ready": "Coffre {{index}} : prêt à ouvrir, {{coins}} pièces",
+          "opened": "Coffre {{index}} : ouvert"
+        },
+        "lockedHint": "Encore {{count}} étoiles dans ce chapitre pour ouvrir ce coffre.",
+        "claimAll": "Tout ouvrir ({{count}})",
+        "opened": {
+          "one": "Coffre ouvert : +{{coins}} pièces.",
+          "other": "{{count}} coffres ouverts : +{{coins}} pièces."
+        },
+        "badge": {
+          "one": "{{count}} coffre à ouvrir",
+          "other": "{{count}} coffres à ouvrir"
+        },
+        "victory": "Un coffre de chapitre est prêt. Voir la carte"
       },
       "chapterLockedHint": "Terminez le niveau {{level}} pour débloquer ce chapitre.",
       "cardLockedHint": "Terminez le niveau {{level}} pour débloquer ce niveau.",

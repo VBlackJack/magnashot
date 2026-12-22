@@ -4430,3 +4430,94 @@ describe('Lot E and audit smoke checks', () => {
     }
   });
 });
+
+/** Level stats giving three stars to the first `count` levels, plus `extra` stars to the next one. */
+function starredLevels(count, extra = 0) {
+  const stats = {};
+  for (let id = 1; id <= count; id++) {
+    stats[id] = { stars: GAME_CONFIG.scoring.maxStars, bestScore: 1000 };
+  }
+  if (extra > 0) {
+    stats[count + 1] = { stars: extra, bestScore: 1000 };
+  }
+  return stats;
+}
+
+const saveWith = (entries) => Object.fromEntries(
+  Object.entries({ schemaVersion: '9', ...entries }).map(([name, value]) => [`${STORAGE_PREFIX}${STORAGE_KEYS[name]}`, value])
+);
+
+describe('reasons to come back (desktop)', () => {
+  const desktop = VIEWPORTS[0];
+  const [firstChestStars] = GAME_CONFIG.chapterChests.thresholds.tutorial;
+  const [firstChestCoins] = GAME_CONFIG.chapterChests.rewards;
+
+  test('a victory that readies a chest says so, and the chest opens once from the map', async () => {
+    const levelsBefore = Math.floor((firstChestStars - 1) / GAME_CONFIG.scoring.maxStars);
+    const stats = starredLevels(levelsBefore, firstChestStars - 1 - levelsBefore * GAME_CONFIG.scoring.maxStars);
+    const level = levelsBefore + 2;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: null
+    });
+    try {
+      await page.evaluate((entries) => {
+        for (const [key, value] of Object.entries(entries)) {
+          window.localStorage.setItem(key, value);
+        }
+      }, saveWith({ levelStats: JSON.stringify(stats), unlockedLevel: String(level) }));
+      await page.reload();
+      await captureEngine(page);
+      await startLevel(page, level);
+      await page.evaluate(() => {
+        const engine = window.__fluxEngine;
+        engine.physicsWorld.balls.length = 0;
+        engine.physicsWorld.ballMap.clear();
+        engine.evaluateRoundEnd();
+      });
+      await waitShown(page, '#modal-victory');
+      await waitShown(page, '#btn-victory-chest');
+      await page.click('#btn-victory-chest');
+      await waitShown(page, '#modal-levels');
+
+      const chest = page.locator('#levels-chests [data-chest="0"]');
+      assert.equal(await chest.getAttribute('class'), 'chest chest--ready');
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await chest.click();
+      assert.equal(await chest.getAttribute('class'), 'chest chest--opened');
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + firstChestCoins);
+      await page.waitForFunction((text) => document.querySelector('#levels-chapter-hint').textContent === text,
+        localeText('en', 'modals.levelSelect.chests.opened.one', { count: 1, coins: firstChestCoins }));
+      await chest.click({ force: true });
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + firstChestCoins);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('several waiting chests are badged on the map button and opened all at once', async () => {
+    const thresholds = GAME_CONFIG.chapterChests.thresholds.tutorial;
+    const tutorialLevels = thresholds.at(-1) / GAME_CONFIG.scoring.maxStars;
+    const { context, page, errors } = await openGame(desktop, {
+      initStorage: saveWith({
+        levelStats: JSON.stringify(starredLevels(tutorialLevels)),
+        unlockedLevel: String(tutorialLevels + 1)
+      })
+    });
+    try {
+      await openPlayHub(page, desktop, '#tab-play-featured');
+      assert.equal(await textOf(page, '#campaign-map-badge'), String(thresholds.length));
+      await page.click('#btn-campaign-map');
+      await waitShown(page, '#modal-levels');
+      const coins = await page.evaluate(() => window.__fluxEngine.storageManager.getCoins());
+      await page.click('#btn-claim-all-chests');
+      const total = GAME_CONFIG.chapterChests.rewards.reduce((sum, reward) => sum + reward, 0);
+      assert.equal(await page.evaluate(() => window.__fluxEngine.storageManager.getCoins()), coins + total);
+      assert.equal(await page.locator('#btn-claim-all-chests').isVisible(), false);
+      assert.equal(await page.locator('#campaign-map-badge').getAttribute('class'), 'chest-badge hidden');
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+});

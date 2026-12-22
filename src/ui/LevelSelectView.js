@@ -423,6 +423,7 @@ export const uiLevelSelectMethods = {
       const pct = summary.maxStars > 0 ? Math.round((summary.stars / summary.maxStars) * FULL_PERCENT) : 0;
       fill.style.width = `${pct}%`;
     }
+    this.renderChapterChests?.(chapter);
   },
 
   /**

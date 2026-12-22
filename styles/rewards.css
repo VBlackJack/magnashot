@@ -1,0 +1,159 @@
+/*
+ * Copyright 2026 Julien Bombled
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Reasons to come back: chapter chests on the campaign map, the skipped-level mark, the daily
+ * reminder dot.
+ */
+
+/* Chapter chests: the star meter is the track, each chest sits at its threshold. */
+.chest-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.chest-track .levels-chapter-meter {
+  flex: 1 1 auto;
+}
+
+.chest-slots {
+  position: absolute;
+  inset: 0;
+}
+
+.chest {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  transform: translateX(-50%);
+  font-family: inherit;
+  line-height: 1.1;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.chest-glyph {
+  font-size: 1.05rem;
+}
+
+.chest-threshold {
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+/* Locked: dashed and dim. Ready: solid amber, pulsing. Opened: solid emerald with a check mark. */
+.chest--locked {
+  background: var(--surface-sunken);
+  border: 2px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.chest--ready {
+  background: var(--accent-amber);
+  border: 3px double var(--text-bright);
+  color: var(--text-on-accent);
+  animation: chest-pulse 1.8s ease-in-out infinite;
+}
+
+.chest--opened {
+  background: var(--surface-raised);
+  border: 2px solid var(--accent-emerald);
+  color: var(--accent-emerald);
+  cursor: default;
+}
+
+/* The halo moves, not the button: the tap target stays still. */
+@keyframes chest-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent-amber);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+.chest-claim-all {
+  align-self: center;
+  min-height: var(--touch-target);
+}
+
+.chest-badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: var(--text-on-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 20px;
+  vertical-align: middle;
+}
+
+.chest-badge.hidden,
+.chest-claim-all.hidden,
+.victory-chest-line.hidden {
+  display: none;
+}
+
+.victory-chest-line {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: var(--caption-font-size);
+  font-weight: 700;
+  color: var(--text-gold);
+  background: var(--surface-sunken);
+  border: 1px solid var(--accent-amber);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Short landscape: the star count sits beside the track, so the level grid keeps its height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .levels-chapter-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .levels-chapter-summary .chest-track {
+    flex: 1 1 auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .chest,
+  .chest-badge,
+  .victory-chest-line {
+    border-color: CanvasText;
+  }
+
+  .chest--ready {
+    border-color: Highlight;
+  }
+}

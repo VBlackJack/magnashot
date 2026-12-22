@@ -229,6 +229,10 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   getPlayerRank: P.NULL,
   claimPlayerRank: P.NULL,
   claimStoragePersistRequest: P.FALSE,
+  // Chapter chests: a duel board sees none and never opens one.
+  describeChapterChests: P.NULL,
+  listReadyChests: P.EMPTY_ARRAY,
+  claimChapterChests: P.NULL,
 
   getVersusTiers: P.EMPTY_ARRAY,
   getVersusRecords: P.EMPTY_OBJECT,

@@ -26,6 +26,7 @@ import { advanceBountiesState, normalizeBountiesState } from './BountiesStore.js
 import { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION, storageMigrationMethods } from './StorageMigrations.js';
 import { storageCosmeticsMethods } from './StorageCosmetics.js';
 import { storageRankMethods } from './StorageRank.js';
+import { storageChestMethods } from './StorageChests.js';
 
 export { SAVE_MIGRATIONS, CURRENT_SAVE_SCHEMA_VERSION };
 
@@ -66,6 +67,7 @@ export class StorageManager {
     this.weeklyFluxConfig = null;
     this.playerStatsConfig = null;
     this.playerRankConfig = null;
+    this.chapterChestsConfig = null;
     this.shotTimelineConfig = null;
     this.ghostDuelConfig = null;
     this.bountiesConfig = null;
@@ -95,6 +97,7 @@ export class StorageManager {
     this.weeklyFluxConfig = gameConfig.weeklyFlux || {};
     this.playerStatsConfig = gameConfig.playerStats || {};
     this.playerRankConfig = gameConfig.playerRank || null;
+    this.chapterChestsConfig = gameConfig.chapterChests || null;
     this.shotTimelineConfig = gameConfig.shotTimeline || {};
     this.ghostDuelConfig = gameConfig.ghostDuel || {};
     this.bountiesConfig = gameConfig.bounties || {};
@@ -1867,3 +1870,4 @@ export class StorageManager {
 installMethods(StorageManager, storageMigrationMethods);
 installMethods(StorageManager, storageCosmeticsMethods);
 installMethods(StorageManager, storageRankMethods);
+installMethods(StorageManager, storageChestMethods);

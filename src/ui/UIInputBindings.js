@@ -258,6 +258,7 @@ function bindCampaignMapEvents(ui) {
     );
   });
   els.levelsGrid?.addEventListener('click', (event) => handleLevelGridClick(ui, event));
+  ui.bindChestEvents?.();
   els.levelsGrid?.addEventListener('keydown', (event) => handleLevelGridKeydown(ui, event));
   els.btnCloseLevels.addEventListener('click', () => {
     ui.closeOverlayModal(els.modalLevels);

@@ -874,6 +874,7 @@ function syncVictoryModal(ui, engine, extra) {
   if (canRevealVictory) {
     revealVictoryContent(ui, engine, engine.victorySummary || extra, isVictoryJustRevealed);
     ui.showRunRank?.(ui.elements.victoryRank, ui.rankReport);
+    ui.syncVictoryChestLine?.(engine, engine.victorySummary, isVictoryJustRevealed);
   }
 }
 

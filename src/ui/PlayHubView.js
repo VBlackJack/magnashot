@@ -1086,6 +1086,7 @@ export const uiPlayHubMethods = {
     }
     setTextIfChanged(els.btnCampaignContinue, label);
     els.btnCampaignContinue?.closest?.('section')?.classList.toggle(ACTIVE_MODE_CLASS, this.isCampaignRunActive());
+    this.syncChestBadge?.();
     return target;
   },
 

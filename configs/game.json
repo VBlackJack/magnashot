@@ -2816,6 +2816,13 @@
     "ranksPerTitle": 5,
     "titleCount": 10
   },
+  "chapterChests": {
+    "rewards": [50, 100, 150],
+    "thresholds": {
+      "tutorial": [24, 45, 63],
+      "standard": [40, 75, 105]
+    }
+  },
   "storage": {
     "prefix": "magnashot_v1_",
     "progressBackup": {
@@ -2823,7 +2830,7 @@
       "version": 1,
       "maxBytes": 1048576,
       "journalKey": "progress_import_journal",
-      "derivedFields": ["playerRank"],
+      "derivedFields": ["playerRank", "chapterChests"],
       "filename": "magnashot-progress.json",
       "fields": {
         "unlockedLevel": "integer",
@@ -2872,6 +2879,7 @@
         "weeklyFluxBest": "object",
         "playerStats": "object",
         "playerRank": "object",
+        "chapterChests": "object",
         "bounties": "object",
         "weeklyMastery": "object",
         "dailyPuzzlesCleared": "integer",
@@ -2970,6 +2978,7 @@
       "weeklyFluxClaimedWeek": "weekly_flux_claimed_week",
       "playerStats": "player_stats",
       "playerRank": "player_rank",
+      "chapterChests": "chapter_chests",
       "storagePersistAsked": "storage_persist_asked",
       "ghostDuels": "ghost_duels",
       "ghostAlias": "ghost_alias",
