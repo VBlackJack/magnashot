@@ -40,6 +40,24 @@ function resolveBackdrop(themeId, engineState, art) {
   return { path: art.worlds[worldId], look: art.worldLooks[worldId], nextPath: art.worlds[nextId] ?? null };
 }
 
+/**
+ * Size of the picture on the board. It covers the board, then, where that would cut off its
+ * sides, is first squeezed a little and then shrunk, which leaves room at the top.
+ * @param {{naturalWidth: number, naturalHeight: number}} image
+ * @param {number} width - Board width.
+ * @param {number} height - Board height.
+ * @param {{maxSqueeze: number, maxSideCrop: number}} limits - art.backdrop of the config.
+ * @returns {{width: number, height: number}}
+ */
+export function fitBackdrop(image, width, height, { maxSqueeze, maxSideCrop }) {
+  const cover = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const coverWidth = image.naturalWidth * cover;
+  const widest = width / (1 - 2 * maxSideCrop);
+  const squeeze = Math.max(1 - maxSqueeze, Math.min(1, widest / coverWidth));
+  const shrink = Math.min(1, widest / (coverWidth * squeeze));
+  return { width: coverWidth * squeeze * shrink, height: image.naturalHeight * cover * shrink };
+}
+
 /** Painted backdrop methods installed on Renderer.prototype. */
 export const rendererBackdropMethods = {
   setIllustratedBackdrops(enabled) {
@@ -94,12 +112,23 @@ export const rendererBackdropMethods = {
     return image ? { image, look: this.backdrop.look } : null;
   },
 
-  /** Covers the board with the picture, anchored to the bottom, and darkens it. */
-  drawBackdrop(ctx, { image, look }, width, height) {
-    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-    const drawWidth = image.naturalWidth * scale;
-    const drawHeight = image.naturalHeight * scale;
-    ctx.drawImage(image, (width - drawWidth) * MATH_CONSTANTS.HALF, height - drawHeight, drawWidth, drawHeight);
+  /**
+   * Paints the picture from the bottom edge, its side structures inside the board, and darkens
+   * it. Where it does not reach the top, it fades into the gradient already painted there.
+   */
+  drawBackdrop(ctx, { image, look }, width, height, theme) {
+    const fit = fitBackdrop(image, width, height, this.gameConfig.art.backdrop);
+    const x = (width - fit.width) * MATH_CONSTANTS.HALF;
+    const y = height - fit.height;
+    ctx.drawImage(image, x, y, fit.width, fit.height);
+    if (y > 0) {
+      const fadeHeight = fit.height * this.gameConfig.art.backdrop.topFade;
+      const fade = ctx.createLinearGradient(0, y, 0, y + fadeHeight);
+      fade.addColorStop(0, theme.backgroundTop);
+      fade.addColorStop(1, theme.transparentColor);
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, y, width, fadeHeight);
+    }
     ctx.fillStyle = look.scrimColor;
     ctx.fillRect(0, 0, width, height);
   }

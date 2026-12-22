@@ -18,7 +18,7 @@ const APP_VERSION = '1.36.1';
 const CACHE_NAME = `magnashot-cache-v${APP_VERSION}`;
 // Illustrations have their own cache, so a game release does not download them again. The
 // version is a digest of the files under art/ (tests/pwa.test.js prints the expected one).
-const ART_VERSION = 'efc20df7cc67';
+const ART_VERSION = '6504ff37ec55';
 const ART_CACHE_NAME = `magnashot-art-v${ART_VERSION}`;
 
 // The service worker cannot read configs/*.json before it has a cache, so its

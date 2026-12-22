@@ -23,6 +23,7 @@ import { campaignWorld, nextWorldId, openedWorld, worldOfRun } from '../src/core
 import { LevelCatalog } from '../src/game/LevelCatalog.js';
 import { BackdropLoader } from '../src/game/BackdropLoader.js';
 import { Renderer } from '../src/game/Renderer.js';
+import { fitBackdrop } from '../src/game/RendererBackdrop.js';
 import { StorageManager } from '../src/core/StorageManager.js';
 import { engineModeMethods } from '../src/game/EngineModes.js';
 import { buildLevelIntroText } from '../src/ui/UIHelpers.js';
@@ -185,8 +186,8 @@ test('the picture is asked for after the first frame, painted once decoded, then
   frame(renderer, fluxRun);
   const [[, image, x, y, width, height]] = drawnImages(log);
   assert.equal(image, images[0]);
-  assert.ok(width >= renderer.logicalWidth && height >= renderer.logicalHeight);
-  assert.equal(y + height, renderer.logicalHeight, 'anchored to the bottom');
+  assert.ok(Math.abs(width - renderer.logicalWidth) < 0.001, 'the sides of the picture stay on the board');
+  assert.ok(Math.abs(y + height - renderer.logicalHeight) < 0.001, 'anchored to the bottom');
   assert.equal(x, (renderer.logicalWidth - width) / 2);
   const look = art.worldLooks.prism;
   for (const value of [look.scrimColor, ...Object.values(look.palette)]) {
@@ -194,6 +195,20 @@ test('the picture is asked for after the first frame, painted once decoded, then
   }
   assert.deepEqual(accents, [look.accent]);
   assert.equal(loader.entries.size, art.backdrop.cacheLimit);
+});
+
+test('a picture is squeezed a little, then shrunk, so that its sides stay on the board', () => {
+  const picture = { naturalWidth: 800, naturalHeight: 1200 };
+  const limits = art.backdrop;
+  for (const [width, height] of [[470, 820], [470, 930], [470, 1100], [470, 600]]) {
+    const fit = fitBackdrop(picture, width, height, limits);
+    const squeeze = (fit.width / fit.height) / (picture.naturalWidth / picture.naturalHeight);
+    assert.ok(fit.width <= width / (1 - 2 * limits.maxSideCrop) + 0.001, `${width}x${height} crops the sides`);
+    assert.ok(fit.width >= width - 0.001, `${width}x${height} leaves a gap at the side`);
+    assert.ok(squeeze >= 1 - limits.maxSqueeze - 0.001 && squeeze <= 1.001, `${width}x${height}: ${squeeze}`);
+  }
+  // A board wider than the picture is covered as before, without any squeeze.
+  assert.deepEqual(fitBackdrop(picture, 470, 600, limits), { width: 470, height: 705 });
 });
 
 test('a paid theme paints its own picture and keeps its palette', async () => {

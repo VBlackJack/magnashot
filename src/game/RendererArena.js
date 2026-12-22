@@ -145,7 +145,7 @@ export const rendererArenaMethods = {
     layerCtx.fillStyle = bgGradient;
     layerCtx.fillRect(0, 0, width, height);
     if (backdrop) {
-      this.drawBackdrop(layerCtx, backdrop, width, height);
+      this.drawBackdrop(layerCtx, backdrop, width, height, theme);
     }
     drawHorizonGlow(layerCtx, theme, width, height, this.gameConfig.canvas);
     this.drawGrid(layerCtx, width, height, theme);

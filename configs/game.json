@@ -522,7 +522,10 @@
       "slingshot": "singularity"
     },
     "backdrop": {
-      "cacheLimit": 2
+      "cacheLimit": 2,
+      "maxSqueeze": 0.12,
+      "maxSideCrop": 0,
+      "topFade": 0.2
     },
     "worldLooks": {
       "drift": {
@@ -535,7 +538,7 @@
           "wallColor": "#1f6f73",
           "wallGlowColor": "rgba(45, 212, 191, 0.3)",
           "wallCornerColor": "#2dd4bf",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "ember": {
@@ -548,7 +551,7 @@
           "wallColor": "#8a4524",
           "wallGlowColor": "rgba(251, 146, 60, 0.3)",
           "wallCornerColor": "#fb923c",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "glacier": {
@@ -561,7 +564,7 @@
           "wallColor": "#2c5f86",
           "wallGlowColor": "rgba(125, 211, 252, 0.3)",
           "wallCornerColor": "#7dd3fc",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "prism": {
@@ -574,7 +577,7 @@
           "wallColor": "#4c3a8a",
           "wallGlowColor": "rgba(167, 139, 250, 0.3)",
           "wallCornerColor": "#a78bfa",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "verdant": {
@@ -587,7 +590,7 @@
           "wallColor": "#24663f",
           "wallGlowColor": "rgba(74, 222, 128, 0.3)",
           "wallCornerColor": "#4ade80",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "storm": {
@@ -600,7 +603,7 @@
           "wallColor": "#414a6b",
           "wallGlowColor": "rgba(148, 163, 184, 0.3)",
           "wallCornerColor": "#94a3b8",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       },
       "singularity": {
@@ -613,7 +616,7 @@
           "wallColor": "#7a3452",
           "wallGlowColor": "rgba(240, 166, 200, 0.3)",
           "wallCornerColor": "#f0a6c8",
-          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+          "vignetteColor": "rgba(2, 6, 23, 0.12)"
         }
       }
     },
