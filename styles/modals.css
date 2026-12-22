@@ -85,9 +85,25 @@
 }
 
 .victory-stars-banner {
-  font-size: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   color: var(--accent-amber);
   font-weight: 700;
+}
+
+/* The stars are a large row of their own; the count sits small below them. */
+.victory-stars-row {
+  font-size: 2.75rem;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.victory-stars-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .victory-star {

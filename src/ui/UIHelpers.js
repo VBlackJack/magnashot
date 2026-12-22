@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { BOARD_MECHANICS, GAME_MODES, GAME_OVER_REASONS, GAME_STATES, INPUT_MODES, SPECIAL_TYPES_ORDER } from '../core/Constants.js';
+import { BOARD_MECHANICS, GAME_MODES, GAME_OVER_REASONS, GAME_STATES, INPUT_MODES, MATH_CONSTANTS, SPECIAL_TYPES_ORDER } from '../core/Constants.js';
 import { t, formatNumber } from '../core/I18n.js';
 import { applyWorldGeometry } from '../core/WorldGeometry.js';
 import { LEVEL_FORMATS } from '../game/LevelCatalog.js';
@@ -1037,6 +1037,28 @@ function computeAdaptiveLogicalHeight(ui, stageRect) {
   const availH = Math.max(1, stageRect.height - dockReserve - borderReserve);
   const fittedH = Math.round(canvasCfg.logicalWidth * (availH / stageRect.width));
   return Math.max(baseH, Math.min(maxH, fittedH));
+}
+
+/**
+ * Places the touch swap cue midway between the launcher and the next sphere, wherever the mode's
+ * launcher sits (the drop rail hides the cue in CSS). Where the next sphere overlaps the launcher
+ * base there is no gap to mark, so the cue is hidden.
+ * @param {object} ui - UIManager instance.
+ */
+export function syncSwapCue(ui) {
+  const style = ui.elements?.canvasWrapper?.style;
+  const spec = ui.engine?.getLauncherSpec?.();
+  if (!style || !spec) {
+    return;
+  }
+  const { logicalWidth, logicalHeight, launcher } = ui.gameConfig.canvas;
+  const nextRingRadius = ui.engine.physicsConfig.ball.radius + launcher.nextBallRingPadding;
+  const hasGap = Math.hypot(spec.nextOffsetX, spec.nextOffsetY) > launcher.baseRadius + nextRingRadius;
+  style.setProperty('--swap-cue-visibility', hasGap ? 'visible' : 'hidden');
+  const x = ((spec.x + spec.nextOffsetX * MATH_CONSTANTS.HALF) / logicalWidth) * FULL_PERCENT;
+  const y = ((spec.y + spec.nextOffsetY * MATH_CONSTANTS.HALF) / logicalHeight) * FULL_PERCENT;
+  style.setProperty('--swap-cue-x', `${x}%`);
+  style.setProperty('--swap-cue-y', `${y}%`);
 }
 
 /**

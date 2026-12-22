@@ -58,7 +58,8 @@ import {
   setAttributeIfChanged,
   setPowerupsDrawerOpen,
   refreshPowerupsDrawerButton,
-  syncAdaptiveCanvasHeight
+  syncAdaptiveCanvasHeight,
+  syncSwapCue
 } from './UIHelpers.js';
 import { uiGamepadMethods } from './UIGamepad.js';
 import { uiInputBindingMethods } from './UIInputBindings.js';
@@ -999,6 +1000,7 @@ export class UIManager {
       const belowDangerPct = ((logicalHeight - dangerLineY) / logicalHeight) * FULL_PERCENT;
       this.elements.canvasWrapper.style.setProperty('--tutorial-bottom', `${belowDangerPct}%`);
     }
+    syncSwapCue(this);
   }
 
   /** Makes the control a hint points at pulse, and only that one. */
@@ -1317,6 +1319,7 @@ export class UIManager {
     const theme = this.gameConfig.theme;
     const stepMs = this.gameConfig.victory.starRevealStepMs;
     const glyphs = document.createElement('span');
+    glyphs.className = 'victory-stars-row';
     glyphs.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < maxStars; i++) {
       const star = document.createElement('span');

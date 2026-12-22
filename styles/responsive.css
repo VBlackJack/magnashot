@@ -153,18 +153,22 @@
     padding: 4px 6px;
     font-size: 0.78rem;
   }
-  #modal-shop .modal-tabs,
   #modal-play .modal-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
-  #modal-shop .modal-tabs::-webkit-scrollbar,
   #modal-play .modal-tabs::-webkit-scrollbar {
     display: none;
   }
-  #modal-shop .modal-tab,
+  /* The five Workshop tabs wrap onto a second row: none is ever cut off or hidden behind a scroll. */
+  #modal-shop .modal-tabs {
+    gap: 6px;
+  }
+  #modal-shop .modal-tab {
+    padding: 4px 8px;
+  }
   #modal-play .modal-tab {
     flex: 0 0 auto;
     white-space: nowrap;
@@ -185,6 +189,10 @@
     --stage-reserve-x: 0px;
     --stage-column-gap: 4px;
     --control-row-height: var(--touch-target);
+    /* Defaults of the classic launcher; syncSwapCue writes the running mode's on the canvas wrapper. */
+    --swap-cue-x: 43%;
+    --swap-cue-y: 92%;
+    --swap-cue-visibility: visible;
   }
 
   /* The hint sits where the thumb aims: it steps aside while the finger is down. */
@@ -491,9 +499,11 @@
   :root:not([data-input='gamepad']) .stage-container:not([data-launcher-posture='dropRail']) .canvas-swap-cue {
     display: block;
     position: absolute;
-    left: 41%;
-    bottom: 6.5%;
-    transform: translate(-50%, 50%);
+    /* Midway between the launcher and the next sphere, from the launcher spec (syncSwapCue). */
+    left: var(--swap-cue-x);
+    top: var(--swap-cue-y);
+    visibility: var(--swap-cue-visibility);
+    transform: translate(-50%, -50%);
     font-size: 0.85rem;
     font-weight: 800;
     line-height: 1;
@@ -954,6 +964,150 @@
   }
   .puzzle-builder-grid {
     gap: 2px;
+  }
+}
+
+/*
+ * Portrait phones: the HUD bar has a fixed height for a whole run. A growing score or a badge
+ * appearing must never resize the board, which would move the danger line under the spheres.
+ * First row: menu, score, hints, shots and fullscreen. Second row: a reserved strip for the
+ * live badges, on one line that swipes sideways when they do not all fit.
+ */
+@media (max-width: 680px) and (orientation: portrait) {
+  :root {
+    --hud-badge-strip-height: 24px;
+    --hud-shots-width: 92px;
+  }
+  .hud-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto var(--hud-shots-width) auto;
+    grid-template-rows: var(--touch-target) var(--hud-badge-strip-height);
+    gap: 0 6px;
+    padding-bottom: 0;
+  }
+  .hud-center-info,
+  .hud-mode-row {
+    display: contents;
+  }
+  .hud-bar .hud-menu-btn {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hud-bar .hud-hint-btn {
+    grid-column: 3;
+  }
+  .hud-bar .hud-fullscreen-btn {
+    grid-column: 5;
+  }
+  .hud-bar .hud-stat-box {
+    grid-row: 1;
+    min-width: 0;
+    line-height: 1.1;
+  }
+  .hud-bar .hud-label {
+    letter-spacing: 0;
+    line-height: 1.1;
+  }
+  .hud-bar .hud-stat-score {
+    grid-column: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .hud-bar .hud-stat-shots {
+    grid-column: 4;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 0 6px;
+  }
+  .hud-stat-shots .hud-label {
+    grid-column: 1 / -1;
+  }
+  .hud-stat-shots .hud-value {
+    grid-column: 1;
+  }
+  .hud-bar .hud-stat-shots .sag-meter {
+    grid-column: 2;
+    min-width: 0;
+    width: 100%;
+  }
+  .hud-badges-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    z-index: 5;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    min-width: 0;
+    /* A touch-sized scroller centred on the thin strip: the rows around it keep their taps. */
+    height: var(--touch-target);
+    margin-block: calc((var(--hud-badge-strip-height) - var(--touch-target)) / 2);
+    padding-inline: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    pointer-events: none;
+    /* Fades a badge cut by the edge, which says the strip swipes. */
+    mask-image: linear-gradient(90deg, transparent, var(--text-main) 8px, var(--text-main) calc(100% - 8px), transparent);
+  }
+  .hud-badges-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* Spacers centre the badges while they fit and collapse once they overflow. */
+  .hud-badges-row::before,
+  .hud-badges-row::after {
+    content: '';
+    flex: 1 0 0;
+    order: -10;
+  }
+  .hud-badges-row::after {
+    order: 10;
+  }
+  .hud-badges-row > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .hud-badges-row .hud-badge {
+    max-width: none;
+    line-height: 1.2;
+    padding-block: 1px;
+  }
+  /* Most urgent first, so what scrolls out of sight is what can wait. */
+  .hud-badges-row .magnetar {
+    order: -5;
+  }
+  .hud-badges-row .frozen {
+    order: -4;
+  }
+  .hud-badges-row .combo {
+    order: -3;
+  }
+  .hud-badges-row .ghost {
+    order: -2;
+  }
+  .hud-badges-row .merge-event,
+  .hud-badges-row .merge-contract {
+    order: -1;
+  }
+  .hud-badges-row .best-run {
+    order: 1;
+  }
+  .hud-badges-row .perk-chips {
+    flex-wrap: nowrap;
+  }
+  /* The pill stays thin; its tap area fills the scroller. */
+  .hud-badges-row .hud-badge.quota-warning {
+    position: relative;
+    min-height: 0;
+  }
+  .hud-badges-row .hud-badge.quota-warning::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
   }
 }
 

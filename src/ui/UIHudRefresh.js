@@ -36,6 +36,7 @@ import {
   describeModeLock,
   setPowerupsDrawerOpen,
   syncAdaptiveCanvasHeight,
+  syncSwapCue,
   setModeLabel,
   formatUnlockedModesText,
   formatUnlockedModeNames,
@@ -634,6 +635,7 @@ function syncLauncherPostureAndDrawer(ui, engine, offersSpecialBalls, hidesOverc
     ui.lastAdaptiveInputMode = ui.inputMode;
     syncAdaptiveCanvasHeight(ui);
   }
+  syncSwapCue(ui);
 }
 
 function refreshSpecialPanelsVisibility(ui, engine) {
