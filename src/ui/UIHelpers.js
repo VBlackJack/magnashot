@@ -298,7 +298,13 @@ export function buildLevelIntroText(intro, translate) {
     shots: intro.maxShots,
     mechanic
   };
-  return translate(mechanic ? 'hud.levelIntro.summary' : 'hud.levelIntro.summaryPlain', params);
+  const text = translate(mechanic ? 'hud.levelIntro.summary' : 'hud.levelIntro.summaryPlain', params);
+  return intro.world ? `${formatWorldIntro(intro.world, translate)} ${text}` : text;
+}
+
+/** "World 2: The Burning Forge." for the level that opens a world. */
+function formatWorldIntro(world, translate) {
+  return translate('worlds.intro', { number: world.number, name: translate(`worlds.names.${world.id}`) });
 }
 
 /** Accessible names that have one wording per input mode (the board's text alternative). */

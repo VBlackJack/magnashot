@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { campaignWorld } from '../core/Worlds.js';
 import { GAME_STATES, MATH_CONSTANTS } from '../core/Constants.js';
 import { t, formatNumber } from '../core/I18n.js';
 import { LEVEL_FORMATS } from '../game/LevelCatalog.js';
@@ -411,12 +412,14 @@ export const uiLevelSelectMethods = {
       this.storageManager.getLevelStats(),
       this.gameConfig.scoring.maxStars
     );
+    const world = campaignWorld(this.engine.levelCatalog, chapter.firstId, this.gameConfig.art.worldRotation);
+    const stars = t(summary.isCompleted ? 'modals.levelSelect.chapters.starsCompleted' : 'modals.levelSelect.chapters.stars', {
+      stars: formatNumber(summary.stars),
+      maxStars: formatNumber(summary.maxStars)
+    });
     setTextIfChanged(
       this.elements.levelsChapterProgress,
-      t(summary.isCompleted ? 'modals.levelSelect.chapters.starsCompleted' : 'modals.levelSelect.chapters.stars', {
-        stars: formatNumber(summary.stars),
-        maxStars: formatNumber(summary.maxStars)
-      })
+      t('modals.levelSelect.chapters.worldLine', { world: t(`worlds.names.${world.id}`), stars })
     );
     const fill = this.elements.levelsChapterMeterFill;
     if (fill?.style) {

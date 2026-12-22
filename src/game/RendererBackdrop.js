@@ -1,0 +1,106 @@
+/*
+ * Copyright 2026 Julien Bombled
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { ARENA_THEMES, MATH_CONSTANTS } from '../core/Constants.js';
+import { nextWorldId, worldOfRun } from '../core/Worlds.js';
+
+/**
+ * The arena whose picture may be shown: none on lite and duel boards, in high contrast, with
+ * the setting off or without art in the config.
+ */
+function shownThemeId(renderer, engineState) {
+  const isPlain = !renderer.gameConfig.art || renderer.lite || renderer.highContrast || !renderer.illustratedBackdrops;
+  return isPlain || engineState.versus ? null : renderer.activeArenaTheme;
+}
+
+/** The pictures and looks of a run: its own picture, and the one to preload after it. */
+function resolveBackdrop(themeId, engineState, art) {
+  if (themeId !== ARENA_THEMES.WORLD) {
+    const path = art.themes[themeId];
+    return path ? { path, look: art.themeLooks[themeId], nextPath: null } : null;
+  }
+  const worldId = worldOfRun(engineState, art);
+  if (!worldId) {
+    return null;
+  }
+  const nextId = nextWorldId(worldId, art.worldRotation);
+  return { path: art.worlds[worldId], look: art.worldLooks[worldId], nextPath: art.worlds[nextId] ?? null };
+}
+
+/** Painted backdrop methods installed on Renderer.prototype. */
+export const rendererBackdropMethods = {
+  setIllustratedBackdrops(enabled) {
+    this.illustratedBackdrops = Boolean(enabled);
+  },
+
+  /**
+   * Follows the run being drawn: the static layer is rebuilt when the picture it should carry
+   * changes. High contrast, the setting, lite and duel boards all mean no picture.
+   */
+  syncBackdrop(engineState) {
+    const themeId = shownThemeId(this, engineState);
+    const key = this.backdropKey;
+    if (key.themeId === themeId && key.mode === engineState.mode && key.levelId === engineState.currentLevelId) {
+      return;
+    }
+    Object.assign(key, { themeId, mode: engineState.mode, levelId: engineState.currentLevelId });
+    const wanted = themeId ? resolveBackdrop(themeId, engineState, this.gameConfig.art) : null;
+    if ((wanted?.path ?? null) === (this.backdrop?.path ?? null)) {
+      return;
+    }
+    this.backdrop = wanted;
+    this.backdropRequested = false;
+    this.staticLayerDirty = true;
+    this.onBackdropChange?.(wanted?.look.accent ?? null);
+  },
+
+  /**
+   * Loads the wanted picture, then the next world's. Called once a frame has been drawn, so
+   * no picture ever delays the board.
+   */
+  requestBackdrop() {
+    const wanted = this.backdrop;
+    if (!wanted || this.backdropRequested) {
+      return;
+    }
+    this.backdropRequested = true;
+    this.backdropLoader.load(wanted.path, () => {
+      if (this.backdrop !== wanted) {
+        return;
+      }
+      this.staticLayerDirty = true;
+      if (wanted.nextPath) {
+        this.backdropLoader.load(wanted.nextPath);
+      }
+    });
+  },
+
+  /** The picture to paint now, or null: the plain gradient stands in until it is decoded. */
+  readyBackdrop() {
+    const image = this.backdrop && this.backdropLoader.get(this.backdrop.path);
+    return image ? { image, look: this.backdrop.look } : null;
+  },
+
+  /** Covers the board with the picture, anchored to the bottom, and darkens it. */
+  drawBackdrop(ctx, { image, look }, width, height) {
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    ctx.drawImage(image, (width - drawWidth) * MATH_CONSTANTS.HALF, height - drawHeight, drawWidth, drawHeight);
+    ctx.fillStyle = look.scrimColor;
+    ctx.fillRect(0, 0, width, height);
+  }
+};

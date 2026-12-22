@@ -492,6 +492,144 @@
       "8": "art/ranks/rank-8.webp",
       "9": "art/ranks/rank-9.webp",
       "10": "art/ranks/rank-10.webp"
+    },
+    "worldRotation": {
+      "chaptersPerWorld": 3,
+      "order": [
+        "drift",
+        "ember",
+        "glacier",
+        "prism",
+        "verdant",
+        "storm",
+        "singularity"
+      ]
+    },
+    "modeWorlds": {
+      "daily": "prism",
+      "endless": "drift",
+      "classic": "storm",
+      "puzzle": "glacier",
+      "blitz": "ember",
+      "flux": "prism",
+      "cascade": "verdant",
+      "boss_rush": "singularity",
+      "hex_grid": "glacier",
+      "pinball": "storm",
+      "orbital": "drift",
+      "convoy": "ember",
+      "merge": "verdant",
+      "slingshot": "singularity"
+    },
+    "backdrop": {
+      "cacheLimit": 2
+    },
+    "worldLooks": {
+      "drift": {
+        "accent": "#2dd4bf",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(45, 212, 191, 0.12)",
+          "gridLineColor": "rgba(45, 212, 191, 0.05)",
+          "gridNodeColor": "rgba(45, 212, 191, 0.16)",
+          "wallColor": "#1f6f73",
+          "wallGlowColor": "rgba(45, 212, 191, 0.3)",
+          "wallCornerColor": "#2dd4bf",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "ember": {
+        "accent": "#fb923c",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(251, 146, 60, 0.12)",
+          "gridLineColor": "rgba(251, 146, 60, 0.05)",
+          "gridNodeColor": "rgba(251, 146, 60, 0.16)",
+          "wallColor": "#8a4524",
+          "wallGlowColor": "rgba(251, 146, 60, 0.3)",
+          "wallCornerColor": "#fb923c",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "glacier": {
+        "accent": "#7dd3fc",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(125, 211, 252, 0.12)",
+          "gridLineColor": "rgba(125, 211, 252, 0.05)",
+          "gridNodeColor": "rgba(125, 211, 252, 0.16)",
+          "wallColor": "#2c5f86",
+          "wallGlowColor": "rgba(125, 211, 252, 0.3)",
+          "wallCornerColor": "#7dd3fc",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "prism": {
+        "accent": "#a78bfa",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(167, 139, 250, 0.12)",
+          "gridLineColor": "rgba(167, 139, 250, 0.05)",
+          "gridNodeColor": "rgba(167, 139, 250, 0.16)",
+          "wallColor": "#4c3a8a",
+          "wallGlowColor": "rgba(167, 139, 250, 0.3)",
+          "wallCornerColor": "#a78bfa",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "verdant": {
+        "accent": "#4ade80",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(74, 222, 128, 0.12)",
+          "gridLineColor": "rgba(74, 222, 128, 0.05)",
+          "gridNodeColor": "rgba(74, 222, 128, 0.16)",
+          "wallColor": "#24663f",
+          "wallGlowColor": "rgba(74, 222, 128, 0.3)",
+          "wallCornerColor": "#4ade80",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "storm": {
+        "accent": "#94a3b8",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(148, 163, 184, 0.12)",
+          "gridLineColor": "rgba(148, 163, 184, 0.05)",
+          "gridNodeColor": "rgba(148, 163, 184, 0.16)",
+          "wallColor": "#414a6b",
+          "wallGlowColor": "rgba(148, 163, 184, 0.3)",
+          "wallCornerColor": "#94a3b8",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      },
+      "singularity": {
+        "accent": "#f0a6c8",
+        "scrimColor": "rgba(2, 6, 23, 0.04)",
+        "palette": {
+          "horizonGlowColor": "rgba(240, 166, 200, 0.12)",
+          "gridLineColor": "rgba(240, 166, 200, 0.05)",
+          "gridNodeColor": "rgba(240, 166, 200, 0.16)",
+          "wallColor": "#7a3452",
+          "wallGlowColor": "rgba(240, 166, 200, 0.3)",
+          "wallCornerColor": "#f0a6c8",
+          "vignetteColor": "rgba(2, 6, 23, 0.22)"
+        }
+      }
+    },
+    "themeLooks": {
+      "solarForge": {
+        "accent": "#fb923c",
+        "scrimColor": "rgba(2, 6, 23, 0.04)"
+      },
+      "cryoLab": {
+        "accent": "#38bdf8",
+        "scrimColor": "rgba(2, 6, 23, 0.04)"
+      },
+      "synthwave": {
+        "accent": "#e879f9",
+        "scrimColor": "rgba(2, 6, 23, 0.04)"
+      }
     }
   },
   "playHub": {

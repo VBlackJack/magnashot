@@ -1,4 +1,16 @@
 {
+  "worlds": {
+    "intro": "Monde {{number}} : {{name}}.",
+    "names": {
+      "drift": "La Dérive",
+      "ember": "La Forge ardente",
+      "glacier": "Le Glacier",
+      "prism": "Les Grottes de prisme",
+      "verdant": "Le Réacteur verdoyant",
+      "storm": "Les Flèches d'orage",
+      "singularity": "La Singularité"
+    }
+  },
   "app": {
     "header": {
       "title": {
@@ -908,6 +920,7 @@
         "play": "Jouer le niveau {{level}}"
       },
       "chapters": {
+        "worldLine": "{{world}} - {{stars}}",
         "label": "Chapitres",
         "tutorial": "Apprentissage",
         "numbered": "Ch. {{chapter}} : {{theme}}",
