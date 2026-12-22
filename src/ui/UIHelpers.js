@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { BOARD_MECHANICS, GAME_MODES, GAME_OVER_REASONS, GAME_STATES, INPUT_MODES, SPECIAL_TYPES_ORDER } from '../core/Constants.js';
+import { BOARD_MECHANICS, GAME_MODES, GAME_OVER_REASONS, GAME_STATES, INPUT_MODES, MATH_CONSTANTS, SPECIAL_TYPES_ORDER } from '../core/Constants.js';
 import { t, formatNumber } from '../core/I18n.js';
 import { applyWorldGeometry } from '../core/WorldGeometry.js';
 import { LEVEL_FORMATS } from '../game/LevelCatalog.js';
@@ -1072,11 +1072,41 @@ function computeAdaptiveLogicalHeight(ui, stageRect) {
 }
 
 /**
+ * Places the touch swap cue midway between the launcher and the next sphere, wherever the mode's
+ * launcher sits (the drop rail hides the cue in CSS). Where the next sphere overlaps the launcher
+ * base there is no gap to mark, so the cue is hidden.
+ * @param {object} ui - UIManager instance.
+ */
+export function syncSwapCue(ui) {
+  const style = ui.elements?.canvasWrapper?.style;
+  const spec = ui.engine?.getLauncherSpec?.();
+  if (!style || !spec) {
+    return;
+  }
+  const { logicalWidth, logicalHeight, launcher } = ui.gameConfig.canvas;
+  const nextRingRadius = ui.engine.physicsConfig.ball.radius + launcher.nextBallRingPadding;
+  const hasGap = Math.hypot(spec.nextOffsetX, spec.nextOffsetY) > launcher.baseRadius + nextRingRadius;
+  style.setProperty('--swap-cue-visibility', hasGap ? 'visible' : 'hidden');
+  const x = ((spec.x + spec.nextOffsetX * MATH_CONSTANTS.HALF) / logicalWidth) * FULL_PERCENT;
+  const y = ((spec.y + spec.nextOffsetY * MATH_CONSTANTS.HALF) / logicalHeight) * FULL_PERCENT;
+  style.setProperty('--swap-cue-x', `${x}%`);
+  style.setProperty('--swap-cue-y', `${y}%`);
+}
+
+/** Sizes the board for the first time and lets the engine ask for a new fit (see BoardHeight.js). */
+export function bindBoardGeometry(ui) {
+  if (ui.engine) {
+    ui.engine.boardGeometrySync = (options) => syncAdaptiveCanvasHeight(ui, options);
+  }
+  syncAdaptiveCanvasHeight(ui);
+}
+
+/**
  * Adapts the logical board height to fill tall portrait screens without stretching spheres.
  * Desktop, tablet and landscape viewports keep the authored base height.
  * @param {object} ui - UIManager instance.
  */
-export function syncAdaptiveCanvasHeight(ui) {
+export function syncAdaptiveCanvasHeight(ui, { isFullRebuild = false } = {}) {
   const canvasCfg = ui.gameConfig?.canvas;
   const stage = ui.elements?.stageContainer;
   if (!canvasCfg || !stage || typeof stage.getBoundingClientRect !== 'function') {
@@ -1085,8 +1115,14 @@ export function syncAdaptiveCanvasHeight(ui) {
   if (ui.baseLogicalHeight === undefined) {
     ui.baseLogicalHeight = canvasCfg.logicalHeight;
   }
-  const targetH = computeAdaptiveLogicalHeight(ui, stage.getBoundingClientRect());
-  if (canvasCfg.logicalHeight === targetH) {
+  // A started run keeps its height: the canvas is scaled to fit instead (see BoardHeight.js).
+  // A run being restored keeps the height just put back, although its mode start unfroze it.
+  const isHeightHeld = ui.engine?.isBoardFrozen || ui.engine?.isRestoringRun;
+  const targetH = isHeightHeld && !isFullRebuild
+    ? canvasCfg.logicalHeight
+    : computeAdaptiveLogicalHeight(ui, stage.getBoundingClientRect());
+  const isRendererStale = Boolean(ui.renderer) && ui.renderer.logicalHeight !== targetH;
+  if (canvasCfg.logicalHeight === targetH && !isRendererStale) {
     return;
   }
   canvasCfg.logicalHeight = targetH;

@@ -15,9 +15,19 @@ All notable changes to **MagnaShot** are documented in this file.
 ### Changed
 - **Play Hub cards** (`src/ui/PlayHubView.js`, `src/ui/UIVersus.js`, `locales/*.json`): a mode never played invites to play instead of showing a first stage or a record of 0, and so does a campaign level never cleared on the map.
 - **Arcade header on phones** (`styles/rewards.css`, `src/ui/PlayHubView.js`, `locales/*.json`): the two buttons share one line and the filters scroll on one line with a fading edge, so the first cards show without scrolling.
+- **Portrait Phone HUD** (`styles/responsive.css`): the bar now has a fixed height, with the live badges on a reserved second line that swipes sideways when they do not all fit. With no badge to show, the first line sits in the middle of the bar.
 - **My stats** (`src/ui/UIStats.js`, `styles/modals.css`): records are laid out as a grid of mode cards with the best result first, the campaign notes have their own heading and no stray bullet, and the list scrolls under fixed tabs and actions.
 - **Result dialogs on short screens** (`index.html`, `styles/modals.css`): victory and game over set their facts beside the buttons on landscape phones and tighten their spacing below 700 px of height.
 - **Progress backup** (`src/core/ProgressBackup.js`): the backup carries the rank object; importing a backup that has coins and campaign stars but no rank object clears the stored one so it is computed again. A backup lacking either keeps the local rank.
+
+### Fixed
+- **Danger Line Moving Mid-Run on Phones** (`src/game/BoardHeight.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): from the first shot of a run, the board height, the danger line and the launcher stay put. A longer score or badge in the HUD, the browser toolbar, a rotation, leaving fullscreen or plugging in a gamepad now scale the board to fit instead of moving the line under the spheres, and a resumed run keeps the height it was played on. A new run, and a new Classic or Flux board, take the current screen.
+- **First Visit to a Mode** (`src/game/EngineDiscovery.js`, `src/game/EngineModes.js`, `src/game/GameEngine.js`, `src/ui/UIHudRefresh.js`): the mode's objective banner comes first; the pending discovery hint waits for it, without being learned or using up its turns, and the two never show together. Replaying the hints closes the banner, except a Puzzle's goal, which comes back once the hints are closed.
+- **Launcher Queue and Swap Cue** (`src/game/Renderer.js`, `src/ui/UIHelpers.js`, `styles/responsive.css`): the queue steps away from the launcher in Orbital, and the tap-to-swap cue sits between the launcher and the next sphere in every posture (hidden where they overlap).
+- **Arena Theme Grids** (`configs/game.json`, `src/game/Renderer.js`): paid themes now tint the grid lines and nodes.
+- **Workshop** (`src/ui/WorkshopView.js`, `styles/responsive.css`, `locales/*.json`): cosmetics say *Buy* rather than *Upgrade*, and all five tabs are visible on phones.
+- **Narrowest Phones** (`styles/responsive.css`): at 340 px wide and under, a long score no longer runs under the hint button (the HUD fullscreen button gives way to the one in the Settings), and the storage warning badge has a full-size tap area.
+- **Victory Stars** (`styles/modals.css`, `src/ui/UIManager.js`): the stars have a large row of their own above their count.
 
 ## [1.36.1] - 2026-11-22
 

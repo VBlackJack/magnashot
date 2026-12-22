@@ -50,6 +50,44 @@ export const ARCADE_INTRO_MODES = new Set([
   GAME_MODES.SLINGSHOT
 ]);
 
+/**
+ * True while the objective banner of a mode's first visit (arcade mode or Daily) is up. Campaign
+ * and Puzzle intros are not mode banners: a hint takes their place or makes them wait.
+ * @param {object} engine - Game engine.
+ * @returns {boolean}
+ */
+function isModeIntroUp(engine) {
+  return Boolean(engine.levelIntro?.arcadeMode || engine.levelIntro?.mutatorKey);
+}
+
+/**
+ * True while the hint picked by discovery must stay out of sight: the mode banner has the slot, or
+ * a shot was fired from under that banner and its turn is not over. A held hint is not shown, is
+ * not learned and does not count turns, so nothing of it is lost.
+ * @param {object} engine - Game engine.
+ * @returns {boolean}
+ */
+export function isHintOnHold(engine) {
+  return isModeIntroUp(engine) || Boolean(engine.isHintHeldForShot);
+}
+
+/**
+ * Closes the first-play banner on a shot; a hint held behind a mode banner waits for the turn end.
+ * @param {object} engine - Game engine.
+ */
+export function closeLevelIntroForShot(engine) {
+  engine.isHintHeldForShot = isModeIntroUp(engine);
+  engine.levelIntro = null;
+}
+
+/**
+ * Lets the held hint show, without counting a turn: for the modes that settle a shot
+ * themselves instead of going through the shared turn cleanup.
+ */
+export function releaseHeldHint(engine) {
+  engine.isHintHeldForShot = false;
+}
+
 /** Methods of GameEngine that belong to this domain, installed on its prototype. */
 export const engineDiscoveryMethods = {
   /**
@@ -58,7 +96,7 @@ export const engineDiscoveryMethods = {
    * hint replay moves on to its next hint at once.
    */
   dismissDiscovery() {
-    if (!this.activeDiscoveryId) {
+    if (!this.activeDiscoveryId || isHintOnHold(this)) {
       return;
     }
     if (this.isReplayingHints) {
@@ -94,7 +132,9 @@ export const engineDiscoveryMethods = {
 
   /** A hint left open counts the turns played under it, so it can give way to the next. */
   countDiscoveryTurn() {
-    if (this.activeDiscoveryId) {
+    if (this.isHintHeldForShot) {
+      this.isHintHeldForShot = false;
+    } else if (this.activeDiscoveryId) {
       this.discoveryTurnCount++;
     }
   },
@@ -136,6 +176,7 @@ export const engineDiscoveryMethods = {
       }
     } else if (
       this.activeDiscoveryId &&
+      !isHintOnHold(this) &&
       !this.isReplayingHints &&
       !this.isActiveHintLearned &&
       mechanics[this.activeDiscoveryId]?.interaction === interaction
@@ -151,7 +192,7 @@ export const engineDiscoveryMethods = {
    */
   trackDiscoveryProximity(projectile) {
     const hintId = this.activeDiscoveryId;
-    if (!hintId || this.isActiveHintLearned || this.isReplayingHints) {
+    if (!hintId || isHintOnHold(this) || this.isActiveHintLearned || this.isReplayingHints) {
       return;
     }
     const mechanics = this.gameConfig.onboarding.mechanics;
@@ -182,7 +223,7 @@ export const engineDiscoveryMethods = {
    * @returns {?string} Pulse target.
    */
   getDiscoveryPulseTarget() {
-    if (!this.activeDiscoveryId || this.isActiveHintLearned) {
+    if (!this.activeDiscoveryId || isHintOnHold(this) || this.isActiveHintLearned) {
       return null;
     }
     return resolvePulseTarget(this.activeDiscoveryId, this.gameConfig.onboarding.mechanics);
@@ -288,6 +329,11 @@ export const engineDiscoveryMethods = {
     if (this.activeDiscoveryId && !this.isReplayingHints && !this.isActiveHintLearned) {
       // The interrupted hint was not learned: let it come back once the replay is over.
       this.discoveryShownIds.delete(this.activeDiscoveryId);
+    }
+    // One banner at a time: the replayed hints take over from any level or mode banner. A Puzzle
+    // goal stays: the UI hides it while a hint is up and shows it once the hints are closed.
+    if (!this.levelIntro?.puzzleStage) {
+      this.levelIntro = null;
     }
     this.hintReplayQueue = queue;
     this.isReplayingHints = true;

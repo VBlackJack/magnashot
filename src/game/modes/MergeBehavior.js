@@ -27,6 +27,7 @@ import { DEFAULT_MODES_CONFIG } from '../../core/ModeConfig.js';
 import { Ball } from '../../entities/Ball.js';
 import { ModeBehavior, registerModeBehavior } from './ModeBehavior.js';
 import { installMethods } from '../../core/installMethods.js';
+import { freezeBoardHeight } from '../BoardHeight.js';
 import { mergeRendererMethods } from './MergeRenderer.js';
 import { reportBountyEvent } from '../Bounties.js';
 import {
@@ -1028,6 +1029,7 @@ export class MergeBehavior extends ModeBehavior {
     this.advancePressure(engine);
 
     engine.hasFiredInRound = true;
+    freezeBoardHeight(engine);
     engine.audioManager.playEffect('shoot');
     engine.saveRunSnapshot();
     engine.notifyUI();

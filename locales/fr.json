@@ -1655,6 +1655,7 @@
         "level": "Niv. {{level}} / {{maxLevel}}",
         "maxed": "MAX",
         "buy": "Améliorer ({{cost}} ⬡)",
+        "buyCosmetic": "Acheter ({{cost}} ⬡)",
         "maxedAria": "Niveau maximum atteint"
       },
       "upgrades": {

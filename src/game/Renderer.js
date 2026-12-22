@@ -1064,7 +1064,7 @@ function drawLauncherNextBall(renderer, ctx, engineState, theme, launcherGeom, l
     );
   }
   if (!layout.spec?.compactQueue) {
-    renderer.drawUpcomingBalls(ctx, engineState.upcomingColorIds, nx, ny, engineState.nextBall.radius, now);
+    renderer.drawUpcomingBalls(ctx, engineState.upcomingColorIds, nx, ny, engineState.nextBall.radius, now, layout.nextOffsetX);
   }
 }
 
@@ -1341,6 +1341,7 @@ export class Renderer {
       this.highContrast = next;
       this.refreshBallSpriteKeySuffix();
       this.ballSpriteCache?.clear();
+      this.staticLayerDirty = true;
     }
   }
 
@@ -2332,14 +2333,16 @@ export class Renderer {
   }
 
   /** The queued colors after the next ball, smaller and in loading order, away from the launcher. */
-  drawUpcomingBalls(ctx, colorIds, nextX, nextY, radius, now) {
+  drawUpcomingBalls(ctx, colorIds, nextX, nextY, radius, now, nextOffsetX) {
     if (!colorIds || colorIds.length === 0) {
       return;
     }
     const canvasCfg = this.gameConfig.canvas;
     const scale = canvasCfg.upcomingBallScale;
+    // The queue always steps away from the launcher, on whichever side the next sphere sits.
+    const stepX = Math.abs(canvasCfg.upcomingBallSpacingX) * (nextOffsetX > 0 ? 1 : -1);
     colorIds.forEach((colorId, index) => {
-      const x = nextX + canvasCfg.upcomingBallSpacingX * (index + 1);
+      const x = nextX + stepX * (index + 1);
       this.upcomingPreviewBall.colorId = colorId;
       this.upcomingPreviewBall.specialType = null;
       this.upcomingPreviewBall.radius = radius;

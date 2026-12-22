@@ -26,6 +26,7 @@ import { t } from '../../core/I18n.js';
 import { Ball } from '../../entities/Ball.js';
 import { Obstacle } from '../../entities/Obstacle.js';
 import { ModeBehavior, registerModeBehavior } from './ModeBehavior.js';
+import { releaseHeldHint } from '../EngineDiscovery.js';
 import { reportBountyEvent } from '../Bounties.js';
 
 const STEPS_PER_SECOND = 60;
@@ -557,6 +558,7 @@ export class PinballBehavior extends ModeBehavior {
   }
 
   settlePinballTurn(engine, keptMomentum) {
+    releaseHeldHint(engine);
     const world = engine.physicsWorld;
     if (engine.modeState) {
       engine.modeState.flightElapsedSec = 0;
