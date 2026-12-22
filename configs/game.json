@@ -430,6 +430,58 @@
     "goldRushCoinCoreCount": 3,
     "bossWaveInterval": 5
   },
+  "art": {
+    "modes": {
+      "campaign": "art/modes/mode-campaign.webp",
+      "daily": "art/modes/mode-daily.webp",
+      "endless": "art/modes/mode-endless.webp",
+      "classic": "art/modes/mode-classic.webp",
+      "puzzle": "art/modes/mode-puzzle.webp",
+      "blitz": "art/modes/mode-blitz.webp",
+      "flux": "art/modes/mode-flux.webp",
+      "cascade": "art/modes/mode-cascade.webp",
+      "boss_rush": "art/modes/mode-boss-rush.webp",
+      "hex_grid": "art/modes/mode-hex-grid.webp",
+      "pinball": "art/modes/mode-pinball.webp",
+      "orbital": "art/modes/mode-orbital.webp",
+      "convoy": "art/modes/mode-convoy.webp",
+      "merge": "art/modes/mode-merge.webp",
+      "slingshot": "art/modes/mode-slingshot.webp",
+      "versus": "art/modes/mode-versus.webp"
+    },
+    "modeAccents": {
+      "campaign": "#facc15",
+      "daily": "#f59e0b",
+      "endless": "#22d3ee",
+      "classic": "#cbd5e1",
+      "puzzle": "#22c55e",
+      "blitz": "#f97316",
+      "flux": "#a855f7",
+      "cascade": "#2dd4bf",
+      "boss_rush": "#ef4444",
+      "hex_grid": "#38bdf8",
+      "pinball": "#e879f9",
+      "orbital": "#60a5fa",
+      "convoy": "#818cf8",
+      "merge": "#fb923c",
+      "slingshot": "#f472b6",
+      "versus": "#f43f5e"
+    },
+    "worlds": {
+      "drift": "art/worlds/world-drift.webp",
+      "ember": "art/worlds/world-ember.webp",
+      "glacier": "art/worlds/world-glacier.webp",
+      "prism": "art/worlds/world-prism.webp",
+      "singularity": "art/worlds/world-singularity.webp",
+      "storm": "art/worlds/world-storm.webp",
+      "verdant": "art/worlds/world-verdant.webp"
+    },
+    "themes": {
+      "solarForge": "art/themes/theme-forge.webp",
+      "cryoLab": "art/themes/theme-cryo.webp",
+      "synthwave": "art/themes/theme-synthwave.webp"
+    }
+  },
   "playHub": {
     "mastery": {
       "campaignStars": 30,

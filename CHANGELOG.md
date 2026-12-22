@@ -4,6 +4,9 @@ All notable changes to **MagnaShot** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Illustrated mode emblems** (`art/`, `src/ui/ModeEmblems.js`, `styles/art.css`, `sw.js`, `configs/game.json`): each mode card of the Play Hub, and the Campaign card, now shows its own emblem, greyed out while the mode is locked. The images are kept for offline play, and a card falls back to its emoji when one is not available.
+
 ## [1.36.1] - 2026-11-22
 
 ### Changed

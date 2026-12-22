@@ -27,6 +27,7 @@ const CONTENT_TYPES = Object.freeze({
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon'
 });
 

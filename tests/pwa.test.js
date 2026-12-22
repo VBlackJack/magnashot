@@ -37,7 +37,8 @@ function listFiles(directory) {
 
 function readPrecacheList() {
   const source = readFileSync(join(REPO_ROOT, 'sw.js'), 'utf8');
-  return [...source.matchAll(/'\.\/([^']*)'/g)].map((match) => match[1]).filter(Boolean);
+  const list = source.match(/const PRECACHE_ASSETS = \[([\s\S]*?)\];/)[1];
+  return [...list.matchAll(/'\.\/([^']*)'/g)].map((match) => match[1]).filter(Boolean);
 }
 
 test('Service worker precaches every runtime asset and nothing missing', () => {
