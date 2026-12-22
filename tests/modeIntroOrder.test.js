@@ -169,3 +169,15 @@ for (const [mode, start] of Object.entries(EVERY_ARCADE_START)) {
     assert.equal(isHintOnHold(engine), false, 'the hint is free to show');
   });
 }
+
+test('a hint replay in a Puzzle keeps the goal for after the hints', () => {
+  const engine = createEngine();
+  engine.startPuzzleMode(1);
+  const goal = engine.levelIntro;
+  assert.ok(goal?.puzzleStage);
+  assert.equal(engine.replayLevelHints(), true);
+  while (engine.activeDiscoveryId) {
+    engine.dismissDiscovery();
+  }
+  assert.equal(engine.levelIntro, goal);
+});

@@ -330,8 +330,11 @@ export const engineDiscoveryMethods = {
       // The interrupted hint was not learned: let it come back once the replay is over.
       this.discoveryShownIds.delete(this.activeDiscoveryId);
     }
-    // One banner at a time: the replayed hints take over from any level or mode banner.
-    this.levelIntro = null;
+    // One banner at a time: the replayed hints take over from any level or mode banner. A Puzzle
+    // goal stays: the UI hides it while a hint is up and shows it once the hints are closed.
+    if (!this.levelIntro?.puzzleStage) {
+      this.levelIntro = null;
+    }
     this.hintReplayQueue = queue;
     this.isReplayingHints = true;
     this.showNextReplayedHint();
