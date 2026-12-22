@@ -1181,6 +1181,7 @@
   .overcharge-track,
   .star-meter,
   .sag-meter,
+  .rank-bar,
   .achievement-progress-track,
   .achievement-tier-badge,
   .hud-badge.quota-warning,
@@ -1226,6 +1227,7 @@
   }
   #play-campaign-meter-fill,
   .mode-mastery-fill,
+  .rank-bar-fill,
   #levels-chapter-meter-fill {
     background: Highlight;
   }

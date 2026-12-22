@@ -873,6 +873,7 @@ function syncVictoryModal(ui, engine, extra) {
   }
   if (canRevealVictory) {
     revealVictoryContent(ui, engine, engine.victorySummary || extra, isVictoryJustRevealed);
+    ui.showRunRank?.(ui.elements.victoryRank, ui.rankReport);
   }
 }
 
@@ -984,6 +985,7 @@ function syncGameOverModal(ui, engine, extra, bestScore, transitionedState) {
   if (transitionedState) {
     ui.focusInTopModal(ui.elements.btnRetry);
   }
+  ui.showRunRank?.(ui.elements.gameOverRank, ui.rankReport);
 }
 
 function syncRoundStateModals(ui, engine, extra, bestScore, transitionedState) {
@@ -1018,6 +1020,9 @@ function refreshFooterAndDrawerSync(ui, engine, transitionedState) {
     && (engine.state === GAME_STATES.VICTORY || engine.state === GAME_STATES.GAME_OVER);
   updateQuotaWarning(ui, engine, transitionedRoundEnd);
   ui.syncDrawerStats();
+  if (transitionedState) {
+    ui.renderDrawerRank?.();
+  }
 }
 
 export const uiHudRefreshMethods = {
@@ -1358,6 +1363,7 @@ export const uiHudRefreshMethods = {
     this.lastExtra = persistentExtra;
     const magnetarView = engine.getMagnetarView?.() ?? null;
 
+    this.syncRunRank?.(engine);
     refreshHeaderMetrics(this, engine);
     refreshModeSelectionHighlights(this, engine);
     const bestScore = refreshOverchargeAndBestScore(this, engine);

@@ -1933,7 +1933,9 @@
         "empty": "Play a round and your stats will appear here.",
         "privacy": "Stored on this device only. Nothing is sent anywhere.",
         "bestClassicStage": "Best {{score}}, stage {{stage}}",
-        "bestTier": "Best {{score}}, calibre {{tier}}"
+        "bestTier": "Best {{score}}, calibre {{tier}}",
+        "records": "Records",
+        "campaign": "Campaign"
       },
       "button": {
         "copy": "Copy my stats",
@@ -2604,6 +2606,35 @@
     "gamepad": {
       "connected": "Controller connected",
       "disconnected": "Controller disconnected"
+    }
+  },
+  "rank": {
+    "label": "Rank",
+    "badge": "Rank {{rank}}",
+    "gain": "+{{xp}} XP",
+    "up": "Rank {{rank}} reached! +{{coins}} ⬡",
+    "upNoCoins": "Rank {{rank}} reached!",
+    "reward": "Rank reward: +{{coins}} ⬡",
+    "announce": "{{gain}}. Rank {{rank}}, {{title}}.",
+    "toNext": "{{xp}} XP to rank {{rank}}",
+    "max": "Highest rank reached",
+    "profile": {
+      "label": "Player profile",
+      "stars": "Stars",
+      "achievements": "Achievements",
+      "achievementsValue": "{{done}} / {{total}}"
+    },
+    "titles": {
+      "1": "Drifter",
+      "2": "Spark",
+      "3": "Coil",
+      "4": "Dynamo",
+      "5": "Fluxbinder",
+      "6": "Polarist",
+      "7": "Stormcaller",
+      "8": "Magnetar",
+      "9": "Singularity",
+      "10": "Grand Magnate"
     }
   }
 }
