@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const APP_VERSION = '1.36.1';
+const APP_VERSION = '1.37.0';
 const CACHE_NAME = `magnashot-cache-v${APP_VERSION}`;
 // Illustrations have their own cache, so a game release does not download them again. The
 // version is a digest of the files under art/ (tests/pwa.test.js prints the expected one).
