@@ -2803,6 +2803,19 @@
       }
     }
   },
+  "playerRank": {
+    "msPerShot": 3000,
+    "starXp": 10,
+    "achievementXp": 50,
+    "duelWinXp": 30,
+    "legacyLevelXp": 20,
+    "firstStep": 56,
+    "stepGrowth": 72,
+    "maxRank": 50,
+    "coinsPerRank": 20,
+    "ranksPerTitle": 5,
+    "titleCount": 10
+  },
   "storage": {
     "prefix": "magnashot_v1_",
     "progressBackup": {
@@ -2810,6 +2823,7 @@
       "version": 1,
       "maxBytes": 1048576,
       "journalKey": "progress_import_journal",
+      "derivedFields": ["playerRank"],
       "filename": "magnashot-progress.json",
       "fields": {
         "unlockedLevel": "integer",
@@ -2857,6 +2871,7 @@
         "modeUnlocks": "object",
         "weeklyFluxBest": "object",
         "playerStats": "object",
+        "playerRank": "object",
         "bounties": "object",
         "weeklyMastery": "object",
         "dailyPuzzlesCleared": "integer",
@@ -2954,6 +2969,8 @@
       "weeklyFluxBest": "weekly_flux_best",
       "weeklyFluxClaimedWeek": "weekly_flux_claimed_week",
       "playerStats": "player_stats",
+      "playerRank": "player_rank",
+      "storagePersistAsked": "storage_persist_asked",
       "ghostDuels": "ghost_duels",
       "ghostAlias": "ghost_alias",
       "bounties": "bounties",

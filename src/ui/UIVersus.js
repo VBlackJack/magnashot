@@ -1263,6 +1263,7 @@ export const uiVersusMethods = {
       return;
     }
     const won = event.type === MATCH_EVENTS.MATCH_WON;
+    const xpBefore = this.storageManager.getPlayerRank?.()?.xp ?? null;
     this.storageManager.recordVersusResult?.(v.tier, won);
     const earnedCoins = won ? awardVersusCpuWinCoins(this.storageManager, this.gameConfig, v.tier) : 0;
     this.recordVersusOutcome(won ? OUTCOME_WIN : OUTCOME_LOSS);
@@ -1274,7 +1275,8 @@ export const uiVersusMethods = {
       tier: v.tier,
       wins: [event.wins[PLAYER_BOARD], event.wins[CPU_BOARD]],
       neutralised: playerStats.neutralised,
-      pulses: playerStats.pulsesSent
+      pulses: playerStats.pulsesSent,
+      rankReport: this.buildRankReport?.(xpBefore) ?? null
     };
     this.fillVersusResult(v.result);
     this.elements.versusResultShareFallback?.classList.add(HIDDEN_CLASS);
@@ -1325,6 +1327,7 @@ export const uiVersusMethods = {
     els.btnVersusShare?.classList.toggle(HIDDEN_CLASS, isLocal);
     els.btnVersusChangePlayers?.classList.toggle(HIDDEN_CLASS, !isLocal);
     syncVersusCoinsLine(els.versusResultCoins, result);
+    this.showRunRank?.(els.versusResultRank, result.rankReport ?? null);
     if (isLocal) {
       const [first, second] = result.players;
       setTextIfChanged(els.versusResultTitle, t('versus.local.result.title', { n: result.winner + FIRST_PLAYER_NUMBER }));

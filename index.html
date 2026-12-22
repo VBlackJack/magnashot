@@ -78,6 +78,10 @@
           <dt data-i18n="hud.stats.overcharge.label"></dt>
           <dd id="drawer-overcharge"></dd>
         </div>
+        <div class="drawer-stat drawer-stat-wide">
+          <dt class="visually-hidden" data-i18n="rank.label"></dt>
+          <dd id="drawer-rank" class="rank-strip rank-strip-plain"></dd>
+        </div>
         <div id="drawer-perks-stat" class="drawer-stat drawer-stat-wide hidden">
           <dt data-i18n="hud.stats.perks.label"></dt>
           <dd id="drawer-perks" class="perk-chips"></dd>
@@ -554,13 +558,16 @@
 
   <!-- Victory Modal -->
   <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-victory-title">
-    <div class="modal-card">
+    <div class="modal-card modal-end">
       <h2 id="modal-victory-title" class="modal-title victory-title" data-i18n="modals.victory.title.main"></h2>
-      <div id="victory-stars" class="victory-stars-banner"></div>
-      <p id="victory-next-star" class="modal-subtext hidden"></p>
-      <p id="victory-unlock" class="modal-subtext hidden"></p>
-      <p id="victory-score" class="modal-stat-line"></p>
-      <p id="victory-bonus" class="modal-stat-line muted"></p>
+      <div class="modal-end-info">
+        <div id="victory-stars" class="victory-stars-banner"></div>
+        <p id="victory-next-star" class="modal-subtext hidden"></p>
+        <p id="victory-unlock" class="modal-subtext hidden"></p>
+        <p id="victory-score" class="modal-stat-line"></p>
+        <p id="victory-bonus" class="modal-stat-line muted"></p>
+        <div id="victory-rank" class="rank-strip hidden"></div>
+      </div>
       <div class="modal-actions">
         <button id="btn-next-level" type="button" class="modal-btn primary" data-i18n="modals.victory.button.nextLevel"></button>
         <button id="btn-edit-puzzle-victory" type="button" class="modal-btn primary hidden" data-i18n="modals.puzzleBuilder.editButton"></button>
@@ -573,16 +580,19 @@
 
   <!-- Game Over Modal -->
   <div id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-gameover-title">
-    <div class="modal-card">
+    <div class="modal-card modal-end">
       <h2 id="modal-gameover-title" class="modal-title danger-title" data-i18n="modals.gameOver.title.main"></h2>
-      <p id="gameover-reason" class="modal-stat-line muted"></p>
-      <p id="gameover-score" class="modal-stat-line"></p>
-      <p id="gameover-best" class="modal-stat-line"></p>
-      <p id="gameover-remaining" class="modal-subtext hidden"></p>
-      <p id="gameover-stage" class="modal-stat-line hidden"></p>
-      <p id="gameover-near-miss" class="modal-stat-line muted near-miss hidden"></p>
-      <p id="gameover-duel" class="modal-stat-line duel-result hidden"></p>
-      <p id="gameover-daily-next" class="modal-stat-line muted hidden"></p>
+      <div class="modal-end-info">
+        <p id="gameover-reason" class="modal-stat-line muted"></p>
+        <p id="gameover-score" class="modal-stat-line"></p>
+        <p id="gameover-best" class="modal-stat-line"></p>
+        <p id="gameover-remaining" class="modal-subtext hidden"></p>
+        <p id="gameover-stage" class="modal-stat-line hidden"></p>
+        <p id="gameover-near-miss" class="modal-stat-line muted near-miss hidden"></p>
+        <p id="gameover-duel" class="modal-stat-line duel-result hidden"></p>
+        <p id="gameover-daily-next" class="modal-stat-line muted hidden"></p>
+        <div id="gameover-rank" class="rank-strip hidden"></div>
+      </div>
       <div class="modal-actions">
         <button id="btn-continue-gameover" type="button" class="modal-btn primary hidden"></button>
         <button id="btn-retry" type="button" class="modal-btn primary" data-i18n="modals.gameOver.button.retry"></button>
@@ -816,11 +826,18 @@
         <button id="tab-stats-overview" type="button" class="modal-tab active" role="tab" aria-selected="true" aria-controls="stats-overview-pane" tabindex="0" data-i18n="modals.stats.tabs.overview"></button>
         <button id="tab-stats-daily" type="button" class="modal-tab" role="tab" aria-selected="false" aria-controls="stats-daily-pane" tabindex="-1" data-i18n="modals.stats.tabs.daily"></button>
       </div>
-      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview">
+      <div id="stats-overview-pane" class="stats-pane" role="tabpanel" aria-labelledby="tab-stats-overview" tabindex="0">
+        <section id="stats-profile" class="stats-profile hidden" data-i18n-aria-label="rank.profile.label">
+          <div id="stats-profile-rank" class="rank-strip rank-strip-plain rank-strip-large"></div>
+          <p id="stats-profile-next" class="modal-subtext"></p>
+          <dl id="stats-profile-tiles" class="stats-tiles"></dl>
+        </section>
         <p id="stats-since" class="modal-subtext hidden"></p>
         <p id="stats-overview-empty" class="modal-subtext hidden" data-i18n="modals.stats.overview.empty"></p>
-        <dl id="stats-overview-list" class="stats-list"></dl>
-        <ul id="stats-campaign-list" class="stats-campaign-list"></ul>
+        <h3 id="stats-records-title" class="stats-section-title hidden" data-i18n="modals.stats.overview.records"></h3>
+        <dl id="stats-overview-list" class="stats-list stats-mode-grid"></dl>
+        <h3 id="stats-campaign-title" class="stats-section-title hidden" data-i18n="modals.stats.overview.campaign"></h3>
+        <ul id="stats-campaign-list" class="stats-campaign-list stats-notes"></ul>
         <section id="stats-duels" class="stats-duels" aria-labelledby="stats-duels-title">
           <h3 id="stats-duels-title" class="stats-section-title" data-i18n="modals.stats.duels.title"></h3>
           <p id="stats-duels-record" class="modal-subtext hidden"></p>
@@ -962,6 +979,7 @@
       <p id="versus-result-coins" class="modal-stat-line gold-text hidden"></p>
       <p id="versus-result-neutralised-b" class="modal-stat-line hidden"></p>
       <p id="versus-result-pulses-b" class="modal-stat-line hidden"></p>
+      <div id="versus-result-rank" class="rank-strip hidden"></div>
       <label id="versus-result-share-fallback" class="share-fallback hidden">
         <span class="share-fallback-label" data-i18n="modals.gameOver.share.field.label"></span>
         <textarea id="versus-result-share-text" class="share-fallback-text" readonly></textarea>

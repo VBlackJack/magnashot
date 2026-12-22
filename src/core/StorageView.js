@@ -225,6 +225,11 @@ export const VERSUS_STORAGE_POLICY = Object.freeze({
   getSlingshotHighScore: P.ZERO,
   getSlingshotBestStage: P.ZERO,
   setSlingshotRecord: P.NOOP,
+  // Player rank: a duel board has none and never pays one.
+  getPlayerRank: P.NULL,
+  claimPlayerRank: P.NULL,
+  claimStoragePersistRequest: P.FALSE,
+
   getVersusTiers: P.EMPTY_ARRAY,
   getVersusRecords: P.EMPTY_OBJECT,
   recordVersusResult: P.NOOP,

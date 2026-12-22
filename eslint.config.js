@@ -44,8 +44,10 @@ export default [
       'src/core/Constants.js',
       'src/core/I18n.js',
       'src/core/ModeUnlocks.js',
+      'src/core/PlayerRank.js',
       'src/core/SeededRandom.js',
       'src/core/StorageCosmetics.js',
+      'src/core/StorageRank.js',
       'src/core/StorageView.js',
       'src/core/WorldGeometry.js',
       'src/entities/Ball.js',
@@ -73,6 +75,7 @@ export default [
       'src/ui/UIHudRefresh.js',
       'src/ui/UIInputBindings.js',
       'src/ui/UIManager.js',
+      'src/ui/UIRank.js',
       'src/ui/UIStats.js',
       'src/ui/UIVersus.js',
       'src/ui/WorkshopView.js'

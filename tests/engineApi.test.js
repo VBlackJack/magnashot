@@ -186,6 +186,7 @@ const EXPECTED_PROTOTYPE_NAMES = [
   'startImpactWave',
   'countPlayTimeForStats',
   'countShotForStats',
+  'captureRankBaseline',
   'detectWeeklyFlux',
   'flushPlayerStats',
   'recordAbandonedRun',

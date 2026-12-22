@@ -352,6 +352,7 @@ function initSessionFields(engine, gameConfig) {
   engine.endlessRowParity = 0;
   engine.pendingShots = 0;
   engine.pendingPlayMs = 0;
+  engine.runStartXp = null;
   const stats = engine.storageManager?.getPlayerStats?.();
   const storedMilestones = stats ? stats.m : null;
   engine.avalancheMilestoneStamped = Boolean(
@@ -1160,6 +1161,7 @@ export class GameEngine {
   resetRunState(mode, { markModeSeen = true } = {}) {
     this.persistRunHighScore();
     this.recordAbandonedRun();
+    this.captureRankBaseline();
     if (markModeSeen) {
       this.storageManager.ensureModeUnlocked?.(mode);
     }
